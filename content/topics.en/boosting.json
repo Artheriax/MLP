@@ -1,0 +1,484 @@
+{
+  "id": "boosting",
+  "chapter": "ch5",
+  "title": "Boosting: trees that repair each other's mistakes",
+  "intro": "Where bagging lets trees compete in parallel, boosting lines them up: every round corrects the residual left by the previous one, until weak learners add up to one strong model.",
+  "keyPoints": [
+    "<strong>Boosting</strong> learns sequentially: each new weak model (usually a stump) is fitted to the <strong>residual errors</strong> of the previous one — the ensemble repairs mistakes instead of averaging them.",
+    "The ensemble grows as <strong>F_m = F_{m−1} + ν·h_m</strong>: one small step per round. The <strong>learning rate</strong> ν (shrinkage) scales those steps down — less sensitive to noise, but many more rounds needed.",
+    "<strong>AdaBoost</strong> steers with weights: misclassified samples explode in weight, and round m gets the vote weight α_m = ½·ln((1−ε_m)/ε_m).",
+    "<strong>Gradient boosting</strong> replaces those weights with the gradient of the loss: pseudo-residuals r = −∂L/∂F. One machine, every loss — the default for tabular data.",
+    "Boosting is a <strong>bias hunter</strong>: training error drops to nearly zero. So put on the brakes — <code>max_depth</code> 1–3, a small learning rate and <strong>early stopping</strong> — otherwise the model memorises the noise."
+  ],
+  "level": 3,
+  "sections": [
+    {
+      "title": "Two ends of the ensemble spectrum",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The previous topic already pointed at it: ensembles come in two flavours. <strong>Bagging</strong> trains trees in parallel on bootstrap samples and averages their votes &mdash; that removes variance. <strong>Boosting</strong> lines weak learners up in sequence: each new model looks only at what the previous ones still get wrong."
+        },
+        {
+          "type": "text",
+          "html": "The metaphor: bagging is a jury where everyone inspects the same evidence separately and the votes are counted; boosting is a relay that hands over the <em>residual</em>, round after round."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "characteristic",
+            "bagging & random forests",
+            "boosting"
+          ],
+          "rows": [
+            [
+              "how it works",
+              "parallel, trees independent",
+              "sequential, each round builds on the last"
+            ],
+            [
+              "goal",
+              "reduce variance",
+              "reduce bias"
+            ],
+            [
+              "individual learner",
+              "deep, fully grown tree",
+              "weak model: stump or <code>max_depth</code> 1–3"
+            ],
+            [
+              "aggregation",
+              "average or majority vote",
+              "weighted sum over all rounds"
+            ],
+            [
+              "learns from mistakes?",
+              "no — every tree faces the same task",
+              "yes — the residual is the lesson"
+            ],
+            [
+              "overfitting risk",
+              "low: more trees never hurts",
+              "high: too many rounds or too deep stumps"
+            ],
+            [
+              "when it stops",
+              "at a large enough <code>n_estimators</code>",
+              "at early stopping or a chosen number of rounds"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "<strong>Bagging averages a hundred trees that make the same mistakes; boosting trains a hundred trees that work each other's mistakes away.</strong> One is a variance hunter, the other a bias hunter — which is why both almost always belong in your experiment."
+        }
+      ]
+    },
+    {
+      "title": "The idea: build on the residuals",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Take a simple regression task. The worst usable model already exists: a horizontal line at the mean. Boosting does nothing but: measure what is left over (the <strong>residual</strong>), train a small model that predicts <em>that</em>, and add it on."
+        },
+        {
+          "type": "text",
+          "html": "Every intermediate model is <strong>weak</strong>: a decision stump (one question, two leaves) barely beats chance. That is fine — the power lies in summing twenty such small improvements."
+        },
+        {
+          "type": "formula",
+          "label": "The boosting step",
+          "latex": "F_m(x) \\;=\\; F_{m-1}(x) \\;+\\; \\nu \\, h_m(x)",
+          "caption": "F_0 is the starting model (the mean for regression, the log-odds for classification), h_m the m-th weak model and ν the learning rate — also called shrinkage. So F_m is a sum of weak models."
+        },
+        {
+          "type": "text",
+          "html": "ν = 1 counts every step in full, ν = 0.1 counts every step for ten percent. Small steps mean less sensitivity to noise, but you need <em>more</em> rounds &mdash; you can watch that trade-off right below."
+        },
+        {
+          "type": "plot",
+          "title": "Boosting, round by round",
+          "subtitle": "Green is the target function the model is chasing, cyan your boosting model F_T, yellow the data it learns from. Drag T to add round after round of steps, and ν to see how smaller steps (shrinkage) head the same way but slower. The metrics follow live.",
+          "xrange": [0, 10],
+          "yrange": [1, 5.5],
+          "xlabel": "x",
+          "ylabel": "prediction",
+          "curves": [
+            {
+              "expr": "1.5 + 0.3*x + 1.2*Math.sin(x)",
+              "label": "target function f(x)",
+              "color": "green"
+            },
+            {
+              "expr": "(()=>{const D={0.25:[[6.375, -0.191, 0.335], [6.175, -0.151, 0.243], [6.725, -0.103, 0.211], [5.925, -0.094, 0.136], [6.925, -0.059, 0.132], [5.775, -0.058, 0.079], [7.075, -0.034, 0.083], [5.725, -0.035, 0.047], [3.025, 0.06, -0.026], [0.475, -0.18, 0.009], [7.025, -0.023, 0.054], [2.975, 0.057, -0.024], [0.575, -0.134, 0.008], [2.875, 0.05, -0.02], [5.625, -0.032, 0.041], [3.175, 0.043, -0.02], [5.575, -0.028, 0.035], [9.425, 0.008, -0.118], [0.675, -0.104, 0.008], [3.125, 0.042, -0.019], [7.175, -0.018, 0.045], [9.325, 0.007, -0.091], [5.525, -0.023, 0.028], [3.275, 0.039, -0.019]],0.5:[[6.375, -0.382, 0.67], [5.975, -0.217, 0.321], [6.975, -0.102, 0.234], [6.825, -0.054, 0.116], [3.025, 0.136, -0.059], [0.525, -0.365, 0.021], [2.875, 0.097, -0.039], [5.575, -0.07, 0.088], [9.425, 0.016, -0.251], [0.725, -0.186, 0.015], [3.175, 0.09, -0.042], [5.625, -0.054, 0.069], [3.325, 0.071, -0.035], [7.225, -0.031, 0.079], [9.175, 0.014, -0.153], [0.325, -0.229, 0.008], [2.725, 0.063, -0.024], [5.375, -0.042, 0.049], [3.475, 0.049, -0.026], [0.925, -0.119, 0.013], [7.325, -0.019, 0.05], [9.025, 0.012, -0.106], [2.625, 0.05, -0.018], [5.325, -0.032, 0.036]],0.75:[[6.375, -0.574, 1.006], [6.975, -0.148, 0.34], [3.025, 0.179, -0.078], [5.625, -0.129, 0.166], [0.475, -0.535, 0.028], [3.225, 0.184, -0.088], [9.375, 0.026, -0.377], [5.475, -0.092, 0.111], [2.825, 0.111, -0.044], [0.825, -0.299, 0.028], [2.625, 0.088, -0.032], [5.325, -0.055, 0.063], [9.075, 0.019, -0.186], [7.375, -0.027, 0.076], [3.575, 0.073, -0.041], [1.025, -0.148, 0.018], [9.675, 0.006, -0.184], [5.775, -0.027, 0.038], [3.475, 0.059, -0.032], [0.175, -0.237, 0.005], [5.175, -0.028, 0.03], [2.475, 0.057, -0.019], [1.225, -0.059, 0.008], [8.825, 0.009, -0.066]],1.0:[[6.375, -0.765, 1.341], [3.025, 0.281, -0.122], [0.575, -0.83, 0.053], [5.575, -0.125, 0.156], [3.275, 0.241, -0.117], [9.425, 0.029, -0.461], [7.225, -0.093, 0.24], [9.025, 0.029, -0.262], [5.325, -0.068, 0.078], [2.675, 0.135, -0.05], [1.025, -0.231, 0.027], [6.375, 0.049, -0.085], [5.425, -0.068, 0.08], [3.625, 0.085, -0.049], [7.475, -0.03, 0.089], [6.375, 0.048, -0.084], [5.175, -0.065, 0.07], [6.375, 0.04, -0.07], [7.025, -0.036, 0.085], [6.375, 0.036, -0.064], [5.775, -0.044, 0.06], [6.375, 0.034, -0.06], [6.925, -0.028, 0.064], [8.775, 0.014, -0.102]]};const t=D[nu];let F=3.2179;const n=Math.max(0,Math.min(24,Math.round(T)));for(let m=0;m<n;m++){const e=t[m];F+=(x<=e[0]?e[1]:e[2]);}return F;})()",
+              "label": "boosting model F_T",
+              "color": "cyan"
+            }
+          ],
+          "points": [{"x": 0.0, "y": 1.5, "color": "yellow"}, {"x": 0.5, "y": 2.2253, "color": "yellow"}, {"x": 1.0, "y": 2.8098, "color": "yellow"}, {"x": 1.5, "y": 3.147, "color": "yellow"}, {"x": 2.0, "y": 3.1912, "color": "yellow"}, {"x": 2.5, "y": 2.9682, "color": "yellow"}, {"x": 3.0, "y": 2.5693, "color": "yellow"}, {"x": 3.5, "y": 2.1291, "color": "yellow"}, {"x": 4.0, "y": 1.7918, "color": "yellow"}, {"x": 4.5, "y": 1.677, "color": "yellow"}, {"x": 5.0, "y": 1.8493, "color": "yellow"}, {"x": 5.5, "y": 2.3034, "color": "yellow"}, {"x": 6.0, "y": 2.9647, "color": "yellow"}, {"x": 6.5, "y": 3.7081, "color": "yellow"}, {"x": 7.0, "y": 4.3884, "color": "yellow"}, {"x": 7.5, "y": 4.8756, "color": "yellow"}, {"x": 8.0, "y": 5.0872, "color": "yellow"}, {"x": 8.5, "y": 5.0082, "color": "yellow"}, {"x": 9.0, "y": 4.6945, "color": "yellow"}, {"x": 9.5, "y": 4.2598, "color": "yellow"}, {"x": 10.0, "y": 3.8472, "color": "yellow"}],
+          "pointLegend": [
+            {
+              "color": "yellow",
+              "label": "data"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "T",
+              "min": 0,
+              "max": 24,
+              "step": 1,
+              "value": 4,
+              "label": "rounds T"
+            },
+            {
+              "param": "nu",
+              "min": 0.25,
+              "max": 1,
+              "step": 0.25,
+              "value": 1,
+              "label": "learning rate ν"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "RMSE of F_T",
+              "expr": "((T,nu)=>{const R=[[1.137, 0.919, 0.767, 0.66, 0.589, 0.54, 0.51, 0.49, 0.478, 0.466, 0.453, 0.443, 0.432, 0.423, 0.415, 0.404, 0.396, 0.387, 0.379, 0.372, 0.364, 0.356, 0.35, 0.344, 0.336],[1.137, 0.724, 0.562, 0.494, 0.474, 0.448, 0.422, 0.408, 0.385, 0.369, 0.357, 0.341, 0.324, 0.312, 0.3, 0.289, 0.28, 0.271, 0.26, 0.252, 0.243, 0.237, 0.229, 0.224, 0.216],[1.137, 0.576, 0.498, 0.474, 0.435, 0.405, 0.37, 0.347, 0.322, 0.309, 0.286, 0.278, 0.267, 0.255, 0.249, 0.238, 0.229, 0.225, 0.221, 0.214, 0.209, 0.206, 0.202, 0.2, 0.197],[1.137, 0.518, 0.483, 0.436, 0.413, 0.377, 0.359, 0.326, 0.314, 0.306, 0.294, 0.284, 0.276, 0.266, 0.258, 0.253, 0.245, 0.235, 0.229, 0.222, 0.217, 0.211, 0.206, 0.201, 0.198]];const j=Math.max(0,Math.min(24,Math.round(T)));return R[Math.max(0,Math.min(3,Math.round((nu-0.25)/0.25)))][j];})(T,nu)",
+              "decimals": 3
+            },
+            {
+              "label": "× smaller than T = 0",
+              "expr": "((T,nu)=>{const R=[[1.137, 0.919, 0.767, 0.66, 0.589, 0.54, 0.51, 0.49, 0.478, 0.466, 0.453, 0.443, 0.432, 0.423, 0.415, 0.404, 0.396, 0.387, 0.379, 0.372, 0.364, 0.356, 0.35, 0.344, 0.336],[1.137, 0.724, 0.562, 0.494, 0.474, 0.448, 0.422, 0.408, 0.385, 0.369, 0.357, 0.341, 0.324, 0.312, 0.3, 0.289, 0.28, 0.271, 0.26, 0.252, 0.243, 0.237, 0.229, 0.224, 0.216],[1.137, 0.576, 0.498, 0.474, 0.435, 0.405, 0.37, 0.347, 0.322, 0.309, 0.286, 0.278, 0.267, 0.255, 0.249, 0.238, 0.229, 0.225, 0.221, 0.214, 0.209, 0.206, 0.202, 0.2, 0.197],[1.137, 0.518, 0.483, 0.436, 0.413, 0.377, 0.359, 0.326, 0.314, 0.306, 0.294, 0.284, 0.276, 0.266, 0.258, 0.253, 0.245, 0.235, 0.229, 0.222, 0.217, 0.211, 0.206, 0.201, 0.198]];const j=Math.max(0,Math.min(24,Math.round(T)));return 1.137/R[Math.max(0,Math.min(3,Math.round((nu-0.25)/0.25)))][j];})(T,nu)",
+              "decimals": 2
+            },
+            {
+              "label": "rounds",
+              "expr": "T",
+              "decimals": 0
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "html": "Read the numbers: at T = 0 the RMSE is 1.137 (just the mean). One round with ν = 1 drops it to 0.518, 24 rounds to 0.198 &mdash; while ν = 0.25 only reaches 0.336 in the same 24 rounds."
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "In this demo the target function is clean, so more rounds can hardly go wrong. As soon as the data contains noise, the training error keeps falling while the test error rises again past an optimum &mdash; that is the subject of section 5."
+        }
+      ]
+    },
+    {
+      "title": "AdaBoost: weighing errors heavily",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "AdaBoost (Freund &amp; Schapire, 1997) is the original. The recipe: give every training sample a weight, train a weak model on that weighted data, and raise the weights of everything that was misclassified. The next round <em>has</em> to focus on it."
+        },
+        {
+          "type": "text",
+          "html": "Each round yields three things: the weighted error rate ε_m, the vote weight α_m of the model, and the new sample weights."
+        },
+        {
+          "type": "formula",
+          "label": "Vote weight of a weak model",
+          "latex": "\\alpha_m \\;=\\; \\frac{1}{2}\\,\\ln\\!\\frac{1-\\varepsilon_m}{\\varepsilon_m}",
+          "caption": "ε_m is the weighted error rate of round m. At ε = 0.1 the model gets α ≈ 1.10; at ε = 0.49 only α ≈ 0.02 — nearly chance means nearly no vote."
+        },
+        {
+          "type": "formula",
+          "label": "Weight update per sample",
+          "latex": "w_i^{(m+1)} \\;=\\; \\frac{w_i^{(m)}\\, e^{-\\alpha_m y_i h_m(x_i)}}{Z_m}",
+          "caption": "y_i·h_m(x_i) is +1 for a correct and −1 for a wrong prediction: correct → weight × e^(−α), wrong → weight × e^(+α). Z_m normalises so the weights sum to 1 again."
+        },
+        {
+          "type": "text",
+          "html": "The final score is a <strong>weighted sum</strong>: \\( \\hat{y}(x) = \\mathrm{sign}\\!\\left(\\sum_m \\alpha_m h_m(x)\\right) \\). Reliable models outweigh doubtful ones &mdash; exactly what those exponential weights arrange."
+        },
+        {
+          "type": "plot",
+          "title": "AdaBoost's weight explosion",
+          "subtitle": "Cyan: the weight of a sample that gets misclassified every round. Green: a sample that is right every round. Yellow: your round m. Read it as a relative weight (divided by the normalisation Z): the further the lines drift apart, the more attention shifts from correctly to wrongly classified samples. Drag α — that is the vote weight from the formula above. At α = 0.8 the cyan line runs off the top of the frame: that is the explosion.",
+          "xrange": [0, 6],
+          "yrange": [0, 100],
+          "xlabel": "rounds m",
+          "ylabel": "weight relative to start",
+          "curves": [
+            {
+              "expr": "Math.exp(alpha*x)",
+              "label": "wrong every round",
+              "color": "cyan"
+            },
+            {
+              "expr": "Math.exp(-alpha*x)",
+              "label": "right every round",
+              "color": "green"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "alpha",
+              "min": 0.2,
+              "max": 0.8,
+              "step": 0.1,
+              "value": 0.7,
+              "label": "vote weight α"
+            },
+            {
+              "param": "m",
+              "min": 0,
+              "max": 6,
+              "step": 1,
+              "value": 4,
+              "label": "round m"
+            }
+          ],
+          "markers": [
+            {
+              "x": "m",
+              "y": "Math.exp(alpha*m)",
+              "color": "yellow",
+              "label": "misclassified"
+            },
+            {
+              "x": "m",
+              "y": "Math.exp(-alpha*m)",
+              "color": "yellow",
+              "label": "correctly classified"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "weight wrong after m",
+              "expr": "Math.exp(alpha*m)",
+              "decimals": 2
+            },
+            {
+              "label": "weight right after m",
+              "expr": "Math.exp(-alpha*m)",
+              "decimals": 3
+            },
+            {
+              "label": "ratio wrong/right",
+              "expr": "Math.exp(2*alpha*m)",
+              "decimals": 0
+            },
+            {
+              "label": "implied ε",
+              "expr": "1/(1+Math.exp(2*alpha))",
+              "decimals": 3
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "html": "At the default α = 0.7, a consistently misclassified sample weighs more than 16× its starting weight after four rounds, while an always-correct sample sinks to 0.061. That contrast is the engine &mdash; and the risk."
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "The hard limit: ε &ge; 0.5 (no better than a coin) gives α &le; 0 &mdash; a learner that guesses randomly cannot be helped by boosting, and a flipped α would push the model the wrong way. Because misclassified points grow exponentially, AdaBoost is also sensitive to bad labels: a single mislabelled outlier can dominate a whole round."
+        }
+      ]
+    },
+    {
+      "title": "Gradient boosting: same machine, any loss",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "AdaBoost deals in classification weights. Gradient boosting (Friedman, 2001) replaces that with something more general: the <strong>gradient of the loss</strong>. Look at where the current ensemble is most wrong, and train the next model on exactly that deviation."
+        },
+        {
+          "type": "formula",
+          "label": "Pseudo-residuals",
+          "latex": "r_{im} \\;=\\; -\\left[\\frac{\\partial L\\big(y_i,\\, F(x_i)\\big)}{\\partial F(x_i)}\\right]_{F\\,=\\,F_{m-1}}",
+          "caption": "For squared loss this is simply y_i − F(x_i), the classic residual; for log loss it becomes y_i − p_i. One algorithm, every loss."
+        },
+        {
+          "type": "text",
+          "html": "The weak model is a regression tree with <code>max_depth</code> 1–3 &mdash; a stump, or a handful of steps. Since the ensemble keeps correcting course, a deep tree per round is neither needed nor wanted: the depth lives in the number of rounds, not in the trees."
+        },
+        {
+          "type": "text",
+          "html": "Inside scikit-learn there are two faces: <code>GradientBoostingClassifier</code>/<code>GradientBoostingRegressor</code> is the classic, slow implementation; <code>HistGradientBoostingClassifier</code> bins the features and trains on histograms &mdash; faster on large data, with built-in handling of missing values, and nowadays the logical choice."
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "The same ideas outside scikit-learn: <strong>XGBoost, LightGBM and CatBoost</strong> add smarter trees, parallelism and better categorical features. On tabular data, gradient boosting wins almost every competition."
+        }
+      ]
+    },
+    {
+      "title": "Knobs: learning rate, rounds and early stopping",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The two core knobs belong together: <code>n_estimators</code> (the number of rounds) and <code>learning_rate</code> (ν). Many rounds with a small ν learn slowly but under control; few rounds with a large ν learn fast and start memorising noise sooner."
+        },
+        {
+          "type": "text",
+          "html": "<code>max_depth</code> brakes the per-round complexity, and <code>subsample</code> draws a sample each round &mdash; an extra decorrelating brake, exactly the bagging idea."
+        },
+        {
+          "type": "plot",
+          "title": "When does boosting stop learning?",
+          "subtitle": "The same noisy regression data as in the previous plot, now with a real test set. Green: training error (ν = 0.1). Cyan: test error (ν = 0.1). Magenta: test error at ν = 1.0. Training error keeps falling; the test error has a minimum — and after that every round costs you. Drag T to read all three values per round; the sample runs every two rounds.",
+          "xrange": [1, 120],
+          "yrange": [0, 1.5],
+          "xlabel": "rounds (trees)",
+          "ylabel": "MSE",
+          "points": [{"x": 2, "y": 1.156, "color": "cyan"}, {"x": 4, "y": 0.864, "color": "cyan"}, {"x": 6, "y": 0.678, "color": "cyan"}, {"x": 8, "y": 0.564, "color": "cyan"}, {"x": 10, "y": 0.489, "color": "cyan"}, {"x": 12, "y": 0.441, "color": "cyan"}, {"x": 14, "y": 0.411, "color": "cyan"}, {"x": 16, "y": 0.389, "color": "cyan"}, {"x": 18, "y": 0.378, "color": "cyan"}, {"x": 20, "y": 0.372, "color": "cyan"}, {"x": 22, "y": 0.369, "color": "cyan"}, {"x": 24, "y": 0.366, "color": "cyan"}, {"x": 26, "y": 0.369, "color": "cyan"}, {"x": 28, "y": 0.369, "color": "cyan"}, {"x": 30, "y": 0.371, "color": "cyan"}, {"x": 32, "y": 0.372, "color": "cyan"}, {"x": 34, "y": 0.376, "color": "cyan"}, {"x": 36, "y": 0.376, "color": "cyan"}, {"x": 38, "y": 0.374, "color": "cyan"}, {"x": 40, "y": 0.376, "color": "cyan"}, {"x": 42, "y": 0.378, "color": "cyan"}, {"x": 44, "y": 0.379, "color": "cyan"}, {"x": 46, "y": 0.383, "color": "cyan"}, {"x": 48, "y": 0.386, "color": "cyan"}, {"x": 50, "y": 0.385, "color": "cyan"}, {"x": 52, "y": 0.385, "color": "cyan"}, {"x": 54, "y": 0.389, "color": "cyan"}, {"x": 56, "y": 0.388, "color": "cyan"}, {"x": 58, "y": 0.391, "color": "cyan"}, {"x": 60, "y": 0.391, "color": "cyan"}, {"x": 62, "y": 0.394, "color": "cyan"}, {"x": 64, "y": 0.392, "color": "cyan"}, {"x": 66, "y": 0.392, "color": "cyan"}, {"x": 68, "y": 0.396, "color": "cyan"}, {"x": 70, "y": 0.395, "color": "cyan"}, {"x": 72, "y": 0.394, "color": "cyan"}, {"x": 74, "y": 0.396, "color": "cyan"}, {"x": 76, "y": 0.393, "color": "cyan"}, {"x": 78, "y": 0.395, "color": "cyan"}, {"x": 80, "y": 0.396, "color": "cyan"}, {"x": 82, "y": 0.395, "color": "cyan"}, {"x": 84, "y": 0.395, "color": "cyan"}, {"x": 86, "y": 0.398, "color": "cyan"}, {"x": 88, "y": 0.401, "color": "cyan"}, {"x": 90, "y": 0.403, "color": "cyan"}, {"x": 92, "y": 0.403, "color": "cyan"}, {"x": 94, "y": 0.403, "color": "cyan"}, {"x": 96, "y": 0.404, "color": "cyan"}, {"x": 98, "y": 0.407, "color": "cyan"}, {"x": 100, "y": 0.408, "color": "cyan"}, {"x": 102, "y": 0.407, "color": "cyan"}, {"x": 104, "y": 0.406, "color": "cyan"}, {"x": 106, "y": 0.408, "color": "cyan"}, {"x": 108, "y": 0.408, "color": "cyan"}, {"x": 110, "y": 0.41, "color": "cyan"}, {"x": 112, "y": 0.41, "color": "cyan"}, {"x": 114, "y": 0.41, "color": "cyan"}, {"x": 116, "y": 0.411, "color": "cyan"}, {"x": 118, "y": 0.412, "color": "cyan"}, {"x": 120, "y": 0.412, "color": "cyan"}, {"x": 2, "y": 1.224, "color": "green"}, {"x": 4, "y": 0.927, "color": "green"}, {"x": 6, "y": 0.729, "color": "green"}, {"x": 8, "y": 0.596, "color": "green"}, {"x": 10, "y": 0.507, "color": "green"}, {"x": 12, "y": 0.445, "color": "green"}, {"x": 14, "y": 0.402, "color": "green"}, {"x": 16, "y": 0.373, "color": "green"}, {"x": 18, "y": 0.35, "color": "green"}, {"x": 20, "y": 0.334, "color": "green"}, {"x": 22, "y": 0.323, "color": "green"}, {"x": 24, "y": 0.314, "color": "green"}, {"x": 26, "y": 0.305, "color": "green"}, {"x": 28, "y": 0.299, "color": "green"}, {"x": 30, "y": 0.293, "color": "green"}, {"x": 32, "y": 0.287, "color": "green"}, {"x": 34, "y": 0.284, "color": "green"}, {"x": 36, "y": 0.279, "color": "green"}, {"x": 38, "y": 0.276, "color": "green"}, {"x": 40, "y": 0.272, "color": "green"}, {"x": 42, "y": 0.269, "color": "green"}, {"x": 44, "y": 0.267, "color": "green"}, {"x": 46, "y": 0.264, "color": "green"}, {"x": 48, "y": 0.261, "color": "green"}, {"x": 50, "y": 0.257, "color": "green"}, {"x": 52, "y": 0.254, "color": "green"}, {"x": 54, "y": 0.251, "color": "green"}, {"x": 56, "y": 0.248, "color": "green"}, {"x": 58, "y": 0.247, "color": "green"}, {"x": 60, "y": 0.244, "color": "green"}, {"x": 62, "y": 0.242, "color": "green"}, {"x": 64, "y": 0.239, "color": "green"}, {"x": 66, "y": 0.236, "color": "green"}, {"x": 68, "y": 0.234, "color": "green"}, {"x": 70, "y": 0.233, "color": "green"}, {"x": 72, "y": 0.231, "color": "green"}, {"x": 74, "y": 0.228, "color": "green"}, {"x": 76, "y": 0.225, "color": "green"}, {"x": 78, "y": 0.224, "color": "green"}, {"x": 80, "y": 0.222, "color": "green"}, {"x": 82, "y": 0.221, "color": "green"}, {"x": 84, "y": 0.218, "color": "green"}, {"x": 86, "y": 0.216, "color": "green"}, {"x": 88, "y": 0.215, "color": "green"}, {"x": 90, "y": 0.214, "color": "green"}, {"x": 92, "y": 0.212, "color": "green"}, {"x": 94, "y": 0.21, "color": "green"}, {"x": 96, "y": 0.208, "color": "green"}, {"x": 98, "y": 0.204, "color": "green"}, {"x": 100, "y": 0.202, "color": "green"}, {"x": 102, "y": 0.199, "color": "green"}, {"x": 104, "y": 0.197, "color": "green"}, {"x": 106, "y": 0.196, "color": "green"}, {"x": 108, "y": 0.195, "color": "green"}, {"x": 110, "y": 0.193, "color": "green"}, {"x": 112, "y": 0.192, "color": "green"}, {"x": 114, "y": 0.191, "color": "green"}, {"x": 116, "y": 0.189, "color": "green"}, {"x": 118, "y": 0.189, "color": "green"}, {"x": 120, "y": 0.187, "color": "green"}, {"x": 2, "y": 0.422, "color": "magenta"}, {"x": 4, "y": 0.417, "color": "magenta"}, {"x": 6, "y": 0.427, "color": "magenta"}, {"x": 8, "y": 0.429, "color": "magenta"}, {"x": 10, "y": 0.47, "color": "magenta"}, {"x": 12, "y": 0.51, "color": "magenta"}, {"x": 14, "y": 0.509, "color": "magenta"}, {"x": 16, "y": 0.506, "color": "magenta"}, {"x": 18, "y": 0.503, "color": "magenta"}, {"x": 20, "y": 0.508, "color": "magenta"}, {"x": 22, "y": 0.509, "color": "magenta"}, {"x": 24, "y": 0.52, "color": "magenta"}, {"x": 26, "y": 0.517, "color": "magenta"}, {"x": 28, "y": 0.519, "color": "magenta"}, {"x": 30, "y": 0.517, "color": "magenta"}, {"x": 32, "y": 0.515, "color": "magenta"}, {"x": 34, "y": 0.529, "color": "magenta"}, {"x": 36, "y": 0.543, "color": "magenta"}, {"x": 38, "y": 0.544, "color": "magenta"}, {"x": 40, "y": 0.553, "color": "magenta"}, {"x": 42, "y": 0.555, "color": "magenta"}, {"x": 44, "y": 0.561, "color": "magenta"}, {"x": 46, "y": 0.559, "color": "magenta"}, {"x": 48, "y": 0.564, "color": "magenta"}, {"x": 50, "y": 0.562, "color": "magenta"}, {"x": 52, "y": 0.564, "color": "magenta"}, {"x": 54, "y": 0.569, "color": "magenta"}, {"x": 56, "y": 0.568, "color": "magenta"}, {"x": 58, "y": 0.57, "color": "magenta"}, {"x": 60, "y": 0.579, "color": "magenta"}, {"x": 62, "y": 0.583, "color": "magenta"}, {"x": 64, "y": 0.59, "color": "magenta"}, {"x": 66, "y": 0.591, "color": "magenta"}, {"x": 68, "y": 0.593, "color": "magenta"}, {"x": 70, "y": 0.595, "color": "magenta"}, {"x": 72, "y": 0.596, "color": "magenta"}, {"x": 74, "y": 0.595, "color": "magenta"}, {"x": 76, "y": 0.6, "color": "magenta"}, {"x": 78, "y": 0.608, "color": "magenta"}, {"x": 80, "y": 0.603, "color": "magenta"}, {"x": 82, "y": 0.605, "color": "magenta"}, {"x": 84, "y": 0.604, "color": "magenta"}, {"x": 86, "y": 0.604, "color": "magenta"}, {"x": 88, "y": 0.599, "color": "magenta"}, {"x": 90, "y": 0.597, "color": "magenta"}, {"x": 92, "y": 0.596, "color": "magenta"}, {"x": 94, "y": 0.596, "color": "magenta"}, {"x": 96, "y": 0.603, "color": "magenta"}, {"x": 98, "y": 0.603, "color": "magenta"}, {"x": 100, "y": 0.606, "color": "magenta"}, {"x": 102, "y": 0.606, "color": "magenta"}, {"x": 104, "y": 0.606, "color": "magenta"}, {"x": 106, "y": 0.607, "color": "magenta"}, {"x": 108, "y": 0.609, "color": "magenta"}, {"x": 110, "y": 0.609, "color": "magenta"}, {"x": 112, "y": 0.609, "color": "magenta"}, {"x": 114, "y": 0.609, "color": "magenta"}, {"x": 116, "y": 0.61, "color": "magenta"}, {"x": 118, "y": 0.611, "color": "magenta"}, {"x": 120, "y": 0.611, "color": "magenta"}],
+          "pointLegend": [
+            {
+              "color": "green",
+              "label": "train error ν = 0.1"
+            },
+            {
+              "color": "cyan",
+              "label": "test error ν = 0.1"
+            },
+            {
+              "color": "magenta",
+              "label": "test error ν = 1.0"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "T",
+              "min": 2,
+              "max": 120,
+              "step": 2,
+              "value": 24,
+              "label": "round T"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "train error ν = 0.1",
+              "expr": "((T,pts)=>{let b=null;for(const q of pts){if(q.color!=='green')continue;if(!b||Math.abs(q.x-T)<Math.abs(b.x-T))b=q;}return b?b.y:NaN;})(T,pts)",
+              "decimals": 3
+            },
+            {
+              "label": "test error ν = 0.1",
+              "expr": "((T,pts)=>{let b=null;for(const q of pts){if(q.color!=='cyan')continue;if(!b||Math.abs(q.x-T)<Math.abs(b.x-T))b=q;}return b?b.y:NaN;})(T,pts)",
+              "decimals": 3
+            },
+            {
+              "label": "gap test − train",
+              "expr": "((T,pts)=>{const g=c=>{let b=null;for(const q of pts){if(q.color!==c)continue;if(!b||Math.abs(q.x-T)<Math.abs(b.x-T))b=q;}return b?b.y:NaN;};return g('cyan')-g('green');})(T,pts)",
+              "decimals": 3
+            },
+            {
+              "label": "best round (ν = 0.1)",
+              "expr": "((pts)=>{let b=null;for(const q of pts){if(q.color!=='cyan')continue;if(!b||q.y<b.y)b=q;}return b?b.x:NaN;})(pts)",
+              "decimals": 0
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "html": "Read the plot: the training error (green) falls without exception &mdash; to 0.187 after 120 rounds. The test error (cyan) reaches its minimum at round 24 (0.366) and then climbs to 0.412."
+        },
+        {
+          "type": "text",
+          "html": "The magenta line shows what a high learning rate does: at ν = 1.0 the test error is already at 0.396 after one round, and it only gets worse from there."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "hyperparameter",
+            "typical value",
+            "what it does"
+          ],
+          "rows": [
+            [
+              "<code>n_estimators</code>",
+              "100–1000",
+              "number of rounds — together with ν the main knob"
+            ],
+            [
+              "<code>learning_rate</code>",
+              "0.05–0.3",
+              "size of each step; smaller means more rounds"
+            ],
+            [
+              "<code>max_depth</code>",
+              "1–3",
+              "complexity per round — deeper memorises the noise"
+            ],
+            [
+              "<code>subsample</code>",
+              "0.8–1.0",
+              "sample per round (stochastic gradient boosting)"
+            ],
+            [
+              "<code>min_samples_leaf</code>",
+              "5–20",
+              "gentler brake on outliers in the leaves"
+            ],
+            [
+              "<code>early_stopping</code>",
+              "<code>True</code>",
+              "holds out a validation set and stops at the minimum"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Set <code>early_stopping=True</code> (with <code>n_iter_no_change=20</code> and <code>validation_fraction=0.1</code>) and you never have to guess <code>n_estimators</code>: the model stops itself once the validation error no longer improves."
+        }
+      ]
+    },
+    {
+      "title": "In code",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The same breast cancer split as in the bagging topic, three models side by side &mdash; the same destination the previous topic reached, via a completely different learning strategy."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "tree vs. random forest vs. gradient boosting",
+          "runnable": true,
+          "source": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier\n\nX, y = load_breast_cancer(return_X_y=True)\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)\n\nmodels = {\n    '1 tree':            DecisionTreeClassifier(random_state=42),\n    'random forest':     RandomForestClassifier(n_estimators=100, random_state=42),\n    'gradient boosting': GradientBoostingClassifier(n_estimators=100, random_state=42),\n}\nfor name, m in models.items():\n    m.fit(X_tr, y_tr)\n    print(f'{name:20s} train={m.score(X_tr, y_tr):.3f}  test={m.score(X_te, y_te):.3f}')"
+        },
+        {
+          "type": "text",
+          "html": "Typical output: 1 tree test=0.951; random forest test=0.965; gradient boosting test=0.958. Boosting and the random forest end up close together, via a very different route: a hundred heavily corrected stumps against a hundred full trees."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "turning the corner: staged predict",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import GradientBoostingRegressor\n\nrng = np.random.default_rng(42)\nN = 600\nx = rng.uniform(0, 10, N)\ny = 1.5 + 0.3 * x + 1.2 * np.sin(x) + rng.normal(0, 0.6, N)\nx_tr, x_te, y_tr, y_te = train_test_split(x, y, test_size=0.35, random_state=42)\n\nm = GradientBoostingRegressor(n_estimators=120, learning_rate=0.1,\n                              max_depth=3, random_state=42)\nm.fit(x_tr.reshape(-1, 1), y_tr)\n\nstages = [1, 10, 24, 50, 120]\ntr = list(m.staged_predict(x_tr.reshape(-1, 1)))\nte = list(m.staged_predict(x_te.reshape(-1, 1)))\nprint('round   train-MSE   test-MSE')\nfor s in stages:\n    a = np.mean((tr[s - 1] - y_tr) ** 2)\n    b = np.mean((te[s - 1] - y_te) ** 2)\n    print(f'{s:5d}   {a:9.3f}   {b:9.3f}')"
+        },
+        {
+          "type": "text",
+          "html": "Typical output, exactly the numbers from the plot: round 10 (0.507 / 0.489), round 24 (0.314 / <strong>0.366</strong>), round 120 (0.187 / 0.412). The test MSE falls until round 24 and creeps up afterwards, while the training MSE keeps falling."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "learning rate and rounds are two sides of the same knob",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor\n\nrng = np.random.default_rng(42)\nN = 600\nx = rng.uniform(0, 10, N)\ny = 1.5 + 0.3 * x + 1.2 * np.sin(x) + rng.normal(0, 0.6, N)\n\nfor n, lr in [(20, 1.0), (200, 0.1)]:\n    m = GradientBoostingRegressor(n_estimators=n, learning_rate=lr,\n                                  max_depth=3, random_state=42)\n    m.fit(x.reshape(-1, 1), y)\n    mse = np.mean((m.predict(x.reshape(-1, 1)) - y) ** 2)\n    print(f'n_estimators={n:3d}  learning_rate={lr:4.1f}  train-MSE={mse:.3f}')"
+        },
+        {
+          "type": "text",
+          "html": "Typical output: 20 rounds at ν = 1.0 reach train-MSE 0.191, 200 rounds at ν = 0.1 reach 0.182. Same puzzle, different pieces &mdash; and the second variant generalises better as a rule."
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "On tabular data gradient boosting is often the strongest single choice; random forests remain the simplest default. Unsure? Run both &mdash; the residuals tell you who wins, and <code>staged_predict</code> plus early stopping keep the winner from studying too long."
+        }
+      ]
+    }
+  ]
+}

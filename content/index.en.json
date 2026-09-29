@@ -2,8 +2,8 @@
   "site": {
     "title": "MLP — Machine Learning, clearly summarised",
     "description": "Machine Learning material, clearly summarised: from the first basic concepts to scikit-learn, loss functions, logistic regression, SVMs, decision trees, calculus and evaluation metrics — with formulas, diagrams, interactive plots with live metrics, code examples you can run in the browser, memory hooks for every step and an FAQ with quick answers.",
-    "statFormulas": "±53",
-    "statCode": "60"
+    "statFormulas": "±57",
+    "statCode": "63"
   },
   "chapters": [
     {
@@ -277,6 +277,15 @@
       "level": 2,
       "file": "topics.en/bagging-random-forests.json",
       "keywords": "bagging, bootstrap, bootstrap aggregating, random forest, randomforestclassifier, baggingclassifier, ensemble, n_estimators, max_features, oob, out of bag, oob_score, feature importance, mdi, mean decrease in impurity, variance reduction, decorrelation, aggregating, voting, averaging, breast cancer, strong default"
+    },
+    {
+      "id": "boosting",
+      "chapter": "ch5",
+      "title": "Boosting: trees that repair each other's mistakes",
+      "summary": "Learning sequentially instead of averaging: the residual idea and the boosting step F_m = F_{m−1} + ν·h_m, AdaBoost's error weights and vote weight α = ½ln((1−ε)/ε), and gradient boosting with pseudo-residuals. With three interactive plots — the round-by-round build-up with live RMSE, the weight explosion and the test-error curve that explains early stopping — plus the hyperparameter table and runnable code.",
+      "level": 3,
+      "file": "topics.en/boosting.json",
+      "keywords": "boosting, adaboost, gradient boosting, gradientboostingclassifier, gradientboostingregressor, histgradientboosting, weak learner, stump, residual, pseudo-residual, learning rate, shrinkage, n_estimators, early stopping, staged predict, sequential, bias, weights, alpha, epsilon, ensemble, overfitting, subsample, stochastic gradient boosting, xgboost, lightgbm, catboost"
     },
     {
       "id": "differential-calculus",

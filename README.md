@@ -16,7 +16,9 @@ relatie Gini ≤ H/2 en wanneer welke maat — plus de
 **bias-variance-decompositie** met een sleepbare U-curve en een
 NumPy-simulatie die bias en variantie echt meet, afgerond met
 **bagging & random forests** — bootstrap, de variantieformule, `max_features`
-en de OOB-score. Het hoofdstuk **Calculus & optimalisatie** legt de
+en de OOB-score — en afgesloten met **boosting**: de restfout-gedachte,
+AdaBoost's exponentiële gewichten, gradient boosting met pseudo-residuals,
+learning rate en early stopping, met drie interactieve plots. Het hoofdstuk **Calculus & optimalisatie** legt de
 wiskunde onder het trainen vanaf nul uit: de **afgeleide** als limiet met
 raaklijnen, rekenregels en de kettingregel, **optimalisatie** met kritieke
 punten, eerste-/tweede-afgeleide-tests en gradient descent, en **AP
@@ -36,7 +38,7 @@ best-fit lijn. Interactieve plots hebben **live metrics** (MSE, R²,
 accuracy, precision/recall/F1 …) die realtime meebewegen met de
 sliders en groen oplichten bij de best haalbare fit.
 
-**Korte uitleg, geen lappen tekst (v2.1)**: alle 31 onderwerpen zijn
+**Korte uitleg, geen lappen tekst (v2.1)**: alle 32 onderwerpen zijn
 ingesnoerd tot de kern — **korte uitleg (1–2 zinnen per blok, mediaan
 30 woorden), formules, tabellen, interactieve plots en runnable code**.
 De intro van elk onderwerp is één zin; callouts bevatten alleen nog het
@@ -72,7 +74,7 @@ NL/EN-knop rechtsboven).
 - **Frontend**: pure HTML/CSS/JS — geen build-stap, geen framework
 - **Backend (optioneel, lokaal)**: FastAPI serveert de site én een REST-API over de content (NL + EN)
 - **Hosting**: 100% GitHub Pages-ready (statische bestanden)
-- **Talen**: NL (standaard) en EN — alle interface-teksten én alle 31 onderwerpen zijn vertaald
+- **Talen**: NL (standaard) en EN — alle interface-teksten én alle 32 onderwerpen zijn vertaald
 
 ---
 
@@ -265,7 +267,7 @@ MLP/
 ├── content/
 │   ├── index.json        # NL: hoofdstukken + onderwerpen-register
 │   ├── index.en.json     # EN: idem
-│   ├── topics/*.json     # NL: 31 onderwerpen (4 basis + logistic-regression-intro + theorie incl. gradient descent + 5 bomen/gini/bias-variance/bagging + 3 calculus/optimalisatie/AP + 3 metrics/CV + LR zelf bouwen + FAQ)
+│   ├── topics/*.json     # NL: 32 onderwerpen (4 basis + logistic-regression-intro + theorie incl. gradient descent + 6 bomen/gini/bias-variance/bagging/boosting + 3 calculus/optimalisatie/AP + 3 metrics/CV + LR zelf bouwen + FAQ)
 │   └── topics.en/*.json  # EN: idem
 ├── main.py               # FastAPI: statische site + REST-API (NL/EN)
 ├── start.sh              # Mac/Linux: venv aanmaken + deps installeren + server starten

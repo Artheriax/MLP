@@ -321,7 +321,7 @@ window.MLP = window.MLP || {};
       const ystep = niceStep(yr[1] - yr[0]);
       const fmt = (v) => {
         if (Math.abs(v) < 1e-9) return "0";
-        return Math.abs(v) >= 100 || Math.abs(v) < 0.01 ? v.toExponential(0) : String(+v.toFixed(2));
+        return Math.abs(v) >= 1000 || Math.abs(v) < 0.01 ? v.toExponential(0) : String(+v.toFixed(2));
       };
       for (let gx = Math.ceil(xr[0] / xstep) * xstep; gx <= xr[1] + 1e-9; gx += xstep) {
         gridG.appendChild(svgNode("line", { x1: sx(gx), y1: PAD.t, x2: sx(gx), y2: H - PAD.b }));
