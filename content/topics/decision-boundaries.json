@@ -27,6 +27,337 @@
         {
           "type": "text",
           "html": "Met 3 features is de grens een vlak, met meer een <strong>hyperplane</strong> — het principe blijft identiek."
+        },
+        {
+          "type": "text",
+          "html": "De vergelijking boven is een lijn die je kunt tekenen. Beweeg de sliders: de verhouding <strong>w₁/w₂</strong> draait de grens, de intercept <strong>b</strong> schuift hem opzij."
+        },
+        {
+          "type": "plot",
+          "title": "De beslisgrens w·x + b = 0",
+          "subtitle": "Cyaan en magenta zijn twee scheidbare clusters, de gele lijn is de grens. Sleep w₁ en w₂ om te draaien en b om te schuiven: helling en afstand tot de oorsprong bewegen live mee. Met de startwaarden ligt alle 40 punten aan de goede kant.",
+          "xrange": [
+            -2,
+            5
+          ],
+          "yrange": [
+            -2,
+            5
+          ],
+          "xlabel": "x₁ (feature 1)",
+          "ylabel": "x₂ (feature 2)",
+          "curves": [
+            {
+              "expr": "(-(w1*x + b)/w2)",
+              "label": "beslisgrens",
+              "color": "yellow"
+            }
+          ],
+          "points": [
+            {
+              "x": 0.075,
+              "y": -0.079,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": 0.384,
+              "y": 0.063,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.321,
+              "y": 0.217,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": 0.782,
+              "y": 0.568,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.422,
+              "y": -0.759,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.374,
+              "y": 0.025,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -1.395,
+              "y": -0.131,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.748,
+              "y": -0.439,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.327,
+              "y": -0.19,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": 0.247,
+              "y": 0.626,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.077,
+              "y": 0.82,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.399,
+              "y": 0.211,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": 0.542,
+              "y": 0.056,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.446,
+              "y": -0.553,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.275,
+              "y": 0.132,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.606,
+              "y": -0.126,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.096,
+              "y": 0.325,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": 0.129,
+              "y": 0.213,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.392,
+              "y": -0.078,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": 0.47,
+              "y": 0.896,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": 2.245,
+              "y": 3.908,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 3.808,
+              "y": 3.469,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 3.159,
+              "y": 2.812,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 3.875,
+              "y": 4.176,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 4.081,
+              "y": 3.789,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 3.214,
+              "y": 2.275,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 2.997,
+              "y": 3.394,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 2.227,
+              "y": 3.237,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 3.258,
+              "y": 3.418,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 2.29,
+              "y": 2.603,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 2.738,
+              "y": 2.298,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 4.044,
+              "y": 2.702,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 3.197,
+              "y": 2.845,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 3.95,
+              "y": 3.792,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 3.38,
+              "y": 1.678,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 3.031,
+              "y": 3.41,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 3.602,
+              "y": 2.629,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 4.093,
+              "y": 2.208,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 2.603,
+              "y": 3.561,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 3.029,
+              "y": 4.201,
+              "color": "magenta",
+              "cls": 1
+            }
+          ],
+          "pointLegend": [
+            {
+              "color": "cyan",
+              "label": "klasse 0"
+            },
+            {
+              "color": "magenta",
+              "label": "klasse 1"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "w1",
+              "min": -4,
+              "max": 4,
+              "step": 0.05,
+              "value": 1.4,
+              "label": "w₁ (richting)"
+            },
+            {
+              "param": "w2",
+              "min": 0.5,
+              "max": 4,
+              "step": 0.05,
+              "value": 1.2,
+              "label": "w₂ (richting)"
+            },
+            {
+              "param": "b",
+              "min": -8,
+              "max": 4,
+              "step": 0.05,
+              "value": -4.0,
+              "label": "b (positie)"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "nauwkeurigheid",
+              "expr": "((w1,w2,b,pts)=>{let ok=0;for(const p of pts){if(((w1*p.x+w2*p.y+b)>0?1:0)===p.cls)ok++;}return ok/pts.length;})(w1,w2,b,pts)",
+              "decimals": 2,
+              "target": 1,
+              "dir": "max",
+              "tol": 0.001
+            },
+            {
+              "label": "fouten",
+              "expr": "((w1,w2,b,pts)=>{let n=0;for(const p of pts){if(((w1*p.x+w2*p.y+b)>0?1:0)!==p.cls)n++;}return n;})(w1,w2,b,pts)",
+              "decimals": 0,
+              "target": 0,
+              "dir": "min"
+            },
+            {
+              "label": "helling van de grens",
+              "expr": "-w1/w2",
+              "decimals": 2
+            },
+            {
+              "label": "afstand tot oorsprong",
+              "expr": "Math.abs(b)/Math.sqrt(w1*w1+w2*w2)",
+              "decimals": 2
+            }
+          ]
         }
       ]
     },

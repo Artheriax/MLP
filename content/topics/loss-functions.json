@@ -58,6 +58,95 @@
           "label": "0-1 loss",
           "latex": "L_{0\\text{-}1}\\left( y,\\, \\hat{y} \\right) \\;=\\; \\mathbb{1}\\left[\\, \\hat{y} \\neq y \\,\\right] \\;=\\; \\begin{cases} 0 & \\hat{y} = y \\quad\\text{(goed)} \\\\[4pt] 1 & \\hat{y} \\neq y \\quad\\text{(fout)} \\end{cases}",
           "caption": "De som over alle trainingsvoorbeelden = het aantal fouten op de trainingset."
+        },
+        {
+          "type": "text",
+          "html": "De 0-1 loss is één sprong: er is geen helling om op af te dalen. Daarom nemen LR en SVM's een gladde benadering — hinge en logistisch, hieronder in beeld."
+        },
+        {
+          "type": "plot",
+          "title": "Gladde benaderingen van de 0-1 loss",
+          "subtitle": "De x-as is de rauwe output maal de ware klasse: rechts van 0 zit je goed. Magenta is de 0-1 loss — één sprong, geen helling om op af te dalen. Cyaan (hinge) en groen (logistisch) zakken geleidelijk en zijn wél te differentiëren.",
+          "xrange": [
+            -2,
+            3
+          ],
+          "yrange": [
+            0,
+            3.2
+          ],
+          "xlabel": "rauwe output y·f(x)",
+          "ylabel": "loss",
+          "curves": [
+            {
+              "expr": "(x>0?0:1)",
+              "label": "0-1 loss",
+              "color": "magenta"
+            },
+            {
+              "expr": "Math.max(0,1-x)",
+              "label": "hinge loss",
+              "color": "cyan"
+            },
+            {
+              "expr": "Math.log(1+Math.exp(-x))",
+              "label": "logistische loss",
+              "color": "green"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "z",
+              "min": -2,
+              "max": 3,
+              "step": 0.05,
+              "value": -0.6,
+              "label": "rauwe output y·f(x)"
+            }
+          ],
+          "markers": [
+            {
+              "x": "z",
+              "y": "(z>0?0:1)",
+              "color": "magenta",
+              "label": "0-1 loss"
+            },
+            {
+              "x": "z",
+              "y": "Math.max(0,1-z)",
+              "color": "cyan",
+              "label": "hinge loss"
+            },
+            {
+              "x": "z",
+              "y": "Math.log(1+Math.exp(-z))",
+              "color": "green",
+              "label": "logistische loss"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "0-1 loss",
+              "expr": "(z>0?0:1)",
+              "decimals": 0,
+              "target": 0,
+              "dir": "min"
+            },
+            {
+              "label": "hinge loss",
+              "expr": "Math.max(0,1-z)",
+              "decimals": 3
+            },
+            {
+              "label": "logistische loss",
+              "expr": "Math.log(1+Math.exp(-z))",
+              "decimals": 3
+            },
+            {
+              "label": "voorspelling",
+              "expr": "(z>0?'juist':'fout')"
+            }
+          ]
         }
       ]
     },

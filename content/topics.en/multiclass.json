@@ -55,6 +55,105 @@
           "caption": "The generalised sigmoid for K classes: all probabilities are positive and sum to 1."
         },
         {
+          "type": "text",
+          "html": "Drag z₁ to read along the curves and z₂/z₃ to shift them. The three probabilities always sum to 1, and the winner switches exactly where two curves cross."
+        },
+        {
+          "type": "plot",
+          "title": "Softmax: three raw outputs, one probability distribution",
+          "subtitle": "Cyan follows the probability of class 1 as z₁ runs; green and yellow are the probabilities of classes 2 and 3 with fixed z₂ and z₃. Drag z₁ for the dot, z₂ and z₃ shift every curve. Together the three probabilities always sum to 1.",
+          "xrange": [
+            -4,
+            6
+          ],
+          "yrange": [
+            0,
+            1
+          ],
+          "xlabel": "raw output z₁ of class 1",
+          "ylabel": "probability",
+          "curves": [
+            {
+              "expr": "Math.exp(x)/(Math.exp(x)+Math.exp(z2)+Math.exp(z3))",
+              "label": "probability class 1",
+              "color": "cyan"
+            },
+            {
+              "expr": "Math.exp(z2)/(Math.exp(x)+Math.exp(z2)+Math.exp(z3))",
+              "label": "probability class 2",
+              "color": "green"
+            },
+            {
+              "expr": "Math.exp(z3)/(Math.exp(x)+Math.exp(z2)+Math.exp(z3))",
+              "label": "probability class 3",
+              "color": "yellow"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "z1",
+              "min": -4,
+              "max": 6,
+              "step": 0.1,
+              "value": 1.5,
+              "label": "raw output z₁"
+            },
+            {
+              "param": "z2",
+              "min": -4,
+              "max": 6,
+              "step": 0.1,
+              "value": 0.5,
+              "label": "raw output z₂"
+            },
+            {
+              "param": "z3",
+              "min": -4,
+              "max": 6,
+              "step": 0.1,
+              "value": -0.5,
+              "label": "raw output z₃"
+            }
+          ],
+          "markers": [
+            {
+              "x": "z1",
+              "y": "Math.exp(z1)/(Math.exp(z1)+Math.exp(z2)+Math.exp(z3))",
+              "color": "magenta",
+              "label": "current z₁"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "probability class 1",
+              "expr": "Math.exp(z1)/(Math.exp(z1)+Math.exp(z2)+Math.exp(z3))",
+              "decimals": 3
+            },
+            {
+              "label": "probability class 2",
+              "expr": "Math.exp(z2)/(Math.exp(z1)+Math.exp(z2)+Math.exp(z3))",
+              "decimals": 3
+            },
+            {
+              "label": "probability class 3",
+              "expr": "Math.exp(z3)/(Math.exp(z1)+Math.exp(z2)+Math.exp(z3))",
+              "decimals": 3
+            },
+            {
+              "label": "sum (is 1)",
+              "expr": "(Math.exp(z1)/(Math.exp(z1)+Math.exp(z2)+Math.exp(z3))+Math.exp(z2)/(Math.exp(z1)+Math.exp(z2)+Math.exp(z3))+Math.exp(z3)/(Math.exp(z1)+Math.exp(z2)+Math.exp(z3)))",
+              "decimals": 3,
+              "target": 1,
+              "dir": "max",
+              "tol": 0.0005
+            },
+            {
+              "label": "winning class",
+              "expr": "((z1,z2,z3)=>{const m=Math.max(z1,z2,z3);return m===z1?'class 1':(m===z2?'class 2':'class 3');})(z1,z2,z3)"
+            }
+          ]
+        },
+        {
           "type": "table",
           "headers": [
             "",

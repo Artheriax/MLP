@@ -74,6 +74,91 @@
           "html": "On the decision boundary the raw output is exactly <strong>zero</strong>; the <em>sign</em> tells you which side you are on, the <em>magnitude</em> how far. <code>b</code> shifts the boundary, <code>w</code> sets its orientation — literally what <code>fit</code> learns."
         },
         {
+          "type": "text",
+          "html": "Here w is fixed on the horizontal axis and you rotate x. Where the cyan line crosses zero the prediction flips — the same boundary, now expressed as an angle."
+        },
+        {
+          "type": "plot",
+          "title": "Raw output as a function of the angle",
+          "subtitle": "w is fixed on the horizontal axis with ‖w‖ = 2; you rotate x. Green is the plain dot product x·w, cyan the raw output including intercept b. Wherever the cyan line crosses zero, the prediction flips.",
+          "xrange": [
+            -180,
+            180
+          ],
+          "yrange": [
+            -9.5,
+            9.5
+          ],
+          "xlabel": "angle θ between x and w (degrees)",
+          "ylabel": "score",
+          "curves": [
+            {
+              "expr": "(r*2*Math.cos(x*Math.PI/180))",
+              "label": "x·w (dot product)",
+              "color": "green"
+            },
+            {
+              "expr": "(r*2*Math.cos(x*Math.PI/180))+b",
+              "label": "raw output = x·w + b",
+              "color": "cyan"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "ang",
+              "min": -180,
+              "max": 180,
+              "step": 1,
+              "value": 35,
+              "label": "angle θ of x (degrees)"
+            },
+            {
+              "param": "r",
+              "min": 0.5,
+              "max": 3,
+              "step": 0.1,
+              "value": 1.5,
+              "label": "length ‖x‖"
+            },
+            {
+              "param": "b",
+              "min": -3,
+              "max": 3,
+              "step": 0.1,
+              "value": -1,
+              "label": "intercept b"
+            }
+          ],
+          "markers": [
+            {
+              "x": "ang",
+              "y": "(r*2*Math.cos(ang*Math.PI/180))+b",
+              "color": "yellow",
+              "label": "raw output"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "x·w",
+              "expr": "(r*2*Math.cos(ang*Math.PI/180))",
+              "decimals": 2
+            },
+            {
+              "label": "raw = x·w + b",
+              "expr": "(r*2*Math.cos(ang*Math.PI/180))+b",
+              "decimals": 2
+            },
+            {
+              "label": "prediction",
+              "expr": "(r*2*Math.cos(ang*Math.PI/180))+b>0?'positive → class 1':'negative → class 0'"
+            },
+            {
+              "label": "zero crossing (raw = 0)",
+              "expr": "((r,b)=>{const v=-b/(2*r);if(v<-1||v>1)return NaN;const d=Math.acos(v)*180/Math.PI;return '±'+d.toFixed(0)+'°';})(r,b)"
+            }
+          ]
+        },
+        {
           "type": "callout",
           "kind": "info",
           "html": "In 2D the <em>ratio</em> of the coefficients gives the boundary's direction; the <em>magnitude</em> returns as confidence."

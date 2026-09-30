@@ -61,6 +61,88 @@
           "html": "L2 (ridge) shrinks coefficients; L1 (lasso) sets them <strong>exactly to zero</strong> &mdash; free <strong>feature selection</strong>. Everything you know about ridge/lasso also applies to logistic regression."
         },
         {
+          "type": "text",
+          "html": "Follow the sum of all |w| as C grows. L1 keeps many coefficients exactly zero for much longer; L2 lets everything grow gradually — same penalty, different path."
+        },
+        {
+          "type": "plot",
+          "title": "Coefficient path: L1 versus L2",
+          "subtitle": "The sum of all |w| over 30 features (breast cancer, scaled) against log₁₀(C): −3 is C = 0.001 and 1 is C = 10. Magenta = L1 (lasso), cyan = L2 (ridge). On the left L1 sets everything to zero, further right L1 grows faster than L2.",
+          "xrange": [
+            -3,
+            1
+          ],
+          "yrange": [
+            0,
+            62
+          ],
+          "xlabel": "log10(C)",
+          "ylabel": "som van alle |w|",
+          "curves": [
+            {
+              "expr": "(()=>{const Y=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.13,0.47,0.79,1.11,1.44,1.77,2.16,2.53,2.91,3.32,3.82,4.35,4.92,5.51,6.14,6.86,7.74,8.69,9.71,10.69,11.74,13.02,14.26,15.58,16.85,18.37,19.91,22.35,25.0,29.14,34.07,40.5,47.23,56.2];let i=Math.floor((x+3)*10+1e-9);i=Math.max(0,Math.min(39,i));const t=(x+3)*10-i;return Y[i]+(Y[i+1]-Y[i])*t;})()",
+              "label": "L1 (lasso): Σ|w|",
+              "color": "magenta"
+            },
+            {
+              "expr": "(()=>{const Y=[1.61,1.81,2.02,2.25,2.49,2.75,3.02,3.32,3.64,3.98,4.34,4.72,5.12,5.54,6.0,6.48,6.99,7.52,8.09,8.68,9.34,10.05,10.79,11.57,12.38,13.23,14.11,15.06,16.05,17.07,18.22,19.39,20.58,21.88,23.3,24.75,26.58,28.76,31.14,33.9,37.33];let i=Math.floor((x+3)*10+1e-9);i=Math.max(0,Math.min(39,i));const t=(x+3)*10-i;return Y[i]+(Y[i+1]-Y[i])*t;})()",
+              "label": "L2 (ridge): Σ|w|",
+              "color": "cyan"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "c",
+              "min": -3,
+              "max": 1,
+              "step": 0.1,
+              "value": 0,
+              "label": "log10(C)"
+            }
+          ],
+          "markers": [
+            {
+              "x": "c",
+              "y": "(()=>{const Y=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.13,0.47,0.79,1.11,1.44,1.77,2.16,2.53,2.91,3.32,3.82,4.35,4.92,5.51,6.14,6.86,7.74,8.69,9.71,10.69,11.74,13.02,14.26,15.58,16.85,18.37,19.91,22.35,25.0,29.14,34.07,40.5,47.23,56.2];let i=Math.floor((c+3)*10+1e-9);i=Math.max(0,Math.min(39,i));const t=(c+3)*10-i;return Y[i]+(Y[i+1]-Y[i])*t;})()",
+              "color": "magenta",
+              "label": "L1"
+            },
+            {
+              "x": "c",
+              "y": "(()=>{const Y=[1.61,1.81,2.02,2.25,2.49,2.75,3.02,3.32,3.64,3.98,4.34,4.72,5.12,5.54,6.0,6.48,6.99,7.52,8.09,8.68,9.34,10.05,10.79,11.57,12.38,13.23,14.11,15.06,16.05,17.07,18.22,19.39,20.58,21.88,23.3,24.75,26.58,28.76,31.14,33.9,37.33];let i=Math.floor((c+3)*10+1e-9);i=Math.max(0,Math.min(39,i));const t=(c+3)*10-i;return Y[i]+(Y[i+1]-Y[i])*t;})()",
+              "color": "cyan",
+              "label": "L2"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "C",
+              "expr": "Math.pow(10,c)",
+              "decimals": 3
+            },
+            {
+              "label": "Σ|w| for L1",
+              "expr": "(()=>{const Y=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.13,0.47,0.79,1.11,1.44,1.77,2.16,2.53,2.91,3.32,3.82,4.35,4.92,5.51,6.14,6.86,7.74,8.69,9.71,10.69,11.74,13.02,14.26,15.58,16.85,18.37,19.91,22.35,25.0,29.14,34.07,40.5,47.23,56.2];return Y[Math.max(0,Math.min(40,Math.round((c+3)*10)))];})()",
+              "decimals": 2
+            },
+            {
+              "label": "Σ|w| for L2",
+              "expr": "(()=>{const Y=[1.61,1.81,2.02,2.25,2.49,2.75,3.02,3.32,3.64,3.98,4.34,4.72,5.12,5.54,6.0,6.48,6.99,7.52,8.09,8.68,9.34,10.05,10.79,11.57,12.38,13.23,14.11,15.06,16.05,17.07,18.22,19.39,20.58,21.88,23.3,24.75,26.58,28.76,31.14,33.9,37.33];return Y[Math.max(0,Math.min(40,Math.round((c+3)*10)))];})()",
+              "decimals": 2
+            },
+            {
+              "label": "zeros in L1",
+              "expr": "(()=>{const Y=[30,30,30,30,30,30,30,28,28,28,26,26,26,26,26,26,25,23,23,22,22,22,21,19,19,19,18,16,14,15,14,12,12,13,10,10,8,7,7,8,6];return Y[Math.max(0,Math.min(40,Math.round((c+3)*10)))];})()",
+              "decimals": 0
+            },
+            {
+              "label": "zeros in L2",
+              "expr": "(()=>{const Y=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];return Y[Math.max(0,Math.min(40,Math.round((c+3)*10)))];})()",
+              "decimals": 0
+            }
+          ]
+        },
+        {
           "type": "code",
           "language": "python",
           "caption": "L1 does feature selection, L2 shrinks everything",

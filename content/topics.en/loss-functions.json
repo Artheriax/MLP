@@ -58,6 +58,95 @@
           "label": "0-1 loss",
           "latex": "L_{0\\text{-}1}\\left( y,\\, \\hat{y} \\right) \\;=\\; \\mathbb{1}\\left[\\, \\hat{y} \\neq y \\,\\right] \\;=\\; \\begin{cases} 0 & \\hat{y} = y \\quad\\text{(correct)} \\\\[4pt] 1 & \\hat{y} \\neq y \\quad\\text{(mistake)} \\end{cases}",
           "caption": "The sum over all training examples = the number of mistakes on the training set."
+        },
+        {
+          "type": "text",
+          "html": "The 0-1 loss is a single jump: there is no slope to descend along. So LR and SVMs use a smooth surrogate instead — hinge and logistic, shown below."
+        },
+        {
+          "type": "plot",
+          "title": "Smooth surrogates for the 0-1 loss",
+          "subtitle": "The x-axis is the raw output times the true class: right of 0 you are correct. Magenta is the 0-1 loss — a single jump, no slope to descend. Cyan (hinge) and green (logistic) decay gradually and can be differentiated.",
+          "xrange": [
+            -2,
+            3
+          ],
+          "yrange": [
+            0,
+            3.2
+          ],
+          "xlabel": "raw output y·f(x)",
+          "ylabel": "loss",
+          "curves": [
+            {
+              "expr": "(x>0?0:1)",
+              "label": "0-1 loss",
+              "color": "magenta"
+            },
+            {
+              "expr": "Math.max(0,1-x)",
+              "label": "hinge loss",
+              "color": "cyan"
+            },
+            {
+              "expr": "Math.log(1+Math.exp(-x))",
+              "label": "logistic loss",
+              "color": "green"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "z",
+              "min": -2,
+              "max": 3,
+              "step": 0.05,
+              "value": -0.6,
+              "label": "raw output y·f(x)"
+            }
+          ],
+          "markers": [
+            {
+              "x": "z",
+              "y": "(z>0?0:1)",
+              "color": "magenta",
+              "label": "0-1 loss"
+            },
+            {
+              "x": "z",
+              "y": "Math.max(0,1-z)",
+              "color": "cyan",
+              "label": "hinge loss"
+            },
+            {
+              "x": "z",
+              "y": "Math.log(1+Math.exp(-z))",
+              "color": "green",
+              "label": "logistic loss"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "0-1 loss",
+              "expr": "(z>0?0:1)",
+              "decimals": 0,
+              "target": 0,
+              "dir": "min"
+            },
+            {
+              "label": "hinge loss",
+              "expr": "Math.max(0,1-z)",
+              "decimals": 3
+            },
+            {
+              "label": "logistic loss",
+              "expr": "Math.log(1+Math.exp(-z))",
+              "decimals": 3
+            },
+            {
+              "label": "prediction",
+              "expr": "(z>0?'correct':'wrong')"
+            }
+          ]
         }
       ]
     },

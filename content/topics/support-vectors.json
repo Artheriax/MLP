@@ -61,6 +61,443 @@
           "caption": "De breedte van de marge rondom de beslisgrens. Margin maximaliseren = ‖w‖ minimaliseren — vandaar de L2-straf."
         },
         {
+          "type": "text",
+          "html": "Sleep de schaling: de grens zelf blijft staan, alleen de marge beweegt. Punten tussen de groene lijnen zijn de support vectors — hoe breder de marge, hoe meer er meedoen."
+        },
+        {
+          "type": "plot",
+          "title": "Marge en support vectors",
+          "subtitle": "De gele lijn is de grens — die staat vast. De groene lijnen zitten op y·f(x) = ±1; wat daartussen valt, is een support vector. Kleine s = brede marge (zwakke regularisatie), grote s = smalle marge. De voorspellingen blijven gelijk.",
+          "xrange": [
+            -3,
+            4
+          ],
+          "yrange": [
+            -2.5,
+            4
+          ],
+          "xlabel": "x₁",
+          "ylabel": "x₂",
+          "curves": [
+            {
+              "expr": "(-(1.5574*x+(-0.8363))/0.766)",
+              "label": "beslisgrens",
+              "color": "yellow"
+            },
+            {
+              "expr": "((1/s - 1.5574*x - (-0.8363))/0.766)",
+              "label": "marge y·f = +1",
+              "color": "green"
+            },
+            {
+              "expr": "((-1/s - 1.5574*x - (-0.8363))/0.766)",
+              "label": "marge y·f = −1",
+              "color": "green"
+            }
+          ],
+          "points": [
+            {
+              "x": -0.973,
+              "y": 1.188,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.02,
+              "y": -0.308,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -1.238,
+              "y": -0.322,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.544,
+              "y": 0.055,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.402,
+              "y": -1.378,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": 0.253,
+              "y": 0.023,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.456,
+              "y": -0.009,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -1.303,
+              "y": 0.47,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.34,
+              "y": -0.062,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -1.122,
+              "y": 0.649,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -1.696,
+              "y": -1.112,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.684,
+              "y": -0.436,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -2.536,
+              "y": -0.551,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -1.374,
+              "y": -0.855,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -2.194,
+              "y": 0.129,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.282,
+              "y": -0.087,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -1.595,
+              "y": 0.408,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.426,
+              "y": -0.14,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.564,
+              "y": 0.934,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -1.166,
+              "y": -0.551,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.722,
+              "y": 0.298,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.121,
+              "y": -0.928,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -1.529,
+              "y": -0.571,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -2.387,
+              "y": 0.201,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.578,
+              "y": -0.491,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": 0.109,
+              "y": 0.758,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.498,
+              "y": 0.421,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.235,
+              "y": -0.966,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -0.509,
+              "y": 0.582,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": -2.414,
+              "y": 0.378,
+              "color": "cyan",
+              "cls": 0
+            },
+            {
+              "x": 1.3,
+              "y": 1.825,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.149,
+              "y": 1.185,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.774,
+              "y": 0.499,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.979,
+              "y": 1.116,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.894,
+              "y": 0.783,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 2.369,
+              "y": 1.684,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.358,
+              "y": 1.706,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 2.508,
+              "y": 2.633,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 0.241,
+              "y": 1.907,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.872,
+              "y": 1.125,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 0.695,
+              "y": 2.206,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 0.491,
+              "y": 1.654,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 2.541,
+              "y": -0.08,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.258,
+              "y": 0.153,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.695,
+              "y": 2.412,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 3.119,
+              "y": -0.222,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.04,
+              "y": 1.763,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 2.763,
+              "y": 1.537,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 0.903,
+              "y": 1.438,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.487,
+              "y": 1.037,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 0.912,
+              "y": 1.51,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.746,
+              "y": 1.126,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.323,
+              "y": 0.172,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.111,
+              "y": 2.165,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.348,
+              "y": 0.048,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 2.568,
+              "y": 1.624,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 3.186,
+              "y": 1.25,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 1.131,
+              "y": 0.042,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 2.559,
+              "y": 3.256,
+              "color": "magenta",
+              "cls": 1
+            },
+            {
+              "x": 0.843,
+              "y": 0.682,
+              "color": "magenta",
+              "cls": 1
+            }
+          ],
+          "pointLegend": [
+            {
+              "color": "cyan",
+              "label": "klasse −1"
+            },
+            {
+              "color": "magenta",
+              "label": "klasse +1"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "s",
+              "min": 0.4,
+              "max": 2.5,
+              "step": 0.05,
+              "value": 1,
+              "label": "schaal s (klein = breed)"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "marge 2/(‖w‖)",
+              "expr": "2/(s*Math.sqrt(1.5574*1.5574+0.766*0.766))",
+              "decimals": 3
+            },
+            {
+              "label": "support vectors",
+              "expr": "((s,pts)=>{let n=0;for(const p of pts){const y=(p.cls?1:-1);if(y*s*(1.5574*p.x+0.766*p.y+(-0.8363))<=1)n++;}return n;})(s,pts)",
+              "decimals": 0
+            },
+            {
+              "label": "verkeerd voorspeld",
+              "expr": "((s,pts)=>{let n=0;for(const p of pts){const y=(p.cls?1:-1);if(y*s*(1.5574*p.x+0.766*p.y+(-0.8363))<=0)n++;}return n;})(s,pts)",
+              "decimals": 0,
+              "target": 0,
+              "dir": "min"
+            }
+          ]
+        },
+        {
           "type": "callout",
           "kind": "info",
           "html": "<p> Waarom klopt dit precies? De hinge loss eist correcte voorspellingen met marge (\\( y\\,f(x) \\ge 1 \\)); de L2-term houdt \\( \\lVert w \\rVert \\) klein — en samen duwt dat de grens precies in het midden. </p>"
