@@ -1,0 +1,339 @@
+{
+  "id": "moving-average",
+  "chapter": "ch8",
+  "title": "Moving average: smoothing & MA(q)",
+  "intro": "Two related ideas: a moving average smooths a series, and an MA(q) model describes the series as a weighted sum of past errors.",
+  "keyPoints": [
+    "<strong>SMA(w)</strong> = average of the last w values; larger w = smoother but slower.",
+    "An <strong>MA(q) model</strong> works on errors: y<sub>t</sub> = μ + ε<sub>t</sub> + θ<sub>1</sub>ε<sub>t−1</sub> + … + θ<sub>q</sub>ε<sub>t−q</sub>.",
+    "Do not confuse <strong>smoothing</strong> (on y) with an <strong>MA model</strong> (on ε).",
+    "<strong>ARMA</strong> combines AR and MA; <strong>ARIMA</strong> adds differencing."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Simple moving average (SMA)",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "A <strong>simple moving average</strong> replaces every value by the average of the last w observations. It is the simplest smoother: noise is damped, the underlying pattern remains."
+        },
+        {
+          "type": "formula",
+          "label": "SMA with window w",
+          "latex": "\\operatorname{SMA}_t(w) \\;=\\; \\frac{1}{w}\\sum_{i=0}^{w-1} y_{t-i}",
+          "caption": "Each step shifts the window one position. The first w−1 values do not yet have a complete window."
+        },
+        {
+          "type": "plot",
+          "title": "SMA as a smoother",
+          "subtitle": "The cyan line is the raw series, the yellow dashed line the moving average. Drag the window: larger w makes the line smoother, but also makes it react later to a turning point.",
+          "xrange": [
+            0,
+            83
+          ],
+          "yrange": [
+            9,
+            16
+          ],
+          "xlabel": "day",
+          "ylabel": "temperature (°C)",
+          "series": [
+            {
+              "values": [
+                11.02,
+                12.64,
+                12.82,
+                11.3,
+                10.5,
+                9.81,
+                10.66,
+                11.21,
+                12.55,
+                11.37,
+                12.69,
+                10.85,
+                10.72,
+                10.52,
+                11.28,
+                12.64,
+                13.09,
+                11.96,
+                11.07,
+                10.97,
+                10.36,
+                10.9,
+                12.85,
+                12.51,
+                11.26,
+                10.95,
+                10.58,
+                10.43,
+                11.16,
+                12.9,
+                13.62,
+                12.43,
+                11.23,
+                11.29,
+                11.72,
+                12.06,
+                13.42,
+                13.94,
+                12.69,
+                11.44,
+                11.52,
+                11.71,
+                13.07,
+                12.66,
+                13.25,
+                12.59,
+                11.18,
+                11.64,
+                12.11,
+                12.31,
+                14.37,
+                14.31,
+                13.64,
+                12.6,
+                12.34,
+                11.33,
+                13.3,
+                14.19,
+                13.13,
+                13.73,
+                12.48,
+                12.49,
+                12.07,
+                13.19,
+                14.29,
+                13.87,
+                14.12,
+                12.81,
+                12.58,
+                12.27,
+                14.05,
+                14.68,
+                14.49,
+                14.38,
+                13.81,
+                13.54,
+                11.93,
+                14.18,
+                14.85,
+                14.79,
+                13.72,
+                14.05,
+                12.1,
+                13.36
+              ],
+              "label": "observations",
+              "color": "cyan"
+            }
+          ],
+          "rolling": [
+            {
+              "windowParam": "w",
+              "label": "SMA",
+              "color": "yellow"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "w",
+              "min": 2,
+              "max": 24,
+              "step": 1,
+              "value": 7,
+              "label": "window w (days)"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "window",
+              "expr": "w",
+              "decimals": 0
+            },
+            {
+              "label": "points in series",
+              "expr": "series.length",
+              "decimals": 0
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Choose w in the same order as the period you want to damp: a weekly pattern suggests w = 7, a yearly pattern w = 12 for monthly data."
+        }
+      ]
+    },
+    {
+      "title": "Trailing or centred?",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The standard SMA looks <strong>backwards</strong>. The smoothed line therefore lags reality — exactly what you do not want for nowcasts or alarm signals. A <strong>centred</strong> moving average uses values on both sides, but then needs future data."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Variant",
+            "Window",
+            "Use"
+          ],
+          "rows": [
+            [
+              "trailing",
+              "y<sub>t−w+1</sub> … y<sub>t</sub>",
+              "real-time monitoring, forecasting"
+            ],
+            [
+              "centred",
+              "y<sub>t−k</sub> … y<sub>t+k</sub>",
+              "retrospective analysis, seasonal pattern"
+            ],
+            [
+              "weighted",
+              "recent values weighted more",
+              "more responsive than SMA, still smooth"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Never use a centred moving average as input for a forecast: at time t you use y<sub>t+1</sub>, which is future leakage."
+        }
+      ]
+    },
+    {
+      "title": "The MA(q) model: noise as a building block",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "A <strong>moving-average model</strong> is something different from a smoother. It describes the series as a weighted sum of <em>past shocks</em>. Each shock keeps working for q steps, then it is gone."
+        },
+        {
+          "type": "formula",
+          "label": "MA(q)",
+          "latex": "y_t \\;=\\; \\mu \\;+\\; \\varepsilon_t \\;+\\; \\theta_1 \\varepsilon_{t-1} \\;+\\; \\cdots \\;+\\; \\theta_q \\varepsilon_{t-q}",
+          "caption": "ε is white noise; θ are the weights. An MA(q) model is always stationary, regardless of the θ values."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "SMA (smoothing)",
+            "MA(q) model"
+          ],
+          "rows": [
+            [
+              "works on",
+              "the observations y",
+              "the errors ε"
+            ],
+            [
+              "goal",
+              "damp noise / reveal pattern",
+              "explain and forecast the series"
+            ],
+            [
+              "parameters",
+              "window w",
+              "q and θ<sub>1</sub> … θ<sub>q</sub>"
+            ],
+            [
+              "ACF",
+              "not applicable",
+              "cuts off after lag q"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Remember the direction: in SA<strong>M</strong>A you average <em>y</em>-values; in MA(q) you average <em>errors</em>. The names look alike, the models do not."
+        }
+      ]
+    },
+    {
+      "title": "ARMA and ARIMA",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "In practice you combine both: <strong>ARMA(p, q)</strong> has AR and MA terms. If the series is non-stationary, difference it d times first — that is <strong>ARIMA(p, d, q)</strong>."
+        },
+        {
+          "type": "formula",
+          "label": "ARMA(p, q)",
+          "latex": "y_t \\;=\\; c \\;+\\; \\sum_{i=1}^{p} \\phi_i y_{t-i} \\;+\\; \\varepsilon_t \\;+\\; \\sum_{j=1}^{q} \\theta_j \\varepsilon_{t-j}",
+          "caption": "ARIMA(p, d, q) applies this to Δ^d y_t instead of y_t. The d is the number of differences."
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "With real data: plot first, difference when there is trend, check ACF/PACF, fit a small ARIMA and inspect the residuals. If patterns remain there, the model is not finished."
+        }
+      ]
+    },
+    {
+      "title": "Code: SMA and an MA(2) simulation",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "moving average with NumPy",
+          "runnable": true,
+          "source": "import numpy as np\n\ny = np.array([11.0, 12.6, 12.8, 11.3, 10.5, 9.8, 10.7, 11.2, 12.6, 11.4])\n\nfor w in (3, 5):\n    sma = np.convolve(y, np.ones(w) / w, mode=\"valid\")\n    print(f\"SMA({w}):\", np.round(sma, 2))\n\n# the last window by hand\nw = 3\nprint(\"last 3:\", y[-w:], \"->\", round(y[-w:].mean(), 2))"
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "simulate an MA(2) process with a convolution",
+          "runnable": true,
+          "source": "import numpy as np\n\nrng = np.random.default_rng(0)\neps = rng.normal(0, 1, 200)\ntheta = np.array([0.6, -0.3])\n\n# y_t = eps_t + 0.6 eps_{t-1} - 0.3 eps_{t-2}\ny = np.convolve(eps, np.r_[1.0, theta], mode=\"valid\")\n\nprint(\"series length:\", len(y))\nprint(\"first 5      :\", np.round(y[:5], 2))\nprint(\"std          :\", round(y.std(), 2))\nprint(\"theory Var   :\", round(1 + np.sum(theta**2), 2))"
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "The variance of an MA(q) process is σ²(1 + θ<sub>1</sub>² + … + θ<sub>q</sub>²). That is exactly what the simulation shows: the shocks add up independently."
+        }
+      ]
+    },
+    {
+      "title": "Summary",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Goal",
+            "Tool"
+          ],
+          "rows": [
+            [
+              "Damp noise for a plot",
+              "SMA with window w"
+            ],
+            [
+              "Model short shock effects",
+              "MA(q) — ACF cuts off after q"
+            ],
+            [
+              "Model persistence",
+              "AR(p) — PACF cuts off after p"
+            ],
+            [
+              "Combine both",
+              "ARMA(p, q) / ARIMA(p, d, q)"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Smoothing is <strong>editing data</strong>; an MA model is <strong>explaining data</strong>. Use the first for insight, the second for forecasts."
+        }
+      ]
+    }
+  ]
+}

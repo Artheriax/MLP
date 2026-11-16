@@ -1,0 +1,233 @@
+{
+  "id": "autocorrelation",
+  "chapter": "ch8",
+  "title": "Autocorrelatie: ACF & PACF",
+  "intro": "Autocorrelatie meet hoe sterk een reeks lijkt op zijn eigen verleden. De ACF toont correlaties per lag; de PACF haalt de indirecte invloed eruit.",
+  "keyPoints": [
+    "<strong>ACF bij lag k</strong> = correlatie tussen y<sub>t</sub> en y<sub>t−k</sub>; bij k = 0 is die altijd 1.",
+    "Voor een <strong>AR(1)</strong>-proces dooft de ACF meetkundig uit: ρ<sub>k</sub> = φ<sup>k</sup>.",
+    "<strong>PACF</strong> knipt tussenliggende lags weg: AR(p) → pieken tot en met lag p.",
+    "Witte ruis: ACF ≈ 0 binnen de <strong>95%-band</strong> ±1,96/√n."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Wat meet autocorrelatie?",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Autocorrelatie is de correlatie van een reeks met een <strong>verschoven versie van zichzelf</strong>. Bij lag 1 vergelijk je elke waarde met de vorige, bij lag 7 met de waarde van een week geleden."
+        },
+        {
+          "type": "formula",
+          "label": "autocorrelatiefunctie (ACF)",
+          "latex": "\\rho_k \\;=\\; \\frac{\\sum_{t=k+1}^{n} (y_t - \\bar{y})(y_{t-k} - \\bar{y})}{\\sum_{t=1}^{n} (y_t - \\bar{y})^2}",
+          "caption": "De teller meet hoe waarden op afstand k samen bewegen; de noemer normaliseert met de totale variantie. Daardoor ligt ρ_k tussen −1 en 1."
+        },
+        {
+          "type": "text",
+          "html": "Een hoge ACF bij lag 7 is een sterke hint voor een weekpatroon. Een ACF die langzaam afneemt wijst op een trend of een random walk — differentieer dan eerst."
+        }
+      ]
+    },
+    {
+      "title": "ACF van een AR(1)-proces",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Voor y<sub>t</sub> = φ y<sub>t−1</sub> + ε<sub>t</sub> met |φ| &lt; 1 is de ACF eenvoudig: elke lag vermenigvuldigt met φ. Een positieve φ geeft een langzame afname; een negatieve φ laat de correlatie om en om van teken wisselen."
+        },
+        {
+          "type": "formula",
+          "label": "ACF van AR(1)",
+          "latex": "\\rho_k \\;=\\; \\phi^{k}, \\qquad k = 0, 1, 2, \\ldots",
+          "caption": "|φ| < 1 is nodig voor stationariteit; anders dooft de autocorrelatie niet uit."
+        },
+        {
+          "type": "plot",
+          "title": "ACF van een AR(1)-proces",
+          "subtitle": "Sleep φ en n: de curve is φ^k, de gele banden zijn de 95%-grenzen voor witte ruis. Alles binnen de band is statistisch niet te onderscheiden van nul.",
+          "xrange": [
+            0,
+            20
+          ],
+          "yrange": [
+            -1,
+            1
+          ],
+          "xlabel": "lag k",
+          "ylabel": "autocorrelatie ρ(k)",
+          "curves": [
+            {
+              "expr": "Math.pow(phi,x)",
+              "label": "ACF: φ^k",
+              "color": "cyan"
+            },
+            {
+              "expr": "1.96/Math.sqrt(n)",
+              "label": "95%-band",
+              "color": "yellow"
+            },
+            {
+              "expr": "-1.96/Math.sqrt(n)",
+              "label": "95%-band",
+              "color": "yellow"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "phi",
+              "min": -0.95,
+              "max": 0.95,
+              "step": 0.05,
+              "value": 0.8,
+              "label": "φ"
+            },
+            {
+              "param": "n",
+              "min": 50,
+              "max": 500,
+              "step": 10,
+              "value": 200,
+              "label": "reekslengte n"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "ACF(1)",
+              "expr": "phi",
+              "decimals": 2
+            },
+            {
+              "label": "ACF(5)",
+              "expr": "Math.pow(phi,5)",
+              "decimals": 3
+            },
+            {
+              "label": "95%-grens",
+              "expr": "1.96/Math.sqrt(n)",
+              "decimals": 3
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Vuistregel: een AR(1)-ACF <strong>dooft uit</strong>, een MA(q)-ACF <strong>knipt af</strong> na lag q. De PACF doet precies het omgekeerde."
+        }
+      ]
+    },
+    {
+      "title": "PACF: de directe invloed",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "De gewone ACF bij lag 2 bevat ook de invloed van lag 1: y<sub>t</sub> en y<sub>t−2</sub> lijken op elkaar omdat beide op y<sub>t−1</sub> lijken. De <strong>partiële autocorrelatie</strong> (PACF) corrigeert daarvoor en meet alleen de directe bijdrage van lag k."
+        },
+        {
+          "type": "formula",
+          "label": "PACF",
+          "latex": "\\alpha_k \\;=\\; \\operatorname{Corr}\\left(y_t - \\hat{y}_t, \\; y_{t-k} - \\hat{y}_{t-k}\\right)",
+          "caption": "Beide kanten worden eerst voorspeld uit de tussenliggende lags 1 … k−1; de correlatie van de residuen is de partiële autocorrelatie."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Model",
+            "ACF",
+            "PACF"
+          ],
+          "rows": [
+            [
+              "AR(1)",
+              "dooft uit (φ^k)",
+              "piek bij lag 1, daarna ~0"
+            ],
+            [
+              "AR(p)",
+              "dooft uit of golft",
+              "pieken tot lag p"
+            ],
+            [
+              "MA(q)",
+              "knipt af na lag q",
+              "dooft uit"
+            ],
+            [
+              "ARMA(p, q)",
+              "dooft uit",
+              "dooft uit"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Gebruik de ACF/PACF als <strong>eerste diagnose</strong>, niet als bewijs. Bij echte data met trend of seizoen moet je eerst stationair maken, anders lees je de verkeerde pieken."
+        }
+      ]
+    },
+    {
+      "title": "Witte ruis en de 95%-band",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Bij zuivere witte ruis is er geen geheugen: alle theoretische autocorrelaties zijn nul. In een steekproef van n punten fluctueren ze toch wat rond nul. De vuistregel voor significantie is de band ±1,96/√n."
+        },
+        {
+          "type": "formula",
+          "label": "95%-betrouwbaarheidsband",
+          "latex": "\\left| \\hat{\\rho}_k \\right| \\;\\lesssim\\; \\frac{1.96}{\\sqrt{n}}",
+          "caption": "Bij n = 200 is de band ongeveer ±0,14. Pieken daarbuiten zijn statistisch verdacht; pieken erbinnen kunnen gewoon ruis zijn."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "ACF met de hand berekenen en vergelijken met witte ruis",
+          "runnable": true,
+          "source": "import numpy as np\n\nrng = np.random.default_rng(0)\n\n\ndef acf(x, max_lag=10):\n    x = x - x.mean()\n    denom = np.sum(x * x)\n    return np.array([\n        np.sum(x[:-k] * x[k:]) / denom if k > 0 else 1.0\n        for k in range(max_lag + 1)\n    ])\n\n# 1) witte ruis: alles binnen de band\nruis = rng.normal(size=300)\nci = 1.96 / np.sqrt(len(ruis))\nprint(\"witte ruis ACF(1..5):\", np.round(acf(ruis)[1:6], 3))\nprint(\"95%-band             :\", round(ci, 3))\n\n# 2) AR(1): ACF dooft meetkundig uit\nar = np.zeros(1000)\nfor t in range(1, len(ar)):\n    ar[t] = 0.8 * ar[t - 1] + rng.normal()\n\nprint(\"AR(1) ACF(1..5)      :\", np.round(acf(ar)[1:6], 3))\nprint(\"theorie φ^k          :\", np.round(0.8 ** np.arange(1, 6), 3))"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Bij korte reeksen is de band breed: met n = 50 is ±0,28 al significant. Trek dus geen conclusies uit één piek net buiten de band — en zeker niet zonder de reeks eerst te detrenden."
+        }
+      ]
+    },
+    {
+      "title": "Samengevat",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Vraag",
+            "Gebruik"
+          ],
+          "rows": [
+            [
+              "Hoeveel geheugen heeft de reeks?",
+              "ACF: langzame afname = veel persistentie"
+            ],
+            [
+              "Hoeveel AR-termen?",
+              "PACF: laatste significante piek"
+            ],
+            [
+              "Is dit nog ruis?",
+              "ACF binnen ±1,96/√n"
+            ],
+            [
+              "Wat eerst?",
+              "Stationair maken (trend/seizoen weg), dán ACF/PACF lezen"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "ACF en PACF zijn de <strong>röntgenfoto</strong> van een tijdreeks: ze laten zien hoe ver het geheugen reikt en of een AR- of MA-structuur voor de hand ligt."
+        }
+      ]
+    }
+  ]
+}

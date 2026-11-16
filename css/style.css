@@ -1285,6 +1285,48 @@ code {
   text-align: right;
 }
 
+/* spectrogram (tijd × frequentie) */
+
+.spectrogram-canvas { position: relative; }
+
+.spectrogram-canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  background: var(--plot-bg);
+  border: 1px solid var(--border-muted);
+}
+
+.spectro-grid { stroke: rgba(255, 255, 255, 0.16); stroke-width: 0.8; }
+[data-theme="light"] .spectro-grid { stroke: rgba(25, 29, 33, 0.14); }
+
+.spectrogram-heat rect { shape-rendering: crispEdges; }
+
+.spectrogram-scale {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.spectrogram-scale .ss-label {
+  font-family: var(--font-body);
+  margin-right: 4px;
+}
+
+.spectrogram-bar {
+  width: 150px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: linear-gradient(90deg, #161826, #113c5a, #0e8ca3, #7fdbda, #f9e79f, #f6a5c0);
+}
+
 /* ---------- Pager ---------- */
 
 .pager {

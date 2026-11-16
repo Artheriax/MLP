@@ -1,9 +1,9 @@
 {
   "site": {
     "title": "MLP — Machine Learning, clearly summarised",
-    "description": "Machine Learning material, clearly summarised: from the first basic concepts to scikit-learn, loss functions, logistic regression, SVMs, decision trees, calculus and evaluation metrics — with formulas, diagrams, interactive plots with live metrics, code examples you can run in the browser, memory hooks for every step and an FAQ with quick answers.",
-    "statFormulas": "±57",
-    "statCode": "63"
+    "description": "Machine Learning material, clearly summarised: from the first basic concepts and feature engineering to scikit-learn, loss functions, logistic regression, SVMs, decision trees, calculus, evaluation metrics and time series — with formulas, diagrams, interactive plots with live metrics, code examples you can run in the browser, memory hooks for every step and an FAQ with quick answers.",
+    "statFormulas": "±82",
+    "statCode": "77"
   },
   "chapters": [
     {
@@ -56,6 +56,12 @@
     },
     {
       "id": "ch8",
+      "name": "Time series",
+      "accent": "magenta",
+      "description": "trend, season, feature engineering, lags, autocorrelation, AR/MA and spectral analysis"
+    },
+    {
+      "id": "ch9",
       "name": "FAQ",
       "accent": "green",
       "description": "quick answers to the most common questions"
@@ -342,8 +348,80 @@
       "keywords": "cross validation, k-fold, stratifiedkfold, leave one out, loocv, shufflesplit, gridsearchcv, pipeline, data leakage, hyperparameters, bias, variance, cross_val_score"
     },
     {
-      "id": "faq",
+      "id": "timeseries-basics",
       "chapter": "ch8",
+      "title": "Time series: trend, season & stationarity",
+      "summary": "What makes a time series different from ordinary tabular data: trend, season and noise, stationarity, differencing and chronological splitting — with an interactive decomposition.",
+      "level": 1,
+      "file": "topics.en/timeseries-basics.json",
+      "keywords": "time series, trend, season, seasonality, noise, stationarity, stationary, random walk, difference, differencing, decomposition, chronological, train test split, timeseriessplit"
+    },
+    {
+      "id": "feature-engineering",
+      "chapter": "ch8",
+      "title": "Feature engineering: features that predict",
+      "summary": "From raw columns to informative signals: calendar and cyclic features, rolling windows, encoding, scaling and feature selection — with an interactive sin/cos plot and leak-free pipelines.",
+      "level": 2,
+      "file": "topics.en/feature-engineering.json",
+      "keywords": "feature engineering, features, calendar, weekday, month, holiday, cyclic, sin cos, rolling, expanding, difference, encoding, one hot, scaling, imputation, pipeline, leakage, permutation importance"
+    },
+    {
+      "id": "lagging",
+      "chapter": "ch8",
+      "title": "Lagging: the past as a feature",
+      "summary": "The lag operator and lag features: from a series to a supervised table, how many lags to choose, chronological splitting and avoiding data leakage — with an interactive y(t) versus y(t−1) plot.",
+      "level": 2,
+      "file": "topics.en/lagging.json",
+      "keywords": "lag, lagging, lag operator, shift, lag features, lag matrix, autoregression, supervised, timeseriessplit, data leakage, chronological, linear regression"
+    },
+    {
+      "id": "autocorrelation",
+      "chapter": "ch8",
+      "title": "Autocorrelation: ACF & PACF",
+      "summary": "How strongly does a series resemble itself? The ACF per lag, the geometric decay of AR(1), the PACF as direct influence, the 95% band for white noise and the AR/MA signature — with an interactive ACF.",
+      "level": 2,
+      "file": "topics.en/autocorrelation.json",
+      "keywords": "autocorrelation, acf, pacf, partial autocorrelation, lag, correlation, white noise, confidence band, ar1, ma, arma"
+    },
+    {
+      "id": "autoregression",
+      "chapter": "ch8",
+      "title": "Autoregression: AR(p)",
+      "summary": "AR(1) as weighted memory, stationarity and the unit circle, estimating AR(p) with linear regression and recursive forecasting — with an interactive impulse response and live half-life.",
+      "level": 2,
+      "file": "topics.en/autoregression.json",
+      "keywords": "autoregression, ar, ar1, arp, phi, stationary, unit root, random walk, impulse response, half-life, recursive forecast, linear regression, lag matrix"
+    },
+    {
+      "id": "moving-average",
+      "chapter": "ch8",
+      "title": "Moving average: smoothing & MA(q)",
+      "summary": "The moving average as a smoother versus the MA(q) model on errors, trailing and centred windows, ARMA/ARIMA — with an interactive SMA where you drag the window.",
+      "level": 2,
+      "file": "topics.en/moving-average.json",
+      "keywords": "moving average, sma, ma, maq, smoothing, rolling mean, window, trailing, centred, centered, arma, arima, theta, convolution"
+    },
+    {
+      "id": "spectral-analysis",
+      "chapter": "ch8",
+      "title": "Spectral analysis: Fourier & the periodogram",
+      "summary": "From the time to the frequency domain: the DFT, frequency bins and resolution, the periodogram and its peaks, Nyquist and Hann windows — with an interactive periodogram and runnable FFT code.",
+      "level": 3,
+      "file": "topics.en/spectral-analysis.json",
+      "keywords": "spectral analysis, fourier, dft, fft, rfft, periodogram, frequency, bin, resolution, nyquist, windowing, hann, leakage, amplitude, spectrum"
+    },
+    {
+      "id": "spectrogram",
+      "chapter": "ch8",
+      "title": "Spectrogram: time and frequency",
+      "summary": "The STFT as a sequence of short Fourier analyses: the window dilemma between time and frequency resolution, an interactive spectrogram of a chirp plus tone, reading patterns and runnable STFT code.",
+      "level": 3,
+      "file": "topics.en/spectrogram.json",
+      "keywords": "spectrogram, stft, short time fourier transform, time frequency, window, hop, overlap, chirp, harmonic, transient, db, colormap, spectral analysis"
+    },
+    {
+      "id": "faq",
+      "chapter": "ch9",
       "title": "Frequently asked questions (FAQ)",
       "summary": "Sixteen short, clear answers: classification vs. regression, train/test splits, cross-validation, building logistic regression yourself, overfitting, gradient descent, C, kernels, scaling, probabilities and the right metric — with pointers to the matching topic.",
       "level": 1,

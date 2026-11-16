@@ -1,0 +1,310 @@
+{
+  "id": "feature-engineering",
+  "chapter": "ch8",
+  "title": "Feature engineering: features that predict",
+  "intro": "Feature engineering turns raw columns into informative signals. For time series you think of calendar, lags, windows and cyclic encoding — with one hard rule: a feature must be available at forecast time.",
+  "keyPoints": [
+    "A feature is any <strong>derived column</strong> that adds information: a ratio, lag, window, calendar or cyclic encoding.",
+    "Calendar features (weekday, month, holiday) are cheap; for cyclic time use <strong>sin/cos</strong>, not a raw hour value.",
+    "Rolling windows summarise recent behaviour (mean, std, min, max) — but only from the <strong>past</strong>, never from the future.",
+    "Fit encoders, scalers and imputers on the <strong>training set</strong> only; put them in a <code>Pipeline</code>."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "From column to signal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "A model only sees the columns you give it. Feature engineering adds knowledge: ratios, interactions, aggregations or time signals that make the target easier to predict."
+        },
+        {
+          "type": "text",
+          "html": "The question is not just &lsquo;can I build this column?&rsquo;, but also &lsquo;is this information available at <em>forecast time</em>, and does it add anything?&rsquo;"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Family",
+            "Example",
+            "What it adds"
+          ],
+          "rows": [
+            [
+              "ratio / interaction",
+              "price per m², length × width",
+              "relationships a linear model does not find itself"
+            ],
+            [
+              "lag",
+              "<a href=\"#/topic/lagging\">y(t−1), y(t−7)</a>",
+              "short-term memory"
+            ],
+            [
+              "window",
+              "<a href=\"#/topic/moving-average\">rolling mean/std over 7 steps</a>",
+              "recent level and volatility"
+            ],
+            [
+              "calendar",
+              "weekday, month, holiday",
+              "weekly and seasonal patterns"
+            ],
+            [
+              "cyclic",
+              "sin/cos of hour or month",
+              "continuity around the day or year boundary"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Start with simple, interpretable features. A feature you cannot explain is often a feature you cannot trust."
+        }
+      ]
+    },
+    {
+      "title": "Calendar and cyclic features",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "A date is not a number: 31 December and 1 January are neighbours, but their month numbers are not. Split a date into <strong>weekday, month, week number, is_weekend</strong> and holidays."
+        },
+        {
+          "type": "formula",
+          "label": "cyclic encoding",
+          "latex": "s(h) = \\sin\\!\\left(\\frac{2\\pi h}{P}\\right), \\qquad c(h) = \\cos\\!\\left(\\frac{2\\pi h}{P}\\right)",
+          "caption": "P = period (24 for hours, 7 for weekdays, 12 for months). Together s and c fix the position on the circle."
+        },
+        {
+          "type": "text",
+          "html": "For an hour value, <strong>one-hot</strong> is also possible, but sin/cos uses two columns and keeps the order continuous: 23:00 and 00:00 are close together."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "calendar and cyclic features with only Python and NumPy",
+          "runnable": true,
+          "source": "from datetime import date, timedelta\nimport numpy as np\n\nstart = date(2024, 1, 1)\nfor i in range(7):\n    d = start + timedelta(days=i)\n    weekday = d.weekday()                  # 0 = Monday\n    sin_w = np.sin(2 * np.pi * weekday / 7)\n    cos_w = np.cos(2 * np.pi * weekday / 7)\n    print(d.isoformat(), \"weekday\", weekday,\n          f\"sin={sin_w:+.2f}\", f\"cos={cos_w:+.2f}\")"
+        },
+        {
+          "type": "plot",
+          "title": "Cyclic encoding of the hour",
+          "subtitle": "Drag the hour: sin and cos move smoothly through the day, while a raw hour value jumps from 23 to 0.",
+          "xrange": [
+            0,
+            24
+          ],
+          "yrange": [
+            -1.15,
+            1.15
+          ],
+          "xlabel": "hour of day",
+          "ylabel": "encoded value",
+          "curves": [
+            {
+              "expr": "Math.sin(2*Math.PI*x/24)",
+              "label": "sin(2πh/24)",
+              "color": "cyan"
+            },
+            {
+              "expr": "Math.cos(2*Math.PI*x/24)",
+              "label": "cos(2πh/24)",
+              "color": "magenta"
+            }
+          ],
+          "markers": [
+            {
+              "x": "hour",
+              "y": "Math.sin(2*Math.PI*hour/24)",
+              "color": "cyan",
+              "label": "current hour (sin)"
+            },
+            {
+              "x": "hour",
+              "y": "Math.cos(2*Math.PI*hour/24)",
+              "color": "magenta",
+              "label": "current hour (cos)"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "hour",
+              "min": 0,
+              "max": 23,
+              "step": 1,
+              "value": 12,
+              "label": "hour"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "sin",
+              "expr": "Math.sin(2*Math.PI*hour/24)",
+              "decimals": 3
+            },
+            {
+              "label": "cos",
+              "expr": "Math.cos(2*Math.PI*hour/24)",
+              "decimals": 3
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "Use sin/cos especially for daily, weekly and yearly cycles. For nominal categories such as region, one-hot remains the right choice."
+        }
+      ]
+    },
+    {
+      "title": "Windows: rolling, expanding and differencing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "A rolling window summarises the last w observations. That gives the model a compact view of recent level and volatility, without adding every raw lag separately."
+        },
+        {
+          "type": "formula",
+          "label": "rolling z-score",
+          "latex": "z_t = \\frac{y_t - \\mu_{t-w+1:t}}{\\sigma_{t-w+1:t}}",
+          "caption": "The window ends at t: only values t−w+1 … t. A centred window would use the future."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Feature",
+            "Formula",
+            "Use"
+          ],
+          "rows": [
+            [
+              "rolling mean",
+              "μ over the last w values",
+              "recent level"
+            ],
+            [
+              "rolling std",
+              "σ over the last w values",
+              "volatility / risk"
+            ],
+            [
+              "expanding mean",
+              "μ over all values up to t",
+              "long-term level"
+            ],
+            [
+              "difference",
+              "y(t) − y(t−1)",
+              "remove trend"
+            ],
+            [
+              "log return",
+              "log(y(t) / y(t−1))",
+              "relative change"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "rolling mean, rolling std and differencing with NumPy",
+          "runnable": true,
+          "source": "import numpy as np\n\ny = np.array([12, 14, 13, 15, 16, 14, 13, 15, 17, 16,\n              18, 17, 19, 21, 20, 22, 21, 23, 24, 22], dtype=float)\nw = 7\n\nroll_mean = np.convolve(y, np.ones(w) / w, mode=\"valid\")\nroll_std = np.array([y[i - w + 1:i + 1].std() for i in range(w - 1, len(y))])\ndiff = np.diff(y)\n\nprint(\"rolling mean (last 3):\", np.round(roll_mean[-3:], 2))\nprint(\"rolling std  (last 3):\", np.round(roll_std[-3:], 2))\nprint(\"difference   (last 3):\", diff[-3:])"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Never use a <strong>centred</strong> window as input for a forecast: at time t you would use y(t+1) — the future leaks into your features."
+        }
+      ]
+    },
+    {
+      "title": "Encoding, scaling and missing values",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Categorical features must become numbers: <strong>one-hot</strong> for nominal, ordinal codes for a real order. Distance and gradient models also need scaled input."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Operation",
+            "When",
+            "Pitfall"
+          ],
+          "rows": [
+            [
+              "one-hot",
+              "nominal categories",
+              "high cardinality makes the matrix wide"
+            ],
+            [
+              "ordinal",
+              "ordered labels",
+              "the wrong order suggests a relationship"
+            ],
+            [
+              "standardise",
+              "distance and gradient models",
+              "fitting on the test set = leakage"
+            ],
+            [
+              "median imputation",
+              "skewed or missing numbers",
+              "missingness can be information itself"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "The order is always: split, <em>fit</em> the transformation on train, <em>apply</em> it to test. A <code>Pipeline</code> enforces that order."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "a leak-free pipeline with imputation, one-hot and scaling",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\n# age, region (0=north, 1=south, 2=west), spend; target: click (0/1)\nX = np.array([\n    [24, 0, 40], [35, 1, 80], [42, 0, 55],\n    [19, 2, 25], [51, 1, 95], [38, 2, 60],\n    [27, 0, 45], [45, 1, 85], [31, 2, 50],\n    [23, 0, 30], [48, 1, 90], [36, 2, 65],\n], dtype=float)\ny = np.array([0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1])\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, random_state=0, stratify=y)\n\npre = ColumnTransformer([\n    (\"num\", Pipeline([\n        (\"impute\", SimpleImputer(strategy=\"median\")),\n        (\"scale\", StandardScaler()),\n    ]), [0, 2]),\n    (\"cat\", OneHotEncoder(categories=[[0.0, 1.0, 2.0]],\n                          handle_unknown=\"ignore\"), [1]),\n])\nmodel = Pipeline([(\"pre\", pre), (\"clf\", LogisticRegression())])\nmodel.fit(X_train, y_train)\nprint(\"test accuracy:\", round(model.score(X_test, y_test), 2))"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Never fit a scaler or encoder on the full dataset. The test set may only <em>transform</em>, never determine the statistics."
+        }
+      ]
+    },
+    {
+      "title": "Selecting features and avoiding leakage",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "More features is not automatically better: every column adds noise, computation time and a chance of leakage. Select with domain knowledge, <strong>permutation importance</strong> or mutual information."
+        },
+        {
+          "type": "formula",
+          "label": "permutation importance",
+          "latex": "I_j = s - \\frac{1}{K}\\sum_{k=1}^{K} s^{(k)}_{\\text{perm},j}",
+          "caption": "s = score on the test set; s_perm = score after feature j has been shuffled. A large drop means an important feature."
+        },
+        {
+          "type": "text",
+          "html": "For time series there is an extra requirement: build and evaluate all features <strong>chronologically</strong>. A random split mixes past and future."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "permutation importance: which features really contribute?",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.inspection import permutation_importance\n\nrng = np.random.default_rng(0)\nn = 200\nx1 = rng.normal(size=n)\nx2 = rng.normal(size=n)\ny = 3 * x1 + 0.2 * x2 + rng.normal(scale=0.3, size=n)\nX = np.column_stack([x1, x2, rng.normal(size=n)])  # third feature is noise\n\ncut = int(0.8 * n)\nmodel = RandomForestRegressor(random_state=0).fit(X[:cut], y[:cut])\nresult = permutation_importance(\n    model, X[cut:], y[cut:], n_repeats=20, random_state=0)\n\nfor i, score in enumerate(result.importances_mean):\n    print(f\"feature {i}: {score:+.3f}\")"
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "A feature that contains the target or the future gives beautiful scores and a useless model. Always test with a chronological hold-out."
+        }
+      ]
+    }
+  ]
+}

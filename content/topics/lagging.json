@@ -1,0 +1,463 @@
+{
+  "id": "lagging",
+  "chapter": "ch8",
+  "title": "Lagging: het verleden als feature",
+  "intro": "Een lag verschuift de reeks met k stappen. Zo verander je een tijdreeks in een gewone supervised tabel — met X = verleden en y = heden.",
+  "keyPoints": [
+    "De <strong>lag-operator</strong>: L y<sub>t</sub> = y<sub>t−1</sub>, en L<sup>k</sup> y<sub>t</sub> = y<sub>t−k</sub>.",
+    "Met lag-features wordt een tijdreeks een <strong>supervised tabel</strong>: y<sub>t</sub> voorspel je uit y<sub>t−1</sub>, y<sub>t−2</sub>, …",
+    "Splits <strong>eerst chronologisch</strong>, maak daarna lags — anders lekt de toekomst in je training.",
+    "<code>shift(k)</code> schuift waarden naar beneden; de eerste k rijen vallen weg."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "De lag-operator",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Een <strong>lag</strong> is niets meer dan een vertraging: de waarde van k stappen geleden. In plaats van &ldquo;de reeks&rdquo; bekijk je de reeks én haar eigen geschiedenis als aparte kolommen."
+        },
+        {
+          "type": "formula",
+          "label": "lag-operator",
+          "latex": "L\\,y_t \\;=\\; y_{t-1}, \\qquad L^k y_t \\;=\\; y_{t-k}",
+          "caption": "L is de shift-operator. In pandas heet dit shift(k), in NumPy schuif je met slicing."
+        },
+        {
+          "type": "text",
+          "html": "De omgekeerde beweging — voorspellen met het verleden — schrijf je als een <strong>regressie op lags</strong>. Elke rij van de tabel is één tijdstip; de kolommen zijn de lag-waarden."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "t",
+            "y<sub>t</sub> (target)",
+            "lag 1: y<sub>t−1</sub>",
+            "lag 2: y<sub>t−2</sub>"
+          ],
+          "rows": [
+            [
+              "1",
+              "12",
+              "—",
+              "—"
+            ],
+            [
+              "2",
+              "14",
+              "12",
+              "—"
+            ],
+            [
+              "3",
+              "13",
+              "14",
+              "12"
+            ],
+            [
+              "4",
+              "15",
+              "13",
+              "14"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "De eerste <em>p</em> rijen hebben nog geen volledige lag-vector. Die gooi je weg — dat is geen dataverlies maar de prijs van het venster."
+        }
+      ]
+    },
+    {
+      "title": "Van reeks naar supervised tabel",
+      "blocks": [
+        {
+          "type": "formula",
+          "label": "lag-regressie",
+          "latex": "y_t \\;=\\; f\\left(y_{t-1}, y_{t-2}, \\ldots, y_{t-p}\\right) + \\varepsilon_t",
+          "caption": "Met f lineair krijg je een AR(p)-model; met een boom of netwerk krijg je een niet-lineair model op dezelfde lag-features."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "lag-matrix bouwen en voorspellen met LinearRegression",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\n# AR(1)-reeks simuleren\nrng = np.random.default_rng(3)\nn = 150\ny = np.zeros(n)\nfor t in range(1, n):\n    y[t] = 0.8 * y[t - 1] + rng.normal(0, 1)\n\n# lag-matrix: kolom k = y op t-k\np = 3\nX = np.column_stack([y[p - k:len(y) - k] for k in range(1, p + 1)])\ntarget = y[p:]\nprint(\"X-vorm:\", X.shape, \"| y-vorm:\", target.shape)\n\n# chronologisch splitsen — nooit shuffelen\ncut = int(0.8 * len(X))\nX_train, X_test = X[:cut], X[cut:]\ny_train, y_test = target[:cut], target[cut:]\n\nmodel = LinearRegression().fit(X_train, y_train)\nprint(\"coëfficiënten (lag 1..3):\", np.round(model.coef_, 3))\nprint(\"intercept              :\", round(model.intercept_, 3))\nprint(\"R² test                :\", round(model.score(X_test, y_test), 3))"
+        },
+        {
+          "type": "text",
+          "html": "De coëfficiënt bij lag 1 is de geschatte nawerking: hoeveel van de waarde van gisteren blijft vandaag hangen. De andere lags corrigeren voor wat verder terugligt."
+        }
+      ]
+    },
+    {
+      "title": "Hoeveel lags neem je mee?",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Te weinig lags en je mist geheugen; te veel lags en je voegt ruis toe. De ACF en PACF (<a href=\"#/topic/autocorrelation\">hier</a>) geven de eerste hint, cross-validation op een <em>chronologische</em> split geeft het definitieve antwoord."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Signaal",
+            "Typische keuze"
+          ],
+          "rows": [
+            [
+              "dagdata met weekpatroon",
+              "minstens 7 lags"
+            ],
+            [
+              "maanddata met jaarpatroon",
+              "minstens 12 lags"
+            ],
+            [
+              "sterk autoregressief proces",
+              "p uit de PACF (laatste significante lag)"
+            ],
+            [
+              "korte reeks",
+              "weinig lags — anders train je op bijna niets"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Een lag is een <strong>feature</strong>, geen gratis extra data. Elke lag kost één rij én één kolom; kies ze met dezelfde argwaan als elke andere feature."
+        }
+      ]
+    },
+    {
+      "title": "Chronologisch splitsen — anders lekt de toekomst",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "De klassieke fout: eerst lags maken op de volledige reeks, dan shuffelen en splitsen. Dan ziet de train-fold waarden die na de test-fold liggen, en je score is te mooi."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "TimeSeriesSplit: groeiende train-vensters, test altijd in de toekomst",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.model_selection import TimeSeriesSplit\n\nX = np.arange(20).reshape(-1, 1)\n\nfor i, (train_idx, test_idx) in enumerate(TimeSeriesSplit(n_splits=3).split(X), start=1):\n    print(f\"fold {i}: train {train_idx[0]:2d}..{train_idx[-1]:2d}\"\n          f\" | test {test_idx[0]:2d}..{test_idx[-1]:2d}\")"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Splits <strong>eerst</strong> in train/test, en pas daarna de lag-transformatie toe. Bij het voorspellen van de testset gebruik je de laatste <em>train</em>-waarden als input — niet de eerste testwaarde."
+        }
+      ]
+    },
+    {
+      "title": "Interactief: het verband tussen y<sub>t</sub> en y<sub>t−1</sub>",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Elk punt is een paar (y<sub>t−1</sub>, y<sub>t</sub>) uit een AR(1)-reeks. Liggen de punten dicht bij de 45°-lijn, dan voorspelt gisteren vandaag goed. Sleep de helling φ en vergelijk met de correlatie."
+        },
+        {
+          "type": "plot",
+          "title": "y<sub>t</sub> tegen y<sub>t−1</sub>",
+          "subtitle": "De gele lijn is y_t = y_{t−1} (perfect geheugen). De magenta lijn is het geschatte verband met helling φ. De correlatiechip is onafhankelijk van de slider — die komt uit de datapunten zelf.",
+          "xrange": [
+            -5,
+            3
+          ],
+          "yrange": [
+            -5,
+            3
+          ],
+          "xlabel": "y(t−1)",
+          "ylabel": "y(t)",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 0.0,
+              "y": 0.3
+            },
+            {
+              "x": 0.3,
+              "y": -0.03
+            },
+            {
+              "x": -0.03,
+              "y": -0.92
+            },
+            {
+              "x": -0.92,
+              "y": -1.19
+            },
+            {
+              "x": -1.19,
+              "y": -1.94
+            },
+            {
+              "x": -1.94,
+              "y": -1.49
+            },
+            {
+              "x": -1.49,
+              "y": 0.14
+            },
+            {
+              "x": 0.14,
+              "y": -0.38
+            },
+            {
+              "x": -0.38,
+              "y": -0.92
+            },
+            {
+              "x": -0.92,
+              "y": -0.25
+            },
+            {
+              "x": -0.25,
+              "y": 0.16
+            },
+            {
+              "x": 0.16,
+              "y": 0.23
+            },
+            {
+              "x": 0.23,
+              "y": -0.74
+            },
+            {
+              "x": -0.74,
+              "y": -0.62
+            },
+            {
+              "x": -0.62,
+              "y": 0.2
+            },
+            {
+              "x": 0.2,
+              "y": -1.19
+            },
+            {
+              "x": -1.19,
+              "y": -1.41
+            },
+            {
+              "x": -1.41,
+              "y": -3.03
+            },
+            {
+              "x": -3.03,
+              "y": -3.71
+            },
+            {
+              "x": -3.71,
+              "y": -4.81
+            },
+            {
+              "x": -4.81,
+              "y": -4.08
+            },
+            {
+              "x": -4.08,
+              "y": -4.53
+            },
+            {
+              "x": -4.53,
+              "y": -3.36
+            },
+            {
+              "x": -3.36,
+              "y": -2.53
+            },
+            {
+              "x": -2.53,
+              "y": -2.21
+            },
+            {
+              "x": -2.21,
+              "y": -4.28
+            },
+            {
+              "x": -4.28,
+              "y": -3.97
+            },
+            {
+              "x": -3.97,
+              "y": -3.22
+            },
+            {
+              "x": -3.22,
+              "y": -2.46
+            },
+            {
+              "x": -2.46,
+              "y": -3.5
+            },
+            {
+              "x": -3.5,
+              "y": -3.28
+            },
+            {
+              "x": -3.28,
+              "y": -3.6
+            },
+            {
+              "x": -3.6,
+              "y": -3.69
+            },
+            {
+              "x": -3.69,
+              "y": -1.89
+            },
+            {
+              "x": -1.89,
+              "y": -2.32
+            },
+            {
+              "x": -2.32,
+              "y": -1.89
+            },
+            {
+              "x": -1.89,
+              "y": -0.63
+            },
+            {
+              "x": -0.63,
+              "y": -1.08
+            },
+            {
+              "x": -1.08,
+              "y": -0.98
+            },
+            {
+              "x": -0.98,
+              "y": -0.67
+            },
+            {
+              "x": -0.67,
+              "y": -0.47
+            },
+            {
+              "x": -0.47,
+              "y": -1.6
+            },
+            {
+              "x": -1.6,
+              "y": -1.21
+            },
+            {
+              "x": -1.21,
+              "y": 0.39
+            },
+            {
+              "x": 0.39,
+              "y": -1.23
+            },
+            {
+              "x": -1.23,
+              "y": -0.13
+            },
+            {
+              "x": -0.13,
+              "y": 0.02
+            },
+            {
+              "x": 0.02,
+              "y": -0.63
+            },
+            {
+              "x": -0.63,
+              "y": 1.5
+            },
+            {
+              "x": 1.5,
+              "y": 1.96
+            },
+            {
+              "x": 1.96,
+              "y": 0.37
+            },
+            {
+              "x": 0.37,
+              "y": 0.37
+            },
+            {
+              "x": 0.37,
+              "y": 0.87
+            },
+            {
+              "x": 0.87,
+              "y": 0.51
+            },
+            {
+              "x": 0.51,
+              "y": 1.09
+            },
+            {
+              "x": 1.09,
+              "y": 0.81
+            },
+            {
+              "x": 0.81,
+              "y": 1.31
+            },
+            {
+              "x": 1.31,
+              "y": 2.49
+            }
+          ],
+          "pointLegend": [
+            {
+              "label": "paren (y(t−1), y(t))",
+              "color": "cyan"
+            }
+          ],
+          "curves": [
+            {
+              "expr": "x",
+              "label": "45°-lijn",
+              "color": "yellow"
+            },
+            {
+              "expr": "phi*x",
+              "label": "helling φ",
+              "color": "magenta"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "phi",
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "value": 0.8,
+              "label": "helling φ"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "correlatie r",
+              "expr": "(()=>{const n=pts.length;const mx=pts.reduce((s,p)=>s+p.x,0)/n;const my=pts.reduce((s,p)=>s+p.y,0)/n;let sxy=0,sxx=0,syy=0;for(const p of pts){sxy+=(p.x-mx)*(p.y-my);sxx+=(p.x-mx)**2;syy+=(p.y-my)**2;}return sxy/Math.sqrt(sxx*syy);})()",
+              "decimals": 3
+            },
+            {
+              "label": "helling φ",
+              "expr": "phi",
+              "decimals": 2
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "Een correlatie van 0,9 bij lag 1 betekent niet dat je de toekomst kunt voorspellen: het is <em>in-sample</em> verband. De echte toets is de chronologische testset."
+        }
+      ]
+    }
+  ]
+}

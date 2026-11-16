@@ -1,0 +1,227 @@
+{
+  "id": "autoregression",
+  "chapter": "ch8",
+  "title": "Autoregressie: AR(p)",
+  "intro": "Een AR-model voorspelt de volgende waarde als gewogen som van de vorige waarden. AR(1) is de simpelste vorm: y<sub>t</sub> = c + φ y<sub>t−1</sub> + ε<sub>t</sub>.",
+  "keyPoints": [
+    "<strong>AR(1)</strong>: y<sub>t</sub> = c + φ y<sub>t−1</sub> + ε<sub>t</sub> — φ bepaalt hoeveel geheugen er is.",
+    "<strong>|φ| &lt; 1</strong> is stationair; φ = 1 is een random walk; |φ| &gt; 1 explodeert.",
+    "<strong>AR(p)</strong> gebruikt p lags; je schat hem met gewone lineaire regressie op de lag-matrix.",
+    "Meerstapsvoorspellingen zijn <strong>recursief</strong>: elke fout wordt input voor de volgende stap."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "AR(1): het geheugen van de reeks",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Een <strong>autoregressief model</strong> regresseert de reeks op zichzelf. De huidige waarde is een constante plus een fractie van de vorige waarde plus een schok. Die fractie φ is het geheugen."
+        },
+        {
+          "type": "formula",
+          "label": "AR(1)",
+          "latex": "y_t \\;=\\; c \\;+\\; \\phi\\, y_{t-1} \\;+\\; \\varepsilon_t, \\qquad \\varepsilon_t \\sim \\mathcal{N}(0, \\sigma^2)",
+          "caption": "c is de lange-termijn-mean (c/(1−φ)); ε_t is witte ruis. De verwachte volgende waarde is c + φ·y_t."
+        },
+        {
+          "type": "text",
+          "html": "Interpretatie: bij φ = 0,9 draagt 90% van de afwijking van gisteren door naar vandaag. Bij φ = 0 is er geen geheugen en is het model gewoon ruis rond een constante."
+        }
+      ]
+    },
+    {
+      "title": "Wanneer is een AR-model stationair?",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "De waarde van φ bepaalt het gedrag volledig. Alleen binnen de eenheidscirkel |φ| &lt; 1 keert de reeks terug naar haar mean; daarbuiten blijft een schok oneindig doorwerken."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "φ",
+            "Gedrag",
+            "Stationair?"
+          ],
+          "rows": [
+            [
+              "0 &lt; φ &lt; 1",
+              "langzame terugkeer, positieve autocorrelatie",
+              "ja"
+            ],
+            [
+              "−1 &lt; φ &lt; 0",
+              "oscillerende terugkeer",
+              "ja"
+            ],
+            [
+              "φ = 1",
+              "random walk: schokken tellen permanent op",
+              "nee"
+            ],
+            [
+              "|φ| &gt; 1",
+              "explosieve groei of oscillatie",
+              "nee"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "label": "variantie van AR(1)",
+          "latex": "\\operatorname{Var}(y_t) \\;=\\; \\frac{\\sigma^2}{1 - \\phi^2}",
+          "caption": "Naarmate φ dichter bij 1 komt, wordt de variantie groter: het geheugen blaast schokken op."
+        },
+        {
+          "type": "plot",
+          "title": "Impulsrespons van AR(1)",
+          "subtitle": "Een schok op t = 0 en daarna niets: de respons is φ^t. Positieve φ dooft monotoon, negatieve φ klappert om nul, |φ| ≥ 1 dooft nooit uit.",
+          "xrange": [
+            0,
+            30
+          ],
+          "yrange": [
+            -1.2,
+            1.2
+          ],
+          "xlabel": "stappen na de schok",
+          "ylabel": "respons y(t)",
+          "curves": [
+            {
+              "expr": "Math.pow(phi,x)",
+              "label": "φ^t",
+              "color": "cyan"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "phi",
+              "min": -1.2,
+              "max": 1.2,
+              "step": 0.01,
+              "value": 0.9,
+              "label": "φ"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "φ",
+              "expr": "phi",
+              "decimals": 2
+            },
+            {
+              "label": "respons na 10 stappen",
+              "expr": "Math.pow(phi,10)",
+              "decimals": 3
+            },
+            {
+              "label": "halfwaardetijd",
+              "expr": "Math.abs(phi) < 0.999 && Math.abs(phi) > 0.001 ? Math.log(0.5)/Math.log(Math.abs(phi)) : NaN",
+              "decimals": 1
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Een geschatte φ dicht bij 1 is een rode vlag: de reeks is waarschijnlijk een random walk. Differentieer dan eerst; anders voorspelt je model vooral het niveau van gisteren."
+        }
+      ]
+    },
+    {
+      "title": "AR(p): meer dan één lag",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Bij AR(p) gebruik je p eerdere waarden. Dat is nog steeds lineaire regressie — alleen met p features in plaats van één. De PACF vertelt je tot welke lag de directe invloed reikt."
+        },
+        {
+          "type": "formula",
+          "label": "AR(p)",
+          "latex": "y_t \\;=\\; c \\;+\\; \\phi_1 y_{t-1} \\;+\\; \\phi_2 y_{t-2} \\;+\\; \\cdots \\;+\\; \\phi_p y_{t-p} \\;+\\; \\varepsilon_t",
+          "caption": "In matrixvorm: y = Xφ + ε, met X de lag-matrix. De kleinste-kwadratenoplossing werkt precies zoals bij gewone regressie."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "AR(2) simuleren en de coëfficiënten terugvinden",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\nrng = np.random.default_rng(1)\nn = 400\ny = np.zeros(n)\nfor t in range(2, n):\n    y[t] = 0.6 * y[t - 1] - 0.3 * y[t - 2] + rng.normal(0, 1)\n\n# lag-matrix: kolom 1 = y(t-1), kolom 2 = y(t-2)\nX = np.column_stack([y[1:n - 1], y[:n - 2]])\ntarget = y[2:]\n\nmodel = LinearRegression().fit(X, target)\nprint(\"geschatte φ1, φ2:\", np.round(model.coef_, 3))\nprint(\"intercept        :\", round(model.intercept_, 3))\nprint(\"R²               :\", round(model.score(X, target), 3))\nprint(\"ware φ1, φ2      : [0.6, -0.3]\")"
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "AR(p) met p te groot overfit: de extra lags verklaren ruis. Kies p met de PACF of met chronologische cross-validation, niet met de R² op de training."
+        }
+      ]
+    },
+    {
+      "title": "Meerstapsvoorspelling: fouten stapelen",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Voor één stap vooruit gebruik je echte waarden. Voor meerdere stappen heb je de voorspelling van gisteren nodig als input voor vandaag — en de fout groeit mee."
+        },
+        {
+          "type": "formula",
+          "label": "recursieve voorspelling",
+          "latex": "\\hat{y}_{t+h} \\;=\\; c \\;+\\; \\phi_1 \\hat{y}_{t+h-1} \\;+\\; \\cdots \\;+\\; \\phi_p \\hat{y}_{t+h-p}",
+          "caption": "Zodra h > p gebruik je eerdere voorspellingen in plaats van echte waarden. De onzekerheid neemt toe met h."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "vijf stappen vooruit voorspellen met een AR(2)-model",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\nrng = np.random.default_rng(1)\nn = 400\ny = np.zeros(n)\nfor t in range(2, n):\n    y[t] = 0.6 * y[t - 1] - 0.3 * y[t - 2] + rng.normal(0, 1)\n\nX = np.column_stack([y[1:n - 1], y[:n - 2]])\nmodel = LinearRegression().fit(X, y[2:])\n\nhistory = list(y[-2:])\nforecast = []\nfor step in range(1, 6):\n    x_next = np.array([[history[-1], history[-2]]])\n    value = float(model.predict(x_next)[0])\n    forecast.append(value)\n    history.append(value)\n\nprint(\"laatste waarnemingen:\", np.round(y[-2:], 2))\nprint(\"5-staps forecast    :\", np.round(forecast, 2))"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Een AR-model is geen waarzegger: de 5-stapsvoorspelling trekt meestal snel naar de mean c/(1−φ). Gebruik haar alleen zolang de horizon kort genoeg is voor je toepassing."
+        }
+      ]
+    },
+    {
+      "title": "AR of MA?",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Vraag",
+            "AR(p)",
+            "MA(q)"
+          ],
+          "rows": [
+            [
+              "Waar zit het geheugen?",
+              "in eerdere waarden y",
+              "in eerdere fouten ε"
+            ],
+            [
+              "ACF",
+              "dooft uit",
+              "knipt af na q"
+            ],
+            [
+              "PACF",
+              "knipt af na p",
+              "dooft uit"
+            ],
+            [
+              "Typisch gebruik",
+              "persistente reeksen",
+              "korte schok-effecten"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "AR en MA zijn geen rivalen: <strong>ARMA</strong> combineert beide. In de praktijk begin je met een AR(p) of ARIMA en kijk je naar de residuen — zit daar nog structuur in, dan mis je een term."
+        }
+      ]
+    }
+  ]
+}

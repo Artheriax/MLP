@@ -1,0 +1,463 @@
+{
+  "id": "lagging",
+  "chapter": "ch8",
+  "title": "Lagging: the past as a feature",
+  "intro": "A lag shifts the series by k steps. That turns a time series into an ordinary supervised table — with X = the past and y = the present.",
+  "keyPoints": [
+    "The <strong>lag operator</strong>: L y<sub>t</sub> = y<sub>t−1</sub>, and L<sup>k</sup> y<sub>t</sub> = y<sub>t−k</sub>.",
+    "Lag features turn a time series into a <strong>supervised table</strong>: predict y<sub>t</sub> from y<sub>t−1</sub>, y<sub>t−2</sub>, …",
+    "Split <strong>chronologically first</strong>, then create lags — otherwise the future leaks into training.",
+    "<code>shift(k)</code> pushes values down; the first k rows disappear."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "The lag operator",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "A <strong>lag</strong> is just a delay: the value from k steps ago. Instead of &ldquo;the series&rdquo;, you look at the series and its own history as separate columns."
+        },
+        {
+          "type": "formula",
+          "label": "lag operator",
+          "latex": "L\\,y_t \\;=\\; y_{t-1}, \\qquad L^k y_t \\;=\\; y_{t-k}",
+          "caption": "L is the shift operator. In pandas this is shift(k); in NumPy you shift with slicing."
+        },
+        {
+          "type": "text",
+          "html": "The reverse move — predicting with the past — is written as a <strong>regression on lags</strong>. Every row of the table is one time point; the columns are the lag values."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "t",
+            "y<sub>t</sub> (target)",
+            "lag 1: y<sub>t−1</sub>",
+            "lag 2: y<sub>t−2</sub>"
+          ],
+          "rows": [
+            [
+              "1",
+              "12",
+              "—",
+              "—"
+            ],
+            [
+              "2",
+              "14",
+              "12",
+              "—"
+            ],
+            [
+              "3",
+              "13",
+              "14",
+              "12"
+            ],
+            [
+              "4",
+              "15",
+              "13",
+              "14"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "The first <em>p</em> rows do not yet have a complete lag vector. Drop them — that is not data loss but the price of the window."
+        }
+      ]
+    },
+    {
+      "title": "From series to supervised table",
+      "blocks": [
+        {
+          "type": "formula",
+          "label": "lag regression",
+          "latex": "y_t \\;=\\; f\\left(y_{t-1}, y_{t-2}, \\ldots, y_{t-p}\\right) + \\varepsilon_t",
+          "caption": "With linear f you get an AR(p) model; with a tree or network you get a non-linear model on the same lag features."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "build the lag matrix and predict with LinearRegression",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\n# simulate an AR(1) series\nrng = np.random.default_rng(3)\nn = 150\ny = np.zeros(n)\nfor t in range(1, n):\n    y[t] = 0.8 * y[t - 1] + rng.normal(0, 1)\n\n# lag matrix: column k = y at t-k\np = 3\nX = np.column_stack([y[p - k:len(y) - k] for k in range(1, p + 1)])\ntarget = y[p:]\nprint(\"X shape:\", X.shape, \"| y shape:\", target.shape)\n\n# split chronologically — never shuffle\ncut = int(0.8 * len(X))\nX_train, X_test = X[:cut], X[cut:]\ny_train, y_test = target[:cut], target[cut:]\n\nmodel = LinearRegression().fit(X_train, y_train)\nprint(\"coefficients (lag 1..3):\", np.round(model.coef_, 3))\nprint(\"intercept              :\", round(model.intercept_, 3))\nprint(\"R² test                :\", round(model.score(X_test, y_test), 3))"
+        },
+        {
+          "type": "text",
+          "html": "The coefficient on lag 1 is the estimated persistence: how much of yesterday's value remains today. The other lags correct for what lies further back."
+        }
+      ]
+    },
+    {
+      "title": "How many lags?",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Too few lags and you miss memory; too many and you add noise. The ACF and PACF (<a href=\"#/topic/autocorrelation\">here</a>) give a first hint, cross-validation on a <em>chronological</em> split gives the final answer."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Signal",
+            "Typical choice"
+          ],
+          "rows": [
+            [
+              "daily data with a weekly pattern",
+              "at least 7 lags"
+            ],
+            [
+              "monthly data with a yearly pattern",
+              "at least 12 lags"
+            ],
+            [
+              "strongly autoregressive process",
+              "p from the PACF (last significant lag)"
+            ],
+            [
+              "short series",
+              "few lags — otherwise you train on almost nothing"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "A lag is a <strong>feature</strong>, not free extra data. Every lag costs a row and a column; choose them with the same suspicion as any other feature."
+        }
+      ]
+    },
+    {
+      "title": "Chronological splitting — otherwise the future leaks",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The classic mistake: create lags on the full series, then shuffle and split. The train fold then sees values that lie after the test fold, and your score is too optimistic."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "TimeSeriesSplit: growing training windows, test always in the future",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.model_selection import TimeSeriesSplit\n\nX = np.arange(20).reshape(-1, 1)\n\nfor i, (train_idx, test_idx) in enumerate(TimeSeriesSplit(n_splits=3).split(X), start=1):\n    print(f\"fold {i}: train {train_idx[0]:2d}..{train_idx[-1]:2d}\"\n          f\" | test {test_idx[0]:2d}..{test_idx[-1]:2d}\")"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Split <strong>first</strong> into train/test and only then apply the lag transformation. When predicting the test set, use the last <em>training</em> values as input — not the first test value."
+        }
+      ]
+    },
+    {
+      "title": "Interactive: the relationship between y<sub>t</sub> and y<sub>t−1</sub>",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Every point is a pair (y<sub>t−1</sub>, y<sub>t</sub>) from an AR(1) series. If the points lie close to the 45° line, yesterday predicts today well. Drag the slope φ and compare it with the correlation."
+        },
+        {
+          "type": "plot",
+          "title": "y<sub>t</sub> against y<sub>t−1</sub>",
+          "subtitle": "The yellow line is y_t = y_{t−1} (perfect memory). The magenta line is the estimated relationship with slope φ. The correlation chip is independent of the slider — it comes from the data points themselves.",
+          "xrange": [
+            -5,
+            3
+          ],
+          "yrange": [
+            -5,
+            3
+          ],
+          "xlabel": "y(t−1)",
+          "ylabel": "y(t)",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 0.0,
+              "y": 0.3
+            },
+            {
+              "x": 0.3,
+              "y": -0.03
+            },
+            {
+              "x": -0.03,
+              "y": -0.92
+            },
+            {
+              "x": -0.92,
+              "y": -1.19
+            },
+            {
+              "x": -1.19,
+              "y": -1.94
+            },
+            {
+              "x": -1.94,
+              "y": -1.49
+            },
+            {
+              "x": -1.49,
+              "y": 0.14
+            },
+            {
+              "x": 0.14,
+              "y": -0.38
+            },
+            {
+              "x": -0.38,
+              "y": -0.92
+            },
+            {
+              "x": -0.92,
+              "y": -0.25
+            },
+            {
+              "x": -0.25,
+              "y": 0.16
+            },
+            {
+              "x": 0.16,
+              "y": 0.23
+            },
+            {
+              "x": 0.23,
+              "y": -0.74
+            },
+            {
+              "x": -0.74,
+              "y": -0.62
+            },
+            {
+              "x": -0.62,
+              "y": 0.2
+            },
+            {
+              "x": 0.2,
+              "y": -1.19
+            },
+            {
+              "x": -1.19,
+              "y": -1.41
+            },
+            {
+              "x": -1.41,
+              "y": -3.03
+            },
+            {
+              "x": -3.03,
+              "y": -3.71
+            },
+            {
+              "x": -3.71,
+              "y": -4.81
+            },
+            {
+              "x": -4.81,
+              "y": -4.08
+            },
+            {
+              "x": -4.08,
+              "y": -4.53
+            },
+            {
+              "x": -4.53,
+              "y": -3.36
+            },
+            {
+              "x": -3.36,
+              "y": -2.53
+            },
+            {
+              "x": -2.53,
+              "y": -2.21
+            },
+            {
+              "x": -2.21,
+              "y": -4.28
+            },
+            {
+              "x": -4.28,
+              "y": -3.97
+            },
+            {
+              "x": -3.97,
+              "y": -3.22
+            },
+            {
+              "x": -3.22,
+              "y": -2.46
+            },
+            {
+              "x": -2.46,
+              "y": -3.5
+            },
+            {
+              "x": -3.5,
+              "y": -3.28
+            },
+            {
+              "x": -3.28,
+              "y": -3.6
+            },
+            {
+              "x": -3.6,
+              "y": -3.69
+            },
+            {
+              "x": -3.69,
+              "y": -1.89
+            },
+            {
+              "x": -1.89,
+              "y": -2.32
+            },
+            {
+              "x": -2.32,
+              "y": -1.89
+            },
+            {
+              "x": -1.89,
+              "y": -0.63
+            },
+            {
+              "x": -0.63,
+              "y": -1.08
+            },
+            {
+              "x": -1.08,
+              "y": -0.98
+            },
+            {
+              "x": -0.98,
+              "y": -0.67
+            },
+            {
+              "x": -0.67,
+              "y": -0.47
+            },
+            {
+              "x": -0.47,
+              "y": -1.6
+            },
+            {
+              "x": -1.6,
+              "y": -1.21
+            },
+            {
+              "x": -1.21,
+              "y": 0.39
+            },
+            {
+              "x": 0.39,
+              "y": -1.23
+            },
+            {
+              "x": -1.23,
+              "y": -0.13
+            },
+            {
+              "x": -0.13,
+              "y": 0.02
+            },
+            {
+              "x": 0.02,
+              "y": -0.63
+            },
+            {
+              "x": -0.63,
+              "y": 1.5
+            },
+            {
+              "x": 1.5,
+              "y": 1.96
+            },
+            {
+              "x": 1.96,
+              "y": 0.37
+            },
+            {
+              "x": 0.37,
+              "y": 0.37
+            },
+            {
+              "x": 0.37,
+              "y": 0.87
+            },
+            {
+              "x": 0.87,
+              "y": 0.51
+            },
+            {
+              "x": 0.51,
+              "y": 1.09
+            },
+            {
+              "x": 1.09,
+              "y": 0.81
+            },
+            {
+              "x": 0.81,
+              "y": 1.31
+            },
+            {
+              "x": 1.31,
+              "y": 2.49
+            }
+          ],
+          "pointLegend": [
+            {
+              "label": "pairs (y(t−1), y(t))",
+              "color": "cyan"
+            }
+          ],
+          "curves": [
+            {
+              "expr": "x",
+              "label": "45° line",
+              "color": "yellow"
+            },
+            {
+              "expr": "phi*x",
+              "label": "slope φ",
+              "color": "magenta"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "phi",
+              "min": 0,
+              "max": 1,
+              "step": 0.05,
+              "value": 0.8,
+              "label": "slope φ"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "correlation r",
+              "expr": "(()=>{const n=pts.length;const mx=pts.reduce((s,p)=>s+p.x,0)/n;const my=pts.reduce((s,p)=>s+p.y,0)/n;let sxy=0,sxx=0,syy=0;for(const p of pts){sxy+=(p.x-mx)*(p.y-my);sxx+=(p.x-mx)**2;syy+=(p.y-my)**2;}return sxy/Math.sqrt(sxx*syy);})()",
+              "decimals": 3
+            },
+            {
+              "label": "slope φ",
+              "expr": "phi",
+              "decimals": 2
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "A correlation of 0.9 at lag 1 does not mean you can predict the future: this is an <em>in-sample</em> relationship. The real test is the chronological test set."
+        }
+      ]
+    }
+  ]
+}

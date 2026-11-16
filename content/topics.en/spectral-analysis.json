@@ -1,0 +1,280 @@
+{
+  "id": "spectral-analysis",
+  "chapter": "ch8",
+  "title": "Spectral analysis: Fourier & the periodogram",
+  "intro": "In the frequency domain you see which oscillations a series contains. The DFT decomposes the signal into sines; the periodogram shows their strength per frequency.",
+  "keyPoints": [
+    "The <strong>DFT</strong> decomposes a series into sines and cosines: X<sub>k</sub> = Σ y<sub>n</sub> e<sup>−i2πkn/N</sup>.",
+    "Frequency bin <strong>f<sub>k</sub> = k·f<sub>s</sub>/N</strong>; the resolution is f<sub>s</sub>/N.",
+    "The <strong>periodogram</strong> P<sub>k</sub> = |X<sub>k</sub>|²/N shows strong frequencies as peaks.",
+    "The <strong>Nyquist frequency</strong> f<sub>s</sub>/2 is the highest frequency you can measure.",
+    "A <strong>Hann window</strong> limits leakage; a longer series gives finer frequency resolution."
+  ],
+  "level": 3,
+  "sections": [
+    {
+      "title": "From time to frequency",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "A periodic signal can be viewed as a sum of sines. <strong>Fourier analysis</strong> computes how much of each frequency is present. You trade time resolution for frequency insight."
+        },
+        {
+          "type": "formula",
+          "label": "discrete Fourier transform",
+          "latex": "X_k \\;=\\; \\sum_{n=0}^{N-1} y_n\\, e^{-i 2\\pi k n / N}, \\qquad k = 0, 1, \\ldots, N-1",
+          "caption": "X_k is complex: its modulus |X_k| is the amplitude of frequency k, its angle is the phase. For real signals half of the bins are enough."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Domain",
+            "What you see",
+            "Suitable for"
+          ],
+          "rows": [
+            [
+              "time",
+              "behaviour per second/day",
+              "trend, peaks, transients"
+            ],
+            [
+              "frequency",
+              "strength per oscillation",
+              "periodic components, vibrations"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "In practice use <code>numpy.fft.rfft</code> for real signals: it returns only the non-negative frequencies, exactly what you need."
+        }
+      ]
+    },
+    {
+      "title": "Frequency bins and resolution",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The DFT divides the range 0 … f<sub>s</sub> into N equal bins. The <strong>frequency resolution</strong> is therefore f<sub>s</sub>/N: more samples or a longer measurement period give finer bins."
+        },
+        {
+          "type": "formula",
+          "label": "frequency of bin k",
+          "latex": "f_k \\;=\\; \\frac{k\\, f_s}{N}, \\qquad \\Delta f \\;=\\; \\frac{f_s}{N}",
+          "caption": "f_s is the sampling frequency and N the number of samples. The maximum frequency is the Nyquist frequency f_s/2."
+        },
+        {
+          "type": "text",
+          "html": "Example: f<sub>s</sub> = 128 Hz and N = 256 give bins of 0.5 Hz and a Nyquist of 64 Hz. A 40 Hz tone then falls exactly on bin 80."
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "More samples within <em>the same duration</em> raise the Nyquist limit, not the resolution. For finer frequencies you need a <strong>longer measurement period</strong>."
+        }
+      ]
+    },
+    {
+      "title": "The periodogram",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The periodogram converts the Fourier coefficients into power per frequency. Peaks reveal the dominant tones; a broad hill indicates noise or a non-stationary signal."
+        },
+        {
+          "type": "formula",
+          "label": "periodogram",
+          "latex": "P_k \\;=\\; \\frac{1}{N}\\left| X_k \\right|^2",
+          "caption": "Sometimes a window correction is applied; for visual diagnosis the scale is often relative (0 … max)."
+        },
+        {
+          "type": "plot",
+          "title": "Periodogram of two tones",
+          "subtitle": "Two narrow peaks at f1 and f2. Drag the frequencies: the peaks move along. The width determines how easily you can still separate two nearby tones.",
+          "xrange": [
+            0,
+            64
+          ],
+          "yrange": [
+            0,
+            1.35
+          ],
+          "xlabel": "frequency (Hz)",
+          "ylabel": "relative strength",
+          "curves": [
+            {
+              "expr": "Math.exp(-0.5*Math.pow((x-f1)/breedte,2))",
+              "label": "peak 1",
+              "color": "cyan"
+            },
+            {
+              "expr": "0.6*Math.exp(-0.5*Math.pow((x-f2)/breedte,2))",
+              "label": "peak 2",
+              "color": "magenta"
+            },
+            {
+              "expr": "Math.exp(-0.5*Math.pow((x-f1)/breedte,2)) + 0.6*Math.exp(-0.5*Math.pow((x-f2)/breedte,2))",
+              "label": "sum",
+              "color": "yellow"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "f1",
+              "min": 2,
+              "max": 20,
+              "step": 0.5,
+              "value": 5,
+              "label": "frequency f1 (Hz)"
+            },
+            {
+              "param": "f2",
+              "min": 24,
+              "max": 56,
+              "step": 0.5,
+              "value": 40,
+              "label": "frequency f2 (Hz)"
+            },
+            {
+              "param": "breedte",
+              "min": 0.2,
+              "max": 2,
+              "step": 0.05,
+              "value": 0.6,
+              "label": "peak width"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "f1",
+              "expr": "f1",
+              "decimals": 1
+            },
+            {
+              "label": "f2",
+              "expr": "f2",
+              "decimals": 1
+            },
+            {
+              "label": "Δf at N = 256",
+              "expr": "64/256",
+              "decimals": 2
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Two peaks closer together than Δf merge into one hill. That is not a bug but the <strong>natural resolution limit</strong> of your measurement window."
+        }
+      ]
+    },
+    {
+      "title": "Windowing and leakage",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The DFT assumes an infinitely periodic signal. When you cut a series, artificial side peaks appear: <strong>spectral leakage</strong>. A window that brings the edges to zero (Hann, Hamming) damps that effect."
+        },
+        {
+          "type": "formula",
+          "label": "Hann window",
+          "latex": "w_n \\;=\\; 0.5 - 0.5\\cos\\!\\left(\\frac{2\\pi n}{N-1}\\right), \\qquad n = 0, \\ldots, N-1",
+          "caption": "Multiply the signal by w_n before the FFT. The price: slightly broader peaks and lower amplitude at the edges."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Window",
+            "Main-lobe width",
+            "Side-lobe level",
+            "Use"
+          ],
+          "rows": [
+            [
+              "rectangular",
+              "narrow",
+              "high",
+              "exactly periodic signals"
+            ],
+            [
+              "Hann",
+              "wider",
+              "low",
+              "general analysis"
+            ],
+            [
+              "Hamming",
+              "wider",
+              "lower",
+              "audio, vibrations"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "A periodogram without a window is not wrong, but it is sensitive to edge effects. Always compare with and without a window: real peaks remain, leakage changes."
+        }
+      ]
+    },
+    {
+      "title": "Code: FFT with NumPy",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "two tones + noise: find the peaks with rfft",
+          "runnable": true,
+          "source": "import numpy as np\n\nfs = 128\nN = 256\nt = np.arange(N) / fs\nrng = np.random.default_rng(0)\n\n# two tones plus a little noise\ny = (np.sin(2*np.pi*5*t)\n     + 0.6*np.sin(2*np.pi*40*t)\n     + 0.2*rng.normal(size=N))\n\nY = np.fft.rfft(y)\nfreqs = np.fft.rfftfreq(N, d=1/fs)\npower = np.abs(Y)**2 / N\n\nprint(f\"resolution: {fs/N:.2f} Hz | Nyquist: {fs/2:.1f} Hz\")\nfor k in np.argsort(power)[-5:][::-1]:\n    print(f\"{freqs[k]:6.2f} Hz   power {power[k]:8.2f}\")"
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "The top peak belongs to 5 Hz and the second to 40 Hz. Noise spreads over all bins — that is why the noise peak is much lower than the tones."
+        }
+      ]
+    },
+    {
+      "title": "Summary",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Concept",
+            "Formula / value"
+          ],
+          "rows": [
+            [
+              "DFT",
+              "X<sub>k</sub> = Σ y<sub>n</sub> e<sup>−i2πkn/N</sup>"
+            ],
+            [
+              "frequency bin",
+              "f<sub>k</sub> = k f<sub>s</sub>/N"
+            ],
+            [
+              "resolution",
+              "Δf = f<sub>s</sub>/N"
+            ],
+            [
+              "periodogram",
+              "P<sub>k</sub> = |X<sub>k</sub>|²/N"
+            ],
+            [
+              "Nyquist",
+              "f<sub>s</sub>/2"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Spectral analysis answers <strong>&ldquo;which frequencies are present?&rdquo;</strong>. For <strong>&ldquo;when do they change?&rdquo;</strong> you need a spectrogram."
+        }
+      ]
+    }
+  ]
+}

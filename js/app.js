@@ -292,7 +292,7 @@ window.MLP = window.MLP || {};
       tp._chapterName || "",
     ];
     (topic.sections || []).forEach((sec) => {
-      if (sec.title) parts.push(sec.title);
+      if (sec.title) parts.push(stripHtml(sec.title));
       (sec.blocks || []).forEach((b) => {
         if (b.type === "text" || b.type === "callout") parts.push(stripHtml(b.html));
         else if (b.type === "formula") parts.push(b.label || "", b.latex || "", b.caption || "");
@@ -301,11 +301,16 @@ window.MLP = window.MLP || {};
           parts.push((b.headers || []).join(" "));
           (b.rows || []).forEach((r) => parts.push((r || []).join(" ")));
         } else if (b.type === "plot") {
-          parts.push(b.title || "", b.subtitle || "");
+          parts.push(stripHtml(b.title), stripHtml(b.subtitle), b.xlabel || "", b.ylabel || "");
           (b.curves || []).forEach((c) => parts.push(c.label || ""));
           (b.points || []).forEach((p) => parts.push(p.label || ""));
+          (b.series || []).forEach((s) => parts.push(s.label || ""));
+          (b.rolling || []).forEach((r) => parts.push(r.label || ""));
           (b.sliders || (b.slider ? [b.slider] : [])).forEach((s) => parts.push(s.label || ""));
           (b.metrics || []).forEach((m) => parts.push(m.label || ""));
+        } else if (b.type === "spectrogram") {
+          parts.push(stripHtml(b.title), stripHtml(b.subtitle), b.xlabel || "", b.ylabel || "");
+          (b.sliders || (b.slider ? [b.slider] : [])).forEach((s) => parts.push(s.label || ""));
         }
       });
     });

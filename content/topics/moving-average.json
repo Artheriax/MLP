@@ -1,0 +1,339 @@
+{
+  "id": "moving-average",
+  "chapter": "ch8",
+  "title": "Moving average: smoothing & MA(q)",
+  "intro": "Twee verwante ideeën: een voortschrijdend gemiddelde gladstrijkt een reeks, en een MA(q)-model beschrijft de reeks als gewogen som van oude fouten.",
+  "keyPoints": [
+    "<strong>SMA(w)</strong> = gemiddelde van de laatste w waarden; groter w = gladder maar trager.",
+    "Een <strong>MA(q)-model</strong> werkt op fouten: y<sub>t</sub> = μ + ε<sub>t</sub> + θ<sub>1</sub>ε<sub>t−1</sub> + … + θ<sub>q</sub>ε<sub>t−q</sub>.",
+    "Verwar <strong>smoothing</strong> (op y) niet met een <strong>MA-model</strong> (op ε).",
+    "<strong>ARMA</strong> combineert AR en MA; <strong>ARIMA</strong> voegt differentiëren toe."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Voortschrijdend gemiddelde (SMA)",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Een <strong>simple moving average</strong> vervangt elke waarde door het gemiddelde van de laatste w waarnemingen. Het is de eenvoudigste smoother: ruis dempt, het onderliggende patroon blijft."
+        },
+        {
+          "type": "formula",
+          "label": "SMA met venster w",
+          "latex": "\\operatorname{SMA}_t(w) \\;=\\; \\frac{1}{w}\\sum_{i=0}^{w-1} y_{t-i}",
+          "caption": "Elke stap schuift het venster één positie op. De eerste w−1 waarden hebben nog geen volledig venster."
+        },
+        {
+          "type": "plot",
+          "title": "SMA als smoother",
+          "subtitle": "De cyaan lijn is de ruwe reeks, de gele stippellijn het voortschrijdend gemiddelde. Sleep het venster: groter w maakt de lijn gladder, maar laat haar ook later reageren op een omslag.",
+          "xrange": [
+            0,
+            83
+          ],
+          "yrange": [
+            9,
+            16
+          ],
+          "xlabel": "dag",
+          "ylabel": "temperatuur (°C)",
+          "series": [
+            {
+              "values": [
+                11.02,
+                12.64,
+                12.82,
+                11.3,
+                10.5,
+                9.81,
+                10.66,
+                11.21,
+                12.55,
+                11.37,
+                12.69,
+                10.85,
+                10.72,
+                10.52,
+                11.28,
+                12.64,
+                13.09,
+                11.96,
+                11.07,
+                10.97,
+                10.36,
+                10.9,
+                12.85,
+                12.51,
+                11.26,
+                10.95,
+                10.58,
+                10.43,
+                11.16,
+                12.9,
+                13.62,
+                12.43,
+                11.23,
+                11.29,
+                11.72,
+                12.06,
+                13.42,
+                13.94,
+                12.69,
+                11.44,
+                11.52,
+                11.71,
+                13.07,
+                12.66,
+                13.25,
+                12.59,
+                11.18,
+                11.64,
+                12.11,
+                12.31,
+                14.37,
+                14.31,
+                13.64,
+                12.6,
+                12.34,
+                11.33,
+                13.3,
+                14.19,
+                13.13,
+                13.73,
+                12.48,
+                12.49,
+                12.07,
+                13.19,
+                14.29,
+                13.87,
+                14.12,
+                12.81,
+                12.58,
+                12.27,
+                14.05,
+                14.68,
+                14.49,
+                14.38,
+                13.81,
+                13.54,
+                11.93,
+                14.18,
+                14.85,
+                14.79,
+                13.72,
+                14.05,
+                12.1,
+                13.36
+              ],
+              "label": "waarnemingen",
+              "color": "cyan"
+            }
+          ],
+          "rolling": [
+            {
+              "windowParam": "w",
+              "label": "SMA",
+              "color": "yellow"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "w",
+              "min": 2,
+              "max": 24,
+              "step": 1,
+              "value": 7,
+              "label": "venster w (dagen)"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "venster",
+              "expr": "w",
+              "decimals": 0
+            },
+            {
+              "label": "punten in reeks",
+              "expr": "series.length",
+              "decimals": 0
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Kies w in dezelfde orde als de periode die je wilt dempen: een weekpatroon vraagt om w = 7, een jaarpatroon om w = 12 (bij maanddata)."
+        }
+      ]
+    },
+    {
+      "title": "Trailing of centered?",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "De standaard SMA kijkt <strong>achteruit</strong>. Daardoor loopt de gladde lijn achter op de werkelijkheid — precies wat je niet wilt bij nucasts of alarmsignalen. Een <strong>centered</strong> moving average gebruikt waarden links én rechts, maar heeft dan toekomstige data nodig."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Variant",
+            "Venster",
+            "Gebruik"
+          ],
+          "rows": [
+            [
+              "trailing",
+              "y<sub>t−w+1</sub> … y<sub>t</sub>",
+              "realtime monitoring, forecasting"
+            ],
+            [
+              "centered",
+              "y<sub>t−k</sub> … y<sub>t+k</sub>",
+              "achteraf analyseren, seizoen patroon"
+            ],
+            [
+              "gewogen",
+              "recente waarden zwaarder",
+              "reactiever dan SMA, nog steeds smooth"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Een centered moving average mag je <strong>nooit</strong> gebruiken als input voor een voorspelling: op tijdstip t gebruik je dan y<sub>t+1</sub>, en dat is toekomst lekkage."
+        }
+      ]
+    },
+    {
+      "title": "Het MA(q)-model: ruis als bouwsteen",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Een <strong>moving-average model</strong> is iets anders dan een smoother. Het beschrijft de reeks als een gewogen som van <em>oude schokken</em>. Elke schok werkt nog q stappen door, daarna is hij uitgewerkt."
+        },
+        {
+          "type": "formula",
+          "label": "MA(q)",
+          "latex": "y_t \\;=\\; \\mu \\;+\\; \\varepsilon_t \\;+\\; \\theta_1 \\varepsilon_{t-1} \\;+\\; \\cdots \\;+\\; \\theta_q \\varepsilon_{t-q}",
+          "caption": "ε is witte ruis; θ zijn de gewichten. Een MA(q)-model is altijd stationair, ongeacht de θ-waarden."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "SMA (smoothing)",
+            "MA(q)-model"
+          ],
+          "rows": [
+            [
+              "werkt op",
+              "de waarnemingen y",
+              "de fouten ε"
+            ],
+            [
+              "doel",
+              "ruis dempen / patroon zien",
+              "reeks verklaren en voorspellen"
+            ],
+            [
+              "parameters",
+              "venster w",
+              "q en θ<sub>1</sub> … θ<sub>q</sub>"
+            ],
+            [
+              "ACF",
+              "niet van toepassing",
+              "knipt af na lag q"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Onthoud de richting: bij SA<strong>M</strong>A middel je <em>y</em>-waarden; bij MA(q) middel je <em>fouten</em>. De namen lijken op elkaar, de modellen niet."
+        }
+      ]
+    },
+    {
+      "title": "ARMA en ARIMA",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "In de praktijk combineer je beide: <strong>ARMA(p, q)</strong> heeft AR- én MA-termen. Is de reeks niet-stationair, dan differentieer je eerst d keer — dat is <strong>ARIMA(p, d, q)</strong>."
+        },
+        {
+          "type": "formula",
+          "label": "ARMA(p, q)",
+          "latex": "y_t \\;=\\; c \\;+\\; \\sum_{i=1}^{p} \\phi_i y_{t-i} \\;+\\; \\varepsilon_t \\;+\\; \\sum_{j=1}^{q} \\theta_j \\varepsilon_{t-j}",
+          "caption": "ARIMA(p, d, q) past dit toe op Δ^d y_t in plaats van y_t. De d staat voor het aantal verschillen."
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Bij echte data: plot eerst, differentieer bij trend, check ACF/PACF, fit een kleine ARIMA en onderzoek de residuen. Zitten daar nog patronen in, dan is het model nog niet klaar."
+        }
+      ]
+    },
+    {
+      "title": "Code: SMA en een MA(2)-simulatie",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "voortschrijdend gemiddelde met NumPy",
+          "runnable": true,
+          "source": "import numpy as np\n\ny = np.array([11.0, 12.6, 12.8, 11.3, 10.5, 9.8, 10.7, 11.2, 12.6, 11.4])\n\nfor w in (3, 5):\n    sma = np.convolve(y, np.ones(w) / w, mode=\"valid\")\n    print(f\"SMA({w}):\", np.round(sma, 2))\n\n# laatste venster met de hand\nw = 3\nprint(\"laatste 3:\", y[-w:], \"->\", round(y[-w:].mean(), 2))"
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "MA(2)-proces simuleren met een convolutie",
+          "runnable": true,
+          "source": "import numpy as np\n\nrng = np.random.default_rng(0)\neps = rng.normal(0, 1, 200)\ntheta = np.array([0.6, -0.3])\n\n# y_t = eps_t + 0.6 eps_{t-1} - 0.3 eps_{t-2}\ny = np.convolve(eps, np.r_[1.0, theta], mode=\"valid\")\n\nprint(\"lengte reeks:\", len(y))\nprint(\"eerste 5    :\", np.round(y[:5], 2))\nprint(\"std         :\", round(y.std(), 2))\nprint(\"theorie Var :\", round(1 + np.sum(theta**2), 2))"
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "De variantie van een MA(q)-proces is σ²(1 + θ<sub>1</sub>² + … + θ<sub>q</sub>²). Dat is precies wat de simulatie laat zien: de schokken tellen onafhankelijk op."
+        }
+      ]
+    },
+    {
+      "title": "Samengevat",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Doel",
+            "Gereedschap"
+          ],
+          "rows": [
+            [
+              "Ruis dempen voor een plot",
+              "SMA met venster w"
+            ],
+            [
+              "Korte schok-effecten modelleren",
+              "MA(q) — ACF knipt af na q"
+            ],
+            [
+              "Persistentie modelleren",
+              "AR(p) — PACF knipt af na p"
+            ],
+            [
+              "Beide combineren",
+              "ARMA(p, q) / ARIMA(p, d, q)"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Smoothing is <strong>data bewerken</strong>; een MA-model is <strong>data verklaren</strong>. Gebruik de eerste voor inzicht, de tweede voor voorspellingen."
+        }
+      ]
+    }
+  ]
+}

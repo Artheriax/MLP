@@ -1,0 +1,233 @@
+{
+  "id": "spectrogram",
+  "chapter": "ch8",
+  "title": "Spectrogram: time and frequency",
+  "intro": "A spectrogram is a sequence of short Fourier analyses side by side: the x-axis is time, the y-axis frequency, the colour the strength. That shows how frequencies change over time.",
+  "keyPoints": [
+    "A <strong>spectrogram</strong> is the magnitude of the <strong>STFT</strong>: a DFT per overlapping window.",
+    "Short window = good <strong>time resolution</strong>, poor frequency resolution — and vice versa.",
+    "<strong>Hop</strong> = step between windows; overlap = window − hop.",
+    "Colour = power in <strong>dB</strong>: dark is weak, bright is strong.",
+    "A <strong>chirp</strong> (rising frequency) appears as a diagonal band."
+  ],
+  "level": 3,
+  "sections": [
+    {
+      "title": "From periodogram to spectrogram",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "An ordinary periodogram averages over the whole series: you see <em>which</em> frequencies are present, but not <em>when</em>. A spectrogram solves that by analysing a short piece at a time and placing the results side by side."
+        },
+        {
+          "type": "formula",
+          "label": "short-time Fourier transform (STFT)",
+          "latex": "S(m, k) \\;=\\; \\sum_{n=0}^{N_w-1} y_{mH+n}\\, w_n\\, e^{-i 2\\pi k n / N_w}",
+          "caption": "m is the frame index, H the hop, w the window and N_w the window length. Every column of the spectrogram is one DFT."
+        },
+        {
+          "type": "text",
+          "html": "The result is a matrix: rows = frequency bins, columns = time points. You colour that matrix with a colormap; usually on a logarithmic (dB) scale because strong and weak components differ enormously."
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "A spectrogram is a <strong>time-frequency map</strong>, not an exact mathematical decomposition. You choose a window and pay for it with resolution."
+        }
+      ]
+    },
+    {
+      "title": "The window dilemma",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The window length determines the balance between time and frequency. This is the <strong>uncertainty relation</strong> of short-time Fourier analysis: you cannot simultaneously know <em>exactly when</em> and <em>exactly which frequency</em>."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Window",
+            "Time resolution",
+            "Frequency resolution",
+            "Suitable for"
+          ],
+          "rows": [
+            [
+              "short (e.g. 16)",
+              "sharp",
+              "coarse (Δf = f<sub>s</sub>/16)",
+              "clicks, transients, fast changes"
+            ],
+            [
+              "long (e.g. 128)",
+              "blurred",
+              "fine (Δf = f<sub>s</sub>/128)",
+              "stable tones, harmonics"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "label": "resolutions",
+          "latex": "\\Delta t \\;=\\; \\frac{N_w}{f_s}, \\qquad \\Delta f \\;=\\; \\frac{f_s}{N_w}",
+          "caption": "Their product is constant: Δt · Δf = 1. Make one sharper and the other becomes coarser."
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Choose the window for your question: <strong>when</strong> something happens → short; <strong>which</strong> frequency → long. For speech and music 20–50 ms is typical; for vibrations often much shorter."
+        }
+      ]
+    },
+    {
+      "title": "Interactive: chirp + fixed tone",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The signal contains a <strong>chirp</strong> whose frequency rises from 2 to 18 Hz, plus a fixed tone. Drag the window and hop and watch time and frequency resolution trade places."
+        },
+        {
+          "type": "spectrogram",
+          "title": "Spectrogram of a chirp + fixed tone",
+          "subtitle": "The diagonal band is the chirp; the horizontal band is the fixed tone. With a short window the chirp is sharp in time but blurred in frequency; with a long window it is the other way round.",
+          "duration": 2,
+          "sampleRate": 128,
+          "windowSize": 64,
+          "windowParam": "venster",
+          "hopSize": 16,
+          "hopParam": "hop",
+          "dbRange": 55,
+          "xlabel": "time (s)",
+          "ylabel": "frequency (Hz)",
+          "signal": "Math.sin(2*Math.PI*(2*t + 4*t*t)) + 0.55*Math.sin(2*Math.PI*toon*t)",
+          "sliders": [
+            {
+              "param": "venster",
+              "min": 16,
+              "max": 128,
+              "step": 16,
+              "value": 64,
+              "label": "window (samples)"
+            },
+            {
+              "param": "hop",
+              "min": 4,
+              "max": 32,
+              "step": 4,
+              "value": 16,
+              "label": "hop (samples)"
+            },
+            {
+              "param": "toon",
+              "min": 24,
+              "max": 56,
+              "step": 1,
+              "value": 40,
+              "label": "fixed tone (Hz)"
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "The frequency resolution is f<sub>s</sub>/window = 128/64 = 2 Hz at the default window. The time resolution is 64/128 = 0.5 s. Move to 16 samples: 8 Hz and 0.125 s."
+        }
+      ]
+    },
+    {
+      "title": "Reading patterns",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Pattern",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "horizontal line",
+              "constant tone or vibration"
+            ],
+            [
+              "diagonal line",
+              "chirp: frequency changes linearly"
+            ],
+            [
+              "vertical stripe",
+              "short click or transient — broad in frequency"
+            ],
+            [
+              "wide noise band",
+              "white or mechanical noise"
+            ],
+            [
+              "harmonics",
+              "several parallel lines at multiples of f"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "A spectrogram is a <strong>visualisation</strong>, not proof. A short peak can also be a window effect; check with another window and with the periodogram."
+        }
+      ]
+    },
+    {
+      "title": "Code: STFT with NumPy",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "compute a spectrogram and print the peak frequency per time step",
+          "runnable": true,
+          "source": "import numpy as np\n\nfs, win, hop = 128, 64, 16\nt = np.arange(int(2 * fs)) / fs\n\n# chirp + fixed tone\ny = (np.sin(2*np.pi*(2*t + 4*t*t))\n     + 0.55*np.sin(2*np.pi*40*t))\n\nw = np.hanning(win)\nstarts = np.arange(0, len(y) - win + 1, hop)\nframes = np.stack([y[s:s + win] * w for s in starts])\nS = np.abs(np.fft.rfft(frames, axis=1))\nfreqs = np.fft.rfftfreq(win, 1 / fs)\n\nprint(\"spectrogram shape:\", S.shape, \"(frames × bins)\")\nprint(f\"Δt = {win/fs:.3f} s | Δf = {fs/win:.1f} Hz\")\n\nfor s, row in zip(starts, S):\n    k = row.argmax()\n    print(f\"t = {(s + win/2)/fs:4.2f} s   peak = {freqs[k]:5.1f} Hz\")"
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "The peak frequency rises over time: that is the chirp. The fixed tone at 40 Hz remains present as a second component, even though it is not always the strongest."
+        }
+      ]
+    },
+    {
+      "title": "Summary",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Question",
+            "Answer"
+          ],
+          "rows": [
+            [
+              "Which frequencies?",
+              "periodogram / FFT"
+            ],
+            [
+              "When do they change?",
+              "spectrogram / STFT"
+            ],
+            [
+              "Which window?",
+              "short for time, long for frequency"
+            ],
+            [
+              "How do I read colour?",
+              "dB relative to the strongest bin"
+            ],
+            [
+              "What is the price?",
+              "Δt · Δf = 1: always a compromise"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "A spectrogram makes the invisible visible: a <strong>chirp</strong>, a <strong>click</strong> or a <strong>harmonic</strong> appears immediately as a shape. Use it as a diagnosis, not as the final answer."
+        }
+      ]
+    }
+  ]
+}

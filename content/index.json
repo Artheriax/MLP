@@ -1,9 +1,9 @@
 {
   "site": {
     "title": "MLP — Machine Learning Practice",
-    "description": "Machine Learning stof helder samengevat: van de eerste basisbegrippen tot scikit-learn, loss functions, logistic regression, SVM's, decision trees, calculus en evaluatie-metrics — met formules, diagrammen, interactieve plots met live metrics, code-voorbeelden die je in de browser kunt uitvoeren, geheugensteuntjes voor elke stap en een FAQ met snel antwoord.",
-    "statFormulas": "±57",
-    "statCode": "63"
+    "description": "Machine Learning stof helder samengevat: van de eerste basisbegrippen en feature engineering tot scikit-learn, loss functions, logistic regression, SVM's, decision trees, calculus, evaluatie-metrics en time series — met formules, diagrammen, interactieve plots met live metrics, code-voorbeelden die je in de browser kunt uitvoeren, geheugensteuntjes voor elke stap en een FAQ met snel antwoord.",
+    "statFormulas": "±82",
+    "statCode": "77"
   },
   "chapters": [
     {
@@ -56,6 +56,12 @@
     },
     {
       "id": "ch8",
+      "name": "Time series",
+      "accent": "magenta",
+      "description": "trend, seizoen, feature engineering, lags, autocorrelatie, AR/MA en spectrale analyse"
+    },
+    {
+      "id": "ch9",
       "name": "FAQ",
       "accent": "green",
       "description": "snel antwoord op de meestgestelde vragen"
@@ -342,8 +348,80 @@
       "keywords": "cross validation, k-fold, stratifiedkfold, leave one out, loocv, shufflesplit, gridsearchcv, pipeline, data leakage, hyperparameters, bias, variantie, cross_val_score"
     },
     {
-      "id": "faq",
+      "id": "timeseries-basics",
       "chapter": "ch8",
+      "title": "Tijdreeksen: trend, seizoen & stationariteit",
+      "summary": "Wat een tijdreeks anders maakt dan gewone tabeldata: trend, seizoen en ruis, stationariteit, differentiëren en chronologisch splitsen — met een interactieve decompositie.",
+      "level": 1,
+      "file": "topics/timeseries-basics.json",
+      "keywords": "time series, tijdreeks, trend, seizoen, seasonal, ruis, noise, stationariteit, stationair, random walk, differentie, differencing, decompositie, chronologisch, train test split, timeseriessplit"
+    },
+    {
+      "id": "feature-engineering",
+      "chapter": "ch8",
+      "title": "Feature engineering: kenmerken die voorspellen",
+      "summary": "Van ruwe kolommen naar informatieve signalen: kalender- en cyclische features, rollende vensters, encoding, scaling en feature-selectie — met een interactieve sin/cos-plot en lekvrije pipelines.",
+      "level": 2,
+      "file": "topics/feature-engineering.json",
+      "keywords": "feature engineering, features, kalender, weekday, maand, feestdag, cyclisch, sin cos, rolling, expanding, differentie, encoding, one hot, scaling, imputatie, pipeline, leakage, permutation importance"
+    },
+    {
+      "id": "lagging",
+      "chapter": "ch8",
+      "title": "Lagging: het verleden als feature",
+      "summary": "De lag-operator en lag-features: van een reeks naar een supervised tabel, hoeveel lags je kiest, chronologisch splitsen en dataleakage vermijden — met een interactieve y(t) versus y(t−1)-plot.",
+      "level": 2,
+      "file": "topics/lagging.json",
+      "keywords": "lag, lagging, lag operator, shift, lag features, lag matrix, autoregressie, supervised, timeseriessplit, data leakage, chronologisch, lineaire regressie"
+    },
+    {
+      "id": "autocorrelation",
+      "chapter": "ch8",
+      "title": "Autocorrelatie: ACF & PACF",
+      "summary": "Hoe sterk lijkt een reeks op zichzelf? De ACF per lag, de meetkundige uitdoving van AR(1), de PACF als directe invloed, de 95%-band bij witte ruis en de AR/MA-signatuur — met een interactieve ACF.",
+      "level": 2,
+      "file": "topics/autocorrelation.json",
+      "keywords": "autocorrelatie, autocorrelation, acf, pacf, partiele autocorrelatie, partial autocorrelation, lag, correlatie, witte ruis, white noise, betrouwbaarheidsband, ar1, ma, arma"
+    },
+    {
+      "id": "autoregression",
+      "chapter": "ch8",
+      "title": "Autoregressie: AR(p)",
+      "summary": "AR(1) als gewogen geheugen, stationariteit en de eenheidscirkel, AR(p) schatten met lineaire regressie en recursief voorspellen — met een interactieve impulsrespons en live halfwaardetijd.",
+      "level": 2,
+      "file": "topics/autoregression.json",
+      "keywords": "autoregression, autoregressie, ar, ar1, arp, phi, stationair, unit root, random walk, impulse response, impulsrespons, halfwaardetijd, recursive forecast, lineaire regressie, lag matrix"
+    },
+    {
+      "id": "moving-average",
+      "chapter": "ch8",
+      "title": "Moving average: smoothing & MA(q)",
+      "summary": "Voortschrijdend gemiddelde als smoother versus het MA(q)-model op fouten, trailing en centered, ARMA/ARIMA — met een interactieve SMA waarin je het venster versleept.",
+      "level": 2,
+      "file": "topics/moving-average.json",
+      "keywords": "moving average, voortschrijdend gemiddelde, sma, ma, maq, smoothing, gladstrijken, rolling mean, window, trailing, centered, arma, arima, theta, convolutie"
+    },
+    {
+      "id": "spectral-analysis",
+      "chapter": "ch8",
+      "title": "Spectrale analyse: Fourier & periodogram",
+      "summary": "Van tijd- naar frequentiedomein: de DFT, frequentie-bins en resolutie, het periodogram met zijn pieken, Nyquist en Hann-vensters — met een interactief periodogram en runnable FFT-code.",
+      "level": 3,
+      "file": "topics/spectral-analysis.json",
+      "keywords": "spectrale analyse, spectral analysis, fourier, dft, fft, rfft, periodogram, frequentie, frequency, bin, resolutie, nyquist, windowing, hann, leakage, amplitude, spectrum"
+    },
+    {
+      "id": "spectrogram",
+      "chapter": "ch8",
+      "title": "Spectrogram: tijd én frequentie",
+      "summary": "De STFT als reeks korte Fourier-analyses: het venster-dilemma tussen tijd- en frequentieresolutie, een interactief spectrogram van een chirp plus toon, patronen lezen en runnable STFT-code.",
+      "level": 3,
+      "file": "topics/spectrogram.json",
+      "keywords": "spectrogram, stft, short time fourier transform, tijd frequentie, time frequency, window, venster, hop, overlap, chirp, harmonic, transient, db, colormap, spectrale analyse"
+    },
+    {
+      "id": "faq",
+      "chapter": "ch9",
       "title": "Veelgestelde vragen (FAQ)",
       "summary": "Zestien korte, heldere antwoorden: classificatie vs. regressie, train/test-splits, cross-validation, logistic regression zelf bouwen, overfitting, gradient descent, C, kernels, schalen, kansen en de juiste metric — met doorverwijzingen naar het bijbehorende onderwerp.",
       "level": 1,

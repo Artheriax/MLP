@@ -1,0 +1,227 @@
+{
+  "id": "autoregression",
+  "chapter": "ch8",
+  "title": "Autoregression: AR(p)",
+  "intro": "An AR model predicts the next value as a weighted sum of previous values. AR(1) is the simplest form: y<sub>t</sub> = c + φ y<sub>t−1</sub> + ε<sub>t</sub>.",
+  "keyPoints": [
+    "<strong>AR(1)</strong>: y<sub>t</sub> = c + φ y<sub>t−1</sub> + ε<sub>t</sub> — φ determines how much memory there is.",
+    "<strong>|φ| &lt; 1</strong> is stationary; φ = 1 is a random walk; |φ| &gt; 1 explodes.",
+    "<strong>AR(p)</strong> uses p lags; estimate it with ordinary linear regression on the lag matrix.",
+    "Multi-step forecasts are <strong>recursive</strong>: every error becomes input for the next step."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "AR(1): the memory of the series",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "An <strong>autoregressive model</strong> regresses the series on itself. The current value is a constant plus a fraction of the previous value plus a shock. That fraction φ is the memory."
+        },
+        {
+          "type": "formula",
+          "label": "AR(1)",
+          "latex": "y_t \\;=\\; c \\;+\\; \\phi\\, y_{t-1} \\;+\\; \\varepsilon_t, \\qquad \\varepsilon_t \\sim \\mathcal{N}(0, \\sigma^2)",
+          "caption": "c is related to the long-run mean (c/(1−φ)); ε_t is white noise. The expected next value is c + φ·y_t."
+        },
+        {
+          "type": "text",
+          "html": "Interpretation: with φ = 0.9, 90% of yesterday's deviation carries over to today. With φ = 0 there is no memory and the model is just noise around a constant."
+        }
+      ]
+    },
+    {
+      "title": "When is an AR model stationary?",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The value of φ determines the behaviour completely. Only inside the unit circle |φ| &lt; 1 does the series return to its mean; outside it, a shock keeps working forever."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "φ",
+            "Behaviour",
+            "Stationary?"
+          ],
+          "rows": [
+            [
+              "0 &lt; φ &lt; 1",
+              "slow return, positive autocorrelation",
+              "yes"
+            ],
+            [
+              "−1 &lt; φ &lt; 0",
+              "oscillating return",
+              "yes"
+            ],
+            [
+              "φ = 1",
+              "random walk: shocks accumulate permanently",
+              "no"
+            ],
+            [
+              "|φ| &gt; 1",
+              "explosive growth or oscillation",
+              "no"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "label": "variance of AR(1)",
+          "latex": "\\operatorname{Var}(y_t) \\;=\\; \\frac{\\sigma^2}{1 - \\phi^2}",
+          "caption": "As φ approaches 1 the variance grows: memory amplifies shocks."
+        },
+        {
+          "type": "plot",
+          "title": "Impulse response of AR(1)",
+          "subtitle": "A shock at t = 0 and nothing afterwards: the response is φ^t. Positive φ decays monotonically, negative φ alternates around zero, |φ| ≥ 1 never dies out.",
+          "xrange": [
+            0,
+            30
+          ],
+          "yrange": [
+            -1.2,
+            1.2
+          ],
+          "xlabel": "steps after the shock",
+          "ylabel": "response y(t)",
+          "curves": [
+            {
+              "expr": "Math.pow(phi,x)",
+              "label": "φ^t",
+              "color": "cyan"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "phi",
+              "min": -1.2,
+              "max": 1.2,
+              "step": 0.01,
+              "value": 0.9,
+              "label": "φ"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "φ",
+              "expr": "phi",
+              "decimals": 2
+            },
+            {
+              "label": "response after 10 steps",
+              "expr": "Math.pow(phi,10)",
+              "decimals": 3
+            },
+            {
+              "label": "half-life",
+              "expr": "Math.abs(phi) < 0.999 && Math.abs(phi) > 0.001 ? Math.log(0.5)/Math.log(Math.abs(phi)) : NaN",
+              "decimals": 1
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "An estimated φ close to 1 is a red flag: the series is probably a random walk. Difference first; otherwise your model mostly predicts yesterday's level."
+        }
+      ]
+    },
+    {
+      "title": "AR(p): more than one lag",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "With AR(p) you use p previous values. This is still linear regression — just with p features instead of one. The PACF tells you up to which lag the direct influence reaches."
+        },
+        {
+          "type": "formula",
+          "label": "AR(p)",
+          "latex": "y_t \\;=\\; c \\;+\\; \\phi_1 y_{t-1} \\;+\\; \\phi_2 y_{t-2} \\;+\\; \\cdots \\;+\\; \\phi_p y_{t-p} \\;+\\; \\varepsilon_t",
+          "caption": "In matrix form: y = Xφ + ε, with X the lag matrix. The least-squares solution works exactly as in ordinary regression."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "simulate AR(2) and recover the coefficients",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\nrng = np.random.default_rng(1)\nn = 400\ny = np.zeros(n)\nfor t in range(2, n):\n    y[t] = 0.6 * y[t - 1] - 0.3 * y[t - 2] + rng.normal(0, 1)\n\n# lag matrix: column 1 = y(t-1), column 2 = y(t-2)\nX = np.column_stack([y[1:n - 1], y[:n - 2]])\ntarget = y[2:]\n\nmodel = LinearRegression().fit(X, target)\nprint(\"estimated φ1, φ2:\", np.round(model.coef_, 3))\nprint(\"intercept        :\", round(model.intercept_, 3))\nprint(\"R²               :\", round(model.score(X, target), 3))\nprint(\"true φ1, φ2      : [0.6, -0.3]\")"
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "AR(p) with p too large overfits: the extra lags explain noise. Choose p with the PACF or with chronological cross-validation, not with training R²."
+        }
+      ]
+    },
+    {
+      "title": "Multi-step forecasting: errors accumulate",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "For one step ahead you use real values. For multiple steps you need yesterday's forecast as today's input — and the error grows along the way."
+        },
+        {
+          "type": "formula",
+          "label": "recursive forecast",
+          "latex": "\\hat{y}_{t+h} \\;=\\; c \\;+\\; \\phi_1 \\hat{y}_{t+h-1} \\;+\\; \\cdots \\;+\\; \\phi_p \\hat{y}_{t+h-p}",
+          "caption": "Once h > p you use earlier forecasts instead of real values. Uncertainty increases with h."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "forecast five steps ahead with an AR(2) model",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\nrng = np.random.default_rng(1)\nn = 400\ny = np.zeros(n)\nfor t in range(2, n):\n    y[t] = 0.6 * y[t - 1] - 0.3 * y[t - 2] + rng.normal(0, 1)\n\nX = np.column_stack([y[1:n - 1], y[:n - 2]])\nmodel = LinearRegression().fit(X, y[2:])\n\nhistory = list(y[-2:])\nforecast = []\nfor step in range(1, 6):\n    x_next = np.array([[history[-1], history[-2]]])\n    value = float(model.predict(x_next)[0])\n    forecast.append(value)\n    history.append(value)\n\nprint(\"last observations:\", np.round(y[-2:], 2))\nprint(\"5-step forecast  :\", np.round(forecast, 2))"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "An AR model is not a fortune teller: the 5-step forecast usually drifts quickly towards the mean c/(1−φ). Use it only as long as the horizon is short enough for your application."
+        }
+      ]
+    },
+    {
+      "title": "AR or MA?",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Question",
+            "AR(p)",
+            "MA(q)"
+          ],
+          "rows": [
+            [
+              "Where is the memory?",
+              "in previous values y",
+              "in previous errors ε"
+            ],
+            [
+              "ACF",
+              "decays",
+              "cuts off after q"
+            ],
+            [
+              "PACF",
+              "cuts off after p",
+              "decays"
+            ],
+            [
+              "Typical use",
+              "persistent series",
+              "short shock effects"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "AR and MA are not rivals: <strong>ARMA</strong> combines both. In practice start with an AR(p) or ARIMA and inspect the residuals — if structure remains there, you are missing a term."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "id": "timeseries-basics",
+  "chapter": "ch8",
+  "title": "Tijdreeksen: trend, seizoen & stationariteit",
+  "intro": "Een tijdreeks is een rij metingen op opeenvolgende tijdstippen. De volgorde draagt informatie: trend, seizoen en ruis — en zonder stationariteit werken de meeste modellen niet.",
+  "keyPoints": [
+    "De <strong>volgorde</strong> is informatie: schud een tijdreeks nooit door elkaar.",
+    "Elke reeks valt uiteen in <strong>trend + seizoen + ruis</strong> (additief of multiplicatief).",
+    "<strong>Stationair</strong> = constante mean, variantie en autocovariantie over de tijd.",
+    "<strong>Differentiëren</strong> (Δy<sub>t</sub> = y<sub>t</sub> − y<sub>t−1</sub>) haalt trend en niveau weg.",
+    "Splits <strong>chronologisch</strong>: train op het verleden, test op de toekomst."
+  ],
+  "level": 1,
+  "sections": [
+    {
+      "title": "Een reeks is meer dan losse getallen",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Bij gewone tabulaire data mag je rijen shuffelen. Bij een <strong>tijdreeks</strong> niet: de volgorde zegt wanneer iets gemeten is, en meestal hangt de volgende waarde af van de vorige. Denk aan temperatuur per dag, omzet per maand of trillingen per milliseconde."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Reeks",
+            "Tijdstap",
+            "Typisch patroon"
+          ],
+          "rows": [
+            [
+              "temperatuur",
+              "dag",
+              "seizoen per jaar + trend"
+            ],
+            [
+              "webshop-omzet",
+              "dag",
+              "weekritme + feestdagen + groei"
+            ],
+            [
+              "machine-trilling",
+              "milliseconde",
+              "periodieke motorfrequentie"
+            ],
+            [
+              "aandelenkoers",
+              "minuut/dag",
+              "random walk — nauwelijks voorspelbaar"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "Twee metingen met dezelfde waarde kunnen toch verschillen: <em>10 °C in januari</em> is iets anders dan <em>10 °C in juli</em>. De tijdstempel is dus een feature, geen detail."
+        }
+      ]
+    },
+    {
+      "title": "Trend, seizoen en ruis",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "De klassieke decompositie splitst een reeks in drie stukken: een <strong>trend</strong> (langzame richting), een <strong>seizoen</strong> (terugkerend patroon met vaste periode) en <strong>ruis</strong> (wat overblijft)."
+        },
+        {
+          "type": "formula",
+          "label": "additieve decompositie",
+          "latex": "y_t \\;=\\; T_t \\;+\\; S_t \\;+\\; R_t",
+          "caption": "T = trend, S = seizoen, R = residu/ruis. Bij groeiende reeksen gebruik je vaak een multiplicatief model: y_t = T_t · S_t · R_t."
+        },
+        {
+          "type": "plot",
+          "title": "Additieve decompositie: trend + seizoen",
+          "subtitle": "Sleep aan de seizoensamplitude: de waargenomen reeks (cyaan) is exact trend (magenta) plus seizoen (geel). Zo lees je welk deel van de beweging structuur is en welk deel ruis.",
+          "xrange": [
+            0,
+            120
+          ],
+          "yrange": [
+            8,
+            18
+          ],
+          "xlabel": "tijd (maanden)",
+          "ylabel": "waarde",
+          "curves": [
+            {
+              "expr": "10 + 0.04*x",
+              "label": "trend T",
+              "color": "magenta"
+            },
+            {
+              "expr": "seizoen*Math.sin(2*Math.PI*x/12)",
+              "label": "seizoen S (periode 12)",
+              "color": "yellow"
+            },
+            {
+              "expr": "10 + 0.04*x + seizoen*Math.sin(2*Math.PI*x/12)",
+              "label": "waargenomen y = T + S",
+              "color": "cyan"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "seizoen",
+              "min": 0,
+              "max": 2,
+              "step": 0.1,
+              "value": 1,
+              "label": "seizoensamplitude"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "amplitude",
+              "expr": "seizoen",
+              "decimals": 1
+            },
+            {
+              "label": "S op t = 3",
+              "expr": "seizoen*Math.sin(2*Math.PI*3/12)",
+              "decimals": 2
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Een seizoen hoeft geen jaar te zijn: <strong>weekritme</strong> (periode 7), <strong>dagritme</strong> (24) en <strong>kwartaal</strong> (4) zijn even goed seizoenen. De periode hangt af van je tijdstap."
+        }
+      ]
+    },
+    {
+      "title": "Stationariteit: de voorwaarde voor de meeste modellen",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Een reeks is <strong>stationair</strong> als haar statistische eigenschappen niet verschuiven in de tijd: het gemiddelde, de variantie en de correlatie tussen waarden op vaste afstand blijven constant. Veel modellen (AR, MA, ARMA) gaan daarvan uit."
+        },
+        {
+          "type": "formula",
+          "label": "zwakke stationariteit",
+          "latex": "\\mathbb{E}[y_t] = \\mu, \\qquad \\operatorname{Var}(y_t) = \\sigma^2, \\qquad \\operatorname{Cov}(y_t, y_{t-k}) = \\gamma_k",
+          "caption": "De eerste twee mogen niet van t afhangen; de covariantie hangt alleen af van de lag k, niet van het tijdstip."
+        },
+        {
+          "type": "text",
+          "html": "Een <strong>random walk</strong> y<sub>t</sub> = y<sub>t−1</sub> + ε<sub>t</sub> is het klassieke tegenvoorbeeld: het niveau dwaalt weg en de variantie groeit met de tijd. Differentiëren maakt er witte ruis van — stationair."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Eigenschap",
+            "Stationair",
+            "Niet-stationair (random walk)"
+          ],
+          "rows": [
+            [
+              "gemiddelde",
+              "constant",
+              "dwaalt weg"
+            ],
+            [
+              "variantie",
+              "constant",
+              "groeit met t"
+            ],
+            [
+              "terugkeer naar mean",
+              "ja",
+              "nee"
+            ],
+            [
+              "differentie nodig?",
+              "meestal niet",
+              "ja (d = 1)"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Een trend of seizoen maakt een reeks <strong>niet-stationair</strong>. Detrenden, deseasonaliseren of differentiëren is dan geen detail maar een voorwaarde — anders leert een AR-model vooral &ldquo;het niveau van gisteren&rdquo;."
+        }
+      ]
+    },
+    {
+      "title": "Chronologisch splitsen en differentiëren",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "De veiligste transformatie tegen trend is de <strong>eerste differentie</strong>: het verschil met de vorige waarde. Daarna is de reeks vaak stationair genoeg voor een model."
+        },
+        {
+          "type": "formula",
+          "label": "eerste differentie",
+          "latex": "\\Delta y_t \\;=\\; y_t - y_{t-1}",
+          "caption": "De d in ARIMA(p, d, q) is precies het aantal keren dat je differentieert. Meestal is d = 1 of 2 genoeg."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "reeks genereren, chronologisch splitsen en differentiëren",
+          "runnable": true,
+          "source": "import numpy as np\n\n# maandelijkse omzet: trend + seizoen + ruis\nrng = np.random.default_rng(0)\nt = np.arange(120)\nomzet = 10 + 0.04*t + 1.2*np.sin(2*np.pi*t/12) + rng.normal(0, 0.4, len(t))\n\nprint(\"eerste 5 :\", np.round(omzet[:5], 2))\nprint(\"laatste 5:\", np.round(omzet[-5:], 2))\n\n# chronologisch splitsen: nooit shuffelen\ncut = int(0.8 * len(omzet))\ntrain, test = omzet[:cut], omzet[cut:]\nprint(\"train:\", len(train), \"| test:\", len(test))\n\n# differentie: verschil met vorige maand\ndiff = np.diff(omzet)\nprint(\"gemiddelde raw  :\", round(omzet.mean(), 2))\nprint(\"gemiddelde diff :\", round(diff.mean(), 2))\nprint(\"std raw / diff  :\", round(omzet.std(), 2), \"/\", round(diff.std(), 2))"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Bij een tijdreeks is een random <code>train_test_split</code> <strong>data leakage</strong>: je traint dan op toekomstige maanden om het verleden te voorspellen. Gebruik altijd een chronologische knip of <code>TimeSeriesSplit</code>."
+        }
+      ]
+    },
+    {
+      "title": "Samengevat",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Vraag",
+            "Antwoord"
+          ],
+          "rows": [
+            [
+              "Wat zit er in de reeks?",
+              "Trend, seizoen en ruis — plot eerst, modelleer daarna"
+            ],
+            [
+              "Is de reeks stationair?",
+              "Check mean/variantie in de tijd; differentieer bij twijfel"
+            ],
+            [
+              "Hoe splits ik?",
+              "Chronologisch: oud → train, nieuw → test"
+            ],
+            [
+              "Wat is de volgende stap?",
+              "Lag-features bouwen (<a href=\"#/topic/lagging\">lagging</a>) en autocorrelatie meten (<a href=\"#/topic/autocorrelation\">ACF/PACF</a>)"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Denk in drie lagen: <strong>patroon</strong> (trend/seizoen), <strong>geheugen</strong> (autocorrelatie) en <strong>ruis</strong>. Elk model hierna probeert één of meer van die lagen te pakken."
+        }
+      ]
+    }
+  ]
+}

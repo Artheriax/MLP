@@ -1,0 +1,250 @@
+{
+  "id": "timeseries-basics",
+  "chapter": "ch8",
+  "title": "Time series: trend, season & stationarity",
+  "intro": "A time series is a sequence of measurements at successive times. The order carries information: trend, season and noise — and without stationarity most models won't work.",
+  "keyPoints": [
+    "<strong>Order is information</strong>: never shuffle a time series.",
+    "Every series decomposes into <strong>trend + season + noise</strong> (additive or multiplicative).",
+    "<strong>Stationary</strong> = constant mean, variance and autocovariance over time.",
+    "<strong>Differencing</strong> (Δy<sub>t</sub> = y<sub>t</sub> − y<sub>t−1</sub>) removes trend and level.",
+    "Split <strong>chronologically</strong>: train on the past, test on the future."
+  ],
+  "level": 1,
+  "sections": [
+    {
+      "title": "A series is more than loose numbers",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "With ordinary tabular data you may shuffle rows. With a <strong>time series</strong> you may not: the order records when something was measured, and the next value usually depends on the previous one. Think of daily temperature, monthly revenue or vibrations per millisecond."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Series",
+            "Time step",
+            "Typical pattern"
+          ],
+          "rows": [
+            [
+              "temperature",
+              "day",
+              "yearly season + trend"
+            ],
+            [
+              "web-shop revenue",
+              "day",
+              "weekly rhythm + holidays + growth"
+            ],
+            [
+              "machine vibration",
+              "millisecond",
+              "periodic motor frequency"
+            ],
+            [
+              "stock price",
+              "minute/day",
+              "random walk — barely predictable"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "Two measurements with the same value can still differ: <em>10 °C in January</em> is not the same as <em>10 °C in July</em>. The timestamp is a feature, not a detail."
+        }
+      ]
+    },
+    {
+      "title": "Trend, season and noise",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The classic decomposition splits a series into three parts: a <strong>trend</strong> (slow direction), a <strong>season</strong> (recurring pattern with a fixed period) and <strong>noise</strong> (what remains)."
+        },
+        {
+          "type": "formula",
+          "label": "additive decomposition",
+          "latex": "y_t \\;=\\; T_t \\;+\\; S_t \\;+\\; R_t",
+          "caption": "T = trend, S = season, R = residual/noise. For growing series you often use a multiplicative model: y_t = T_t · S_t · R_t."
+        },
+        {
+          "type": "plot",
+          "title": "Additive decomposition: trend + season",
+          "subtitle": "Drag the seasonal amplitude: the observed series (cyan) is exactly trend (magenta) plus season (yellow). This shows which part of the movement is structure and which is noise.",
+          "xrange": [
+            0,
+            120
+          ],
+          "yrange": [
+            8,
+            18
+          ],
+          "xlabel": "time (months)",
+          "ylabel": "value",
+          "curves": [
+            {
+              "expr": "10 + 0.04*x",
+              "label": "trend T",
+              "color": "magenta"
+            },
+            {
+              "expr": "seizoen*Math.sin(2*Math.PI*x/12)",
+              "label": "season S (period 12)",
+              "color": "yellow"
+            },
+            {
+              "expr": "10 + 0.04*x + seizoen*Math.sin(2*Math.PI*x/12)",
+              "label": "observed y = T + S",
+              "color": "cyan"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "seizoen",
+              "min": 0,
+              "max": 2,
+              "step": 0.1,
+              "value": 1,
+              "label": "seasonal amplitude"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "amplitude",
+              "expr": "seizoen",
+              "decimals": 1
+            },
+            {
+              "label": "S at t = 3",
+              "expr": "seizoen*Math.sin(2*Math.PI*3/12)",
+              "decimals": 2
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "A season need not be a year: a <strong>weekly rhythm</strong> (period 7), <strong>daily rhythm</strong> (24) and <strong>quarterly</strong> (4) are seasons too. The period depends on your time step."
+        }
+      ]
+    },
+    {
+      "title": "Stationarity: the condition for most models",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "A series is <strong>stationary</strong> when its statistical properties do not shift over time: the mean, the variance and the correlation between values at a fixed distance stay constant. Many models (AR, MA, ARMA) assume this."
+        },
+        {
+          "type": "formula",
+          "label": "weak stationarity",
+          "latex": "\\mathbb{E}[y_t] = \\mu, \\qquad \\operatorname{Var}(y_t) = \\sigma^2, \\qquad \\operatorname{Cov}(y_t, y_{t-k}) = \\gamma_k",
+          "caption": "The first two must not depend on t; the covariance depends only on the lag k, not on the time point."
+        },
+        {
+          "type": "text",
+          "html": "A <strong>random walk</strong> y<sub>t</sub> = y<sub>t−1</sub> + ε<sub>t</sub> is the classic counterexample: the level wanders off and the variance grows with time. Differencing turns it into white noise — stationary."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Property",
+            "Stationary",
+            "Non-stationary (random walk)"
+          ],
+          "rows": [
+            [
+              "mean",
+              "constant",
+              "wanders off"
+            ],
+            [
+              "variance",
+              "constant",
+              "grows with t"
+            ],
+            [
+              "mean reversion",
+              "yes",
+              "no"
+            ],
+            [
+              "differencing needed?",
+              "usually not",
+              "yes (d = 1)"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "A trend or season makes a series <strong>non-stationary</strong>. Detrending, deseasonalising or differencing is then not a detail but a requirement — otherwise an AR model mostly learns &ldquo;yesterday's level&rdquo;."
+        }
+      ]
+    },
+    {
+      "title": "Chronological splitting and differencing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The safest transformation against trend is the <strong>first difference</strong>: the change from the previous value. Afterwards the series is often stationary enough for a model."
+        },
+        {
+          "type": "formula",
+          "label": "first difference",
+          "latex": "\\Delta y_t \\;=\\; y_t - y_{t-1}",
+          "caption": "The d in ARIMA(p, d, q) is exactly the number of times you difference. Usually d = 1 or 2 suffices."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "generate a series, split chronologically and difference",
+          "runnable": true,
+          "source": "import numpy as np\n\n# monthly revenue: trend + season + noise\nrng = np.random.default_rng(0)\nt = np.arange(120)\nrevenue = 10 + 0.04*t + 1.2*np.sin(2*np.pi*t/12) + rng.normal(0, 0.4, len(t))\n\nprint(\"first 5 :\", np.round(revenue[:5], 2))\nprint(\"last 5  :\", np.round(revenue[-5:], 2))\n\n# chronological split: never shuffle\ncut = int(0.8 * len(revenue))\ntrain, test = revenue[:cut], revenue[cut:]\nprint(\"train:\", len(train), \"| test:\", len(test))\n\n# difference: change from the previous month\ndiff = np.diff(revenue)\nprint(\"mean raw  :\", round(revenue.mean(), 2))\nprint(\"mean diff :\", round(diff.mean(), 2))\nprint(\"std raw/diff:\", round(revenue.std(), 2), \"/\", round(diff.std(), 2))"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "For a time series, a random <code>train_test_split</code> is <strong>data leakage</strong>: you then train on future months to predict the past. Always use a chronological cut or <code>TimeSeriesSplit</code>."
+        }
+      ]
+    },
+    {
+      "title": "Summary",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Question",
+            "Answer"
+          ],
+          "rows": [
+            [
+              "What is in the series?",
+              "Trend, season and noise — plot first, model later"
+            ],
+            [
+              "Is the series stationary?",
+              "Check mean/variance over time; difference when in doubt"
+            ],
+            [
+              "How do I split?",
+              "Chronologically: old → train, new → test"
+            ],
+            [
+              "What is the next step?",
+              "Build lag features (<a href=\"#/topic/lagging\">lagging</a>) and measure autocorrelation (<a href=\"#/topic/autocorrelation\">ACF/PACF</a>)"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Think in three layers: <strong>pattern</strong> (trend/season), <strong>memory</strong> (autocorrelation) and <strong>noise</strong>. Every model that follows tries to capture one or more of those layers."
+        }
+      ]
+    }
+  ]
+}

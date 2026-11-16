@@ -1,0 +1,280 @@
+{
+  "id": "spectral-analysis",
+  "chapter": "ch8",
+  "title": "Spectrale analyse: Fourier & periodogram",
+  "intro": "In het frequentiedomein zie je welke oscillaties in een reeks zitten. De DFT ontbindt het signaal in sinussen; het periodogram toont hun sterkte per frequentie.",
+  "keyPoints": [
+    "De <strong>DFT</strong> ontbindt een reeks in sinussen en cosinussen: X<sub>k</sub> = Σ y<sub>n</sub> e<sup>−i2πkn/N</sup>.",
+    "Frequentie-bin <strong>f<sub>k</sub> = k·f<sub>s</sub>/N</strong>; de resolutie is f<sub>s</sub>/N.",
+    "Het <strong>periodogram</strong> P<sub>k</sub> = |X<sub>k</sub>|²/N toont de sterke frequenties als pieken.",
+    "De <strong>Nyquist-frequentie</strong> f<sub>s</sub>/2 is de hoogste frequentie die je kunt meten.",
+    "Een <strong>Hann-venster</strong> beperkt leakage; een langere reeks geeft fijnere frequentieresolutie."
+  ],
+  "level": 3,
+  "sections": [
+    {
+      "title": "Van tijd naar frequentie",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Een periodiek signaal kun je bekijken als een som van sinussen. <strong>Fourier-analyse</strong> rekent uit hoeveel van elke frequentie erin zit. Je ruilt daarbij tijdresolutie in voor frequentie-inzicht."
+        },
+        {
+          "type": "formula",
+          "label": "discrete Fourier-transformatie",
+          "latex": "X_k \\;=\\; \\sum_{n=0}^{N-1} y_n\\, e^{-i 2\\pi k n / N}, \\qquad k = 0, 1, \\ldots, N-1",
+          "caption": "X_k is complex: de modulus |X_k| is de amplitude van frequentie k, de hoek is de fase. Voor echte signalen is de helft van de bins genoeg."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Domein",
+            "Wat je ziet",
+            "Geschikt voor"
+          ],
+          "rows": [
+            [
+              "tijd",
+              "verloop per seconde/dag",
+              "trend, pieken, transiënten"
+            ],
+            [
+              "frequentie",
+              "sterkte per oscillatie",
+              "periodieke componenten, trillingen"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "In de praktijk gebruik je <code>numpy.fft.rfft</code> voor echte signalen: die geeft alleen de niet-negatieve frequenties terug, precies wat je nodig hebt."
+        }
+      ]
+    },
+    {
+      "title": "Frequentie-bins en resolutie",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "De DFT verdeelt het bereik 0 … f<sub>s</sub> in N gelijke bins. De <strong>frequentieresolutie</strong> is dus f<sub>s</sub>/N: meer samples of een langere meetperiode geven fijnere bins."
+        },
+        {
+          "type": "formula",
+          "label": "frequentie van bin k",
+          "latex": "f_k \\;=\\; \\frac{k\\, f_s}{N}, \\qquad \\Delta f \\;=\\; \\frac{f_s}{N}",
+          "caption": "f_s is de samplefrequentie, N het aantal samples. De maximale frequentie is de Nyquist-frequentie f_s/2."
+        },
+        {
+          "type": "text",
+          "html": "Voorbeeld: f<sub>s</sub> = 128 Hz en N = 256 geeft bins van 0,5 Hz en een Nyquist van 64 Hz. Een toon van 40 Hz valt dan precies op bin 80."
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Meer samples binnen <em>dezelfde tijdsduur</em> verhogen de Nyquist, niet de resolutie. Voor fijnere frequenties heb je een <strong>langere meetperiode</strong> nodig."
+        }
+      ]
+    },
+    {
+      "title": "Het periodogram",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Het periodogram zet de Fourier-coëfficiënten om naar vermogen per frequentie. Pieken verraden de dominante tonen; een brede heuvel wijst op ruis of een niet-stationair signaal."
+        },
+        {
+          "type": "formula",
+          "label": "periodogram",
+          "latex": "P_k \\;=\\; \\frac{1}{N}\\left| X_k \\right|^2",
+          "caption": "Soms wordt nog met een venster gecorrigeerd; voor een visuele diagnose is de schaal vaak relatief (0 … max)."
+        },
+        {
+          "type": "plot",
+          "title": "Periodogram van twee tonen",
+          "subtitle": "Twee smalle pieken op f1 en f2. Sleep de frequenties: de pieken schuiven mee. De breedte bepaalt hoe makkelijk je twee dichtbij elkaar liggende tonen nog scheidt.",
+          "xrange": [
+            0,
+            64
+          ],
+          "yrange": [
+            0,
+            1.35
+          ],
+          "xlabel": "frequentie (Hz)",
+          "ylabel": "relatieve sterkte",
+          "curves": [
+            {
+              "expr": "Math.exp(-0.5*Math.pow((x-f1)/breedte,2))",
+              "label": "piek 1",
+              "color": "cyan"
+            },
+            {
+              "expr": "0.6*Math.exp(-0.5*Math.pow((x-f2)/breedte,2))",
+              "label": "piek 2",
+              "color": "magenta"
+            },
+            {
+              "expr": "Math.exp(-0.5*Math.pow((x-f1)/breedte,2)) + 0.6*Math.exp(-0.5*Math.pow((x-f2)/breedte,2))",
+              "label": "som",
+              "color": "yellow"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "f1",
+              "min": 2,
+              "max": 20,
+              "step": 0.5,
+              "value": 5,
+              "label": "frequentie f1 (Hz)"
+            },
+            {
+              "param": "f2",
+              "min": 24,
+              "max": 56,
+              "step": 0.5,
+              "value": 40,
+              "label": "frequentie f2 (Hz)"
+            },
+            {
+              "param": "breedte",
+              "min": 0.2,
+              "max": 2,
+              "step": 0.05,
+              "value": 0.6,
+              "label": "piekbreedte"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "f1",
+              "expr": "f1",
+              "decimals": 1
+            },
+            {
+              "label": "f2",
+              "expr": "f2",
+              "decimals": 1
+            },
+            {
+              "label": "Δf bij N = 256",
+              "expr": "64/256",
+              "decimals": 2
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Twee pieken dichter bij elkaar dan Δf versmelten tot één heuvel. Dat is geen bug maar de <strong>natuurlijke resolutielimiet</strong> van je meetvenster."
+        }
+      ]
+    },
+    {
+      "title": "Windowing en leakage",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "De DFT gaat uit van een oneindig periodiek signaal. Knip je een reeks af, dan ontstaan er kunstmatige zijpieken: <strong>spectral leakage</strong>. Een venster dat de randen naar nul brengt (Hann, Hamming) dempt dat effect."
+        },
+        {
+          "type": "formula",
+          "label": "Hann-venster",
+          "latex": "w_n \\;=\\; 0.5 - 0.5\\cos\\!\\left(\\frac{2\\pi n}{N-1}\\right), \\qquad n = 0, \\ldots, N-1",
+          "caption": "Vermenigvuldig het signaal met w_n vóór de FFT. De prijs: iets bredere pieken en minder amplitude aan de randen."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Venster",
+            "Hoofdlobbreedte",
+            "Zijpootniveau",
+            "Gebruik"
+          ],
+          "rows": [
+            [
+              "rechthoekig",
+              "smal",
+              "hoog",
+              "exact periodieke signalen"
+            ],
+            [
+              "Hann",
+              "breder",
+              "laag",
+              "algemene analyse"
+            ],
+            [
+              "Hamming",
+              "breder",
+              "lager",
+              "audio, trillingen"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Een periodogram zonder venster is niet fout, maar wel gevoelig voor randeffecten. Vergelijk altijd met en zonder venster: echte pieken blijven, leakage verandert."
+        }
+      ]
+    },
+    {
+      "title": "Code: FFT met NumPy",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "twee tonen + ruis: de pieken terugvinden met rfft",
+          "runnable": true,
+          "source": "import numpy as np\n\nfs = 128\nN = 256\nt = np.arange(N) / fs\nrng = np.random.default_rng(0)\n\n# twee tonen plus een beetje ruis\ny = (np.sin(2*np.pi*5*t)\n     + 0.6*np.sin(2*np.pi*40*t)\n     + 0.2*rng.normal(size=N))\n\nY = np.fft.rfft(y)\nfreqs = np.fft.rfftfreq(N, d=1/fs)\npower = np.abs(Y)**2 / N\n\nprint(f\"resolutie: {fs/N:.2f} Hz | Nyquist: {fs/2:.1f} Hz\")\nfor k in np.argsort(power)[-5:][::-1]:\n    print(f\"{freqs[k]:6.2f} Hz   power {power[k]:8.2f}\")"
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "De top-piek hoort bij 5 Hz en de tweede bij 40 Hz. De ruis verdeelt zich over alle bins — daarom is de ruispiek veel lager dan de tonen."
+        }
+      ]
+    },
+    {
+      "title": "Samengevat",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Concept",
+            "Formule / waarde"
+          ],
+          "rows": [
+            [
+              "DFT",
+              "X<sub>k</sub> = Σ y<sub>n</sub> e<sup>−i2πkn/N</sup>"
+            ],
+            [
+              "frequentie-bin",
+              "f<sub>k</sub> = k f<sub>s</sub>/N"
+            ],
+            [
+              "resolutie",
+              "Δf = f<sub>s</sub>/N"
+            ],
+            [
+              "periodogram",
+              "P<sub>k</sub> = |X<sub>k</sub>|²/N"
+            ],
+            [
+              "Nyquist",
+              "f<sub>s</sub>/2"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Spectrale analyse beantwoordt de vraag <strong>&ldquo;welke frequenties zitten erin?&rdquo;</strong>. Voor de vraag <strong>&ldquo;wanneer veranderen ze?&rdquo;</strong> heb je een spectrogram nodig."
+        }
+      ]
+    }
+  ]
+}

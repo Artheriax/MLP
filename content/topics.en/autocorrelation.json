@@ -1,0 +1,233 @@
+{
+  "id": "autocorrelation",
+  "chapter": "ch8",
+  "title": "Autocorrelation: ACF & PACF",
+  "intro": "Autocorrelation measures how strongly a series resembles its own past. The ACF shows correlations per lag; the PACF removes the indirect influence.",
+  "keyPoints": [
+    "<strong>ACF at lag k</strong> = correlation between y<sub>t</sub> and y<sub>t−k</sub>; at k = 0 it is always 1.",
+    "For an <strong>AR(1)</strong> process the ACF decays geometrically: ρ<sub>k</sub> = φ<sup>k</sup>.",
+    "<strong>PACF</strong> cuts out intermediate lags: AR(p) → peaks up to and including lag p.",
+    "White noise: ACF ≈ 0 inside the <strong>95% band</strong> ±1.96/√n."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "What does autocorrelation measure?",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Autocorrelation is the correlation of a series with a <strong>shifted copy of itself</strong>. At lag 1 you compare every value with the previous one, at lag 7 with the value from a week ago."
+        },
+        {
+          "type": "formula",
+          "label": "autocorrelation function (ACF)",
+          "latex": "\\rho_k \\;=\\; \\frac{\\sum_{t=k+1}^{n} (y_t - \\bar{y})(y_{t-k} - \\bar{y})}{\\sum_{t=1}^{n} (y_t - \\bar{y})^2}",
+          "caption": "The numerator measures how values k steps apart move together; the denominator normalises by the total variance, so ρ_k lies between −1 and 1."
+        },
+        {
+          "type": "text",
+          "html": "A high ACF at lag 7 is a strong hint of a weekly pattern. An ACF that decays slowly points to a trend or random walk — difference first in that case."
+        }
+      ]
+    },
+    {
+      "title": "ACF of an AR(1) process",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "For y<sub>t</sub> = φ y<sub>t−1</sub> + ε<sub>t</sub> with |φ| &lt; 1 the ACF is simple: every lag multiplies by φ. A positive φ gives a slow decay; a negative φ makes the correlation alternate in sign."
+        },
+        {
+          "type": "formula",
+          "label": "ACF of AR(1)",
+          "latex": "\\rho_k \\;=\\; \\phi^{k}, \\qquad k = 0, 1, 2, \\ldots",
+          "caption": "|φ| < 1 is required for stationarity; otherwise the autocorrelation does not die out."
+        },
+        {
+          "type": "plot",
+          "title": "ACF of an AR(1) process",
+          "subtitle": "Drag φ and n: the curve is φ^k, the yellow bands are the 95% limits for white noise. Anything inside the band is statistically indistinguishable from zero.",
+          "xrange": [
+            0,
+            20
+          ],
+          "yrange": [
+            -1,
+            1
+          ],
+          "xlabel": "lag k",
+          "ylabel": "autocorrelation ρ(k)",
+          "curves": [
+            {
+              "expr": "Math.pow(phi,x)",
+              "label": "ACF: φ^k",
+              "color": "cyan"
+            },
+            {
+              "expr": "1.96/Math.sqrt(n)",
+              "label": "95% band",
+              "color": "yellow"
+            },
+            {
+              "expr": "-1.96/Math.sqrt(n)",
+              "label": "95% band",
+              "color": "yellow"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "phi",
+              "min": -0.95,
+              "max": 0.95,
+              "step": 0.05,
+              "value": 0.8,
+              "label": "φ"
+            },
+            {
+              "param": "n",
+              "min": 50,
+              "max": 500,
+              "step": 10,
+              "value": 200,
+              "label": "series length n"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "ACF(1)",
+              "expr": "phi",
+              "decimals": 2
+            },
+            {
+              "label": "ACF(5)",
+              "expr": "Math.pow(phi,5)",
+              "decimals": 3
+            },
+            {
+              "label": "95% limit",
+              "expr": "1.96/Math.sqrt(n)",
+              "decimals": 3
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Rule of thumb: an AR(1) ACF <strong>decays</strong>, an MA(q) ACF <strong>cuts off</strong> after lag q. The PACF does exactly the opposite."
+        }
+      ]
+    },
+    {
+      "title": "PACF: the direct influence",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "The ordinary ACF at lag 2 also contains the influence of lag 1: y<sub>t</sub> and y<sub>t−2</sub> resemble each other because both resemble y<sub>t−1</sub>. The <strong>partial autocorrelation</strong> (PACF) corrects for this and measures only the direct contribution of lag k."
+        },
+        {
+          "type": "formula",
+          "label": "PACF",
+          "latex": "\\alpha_k \\;=\\; \\operatorname{Corr}\\left(y_t - \\hat{y}_t, \\; y_{t-k} - \\hat{y}_{t-k}\\right)",
+          "caption": "Both sides are first predicted from the intermediate lags 1 … k−1; the correlation of the residuals is the partial autocorrelation."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Model",
+            "ACF",
+            "PACF"
+          ],
+          "rows": [
+            [
+              "AR(1)",
+              "decays (φ^k)",
+              "peak at lag 1, then ~0"
+            ],
+            [
+              "AR(p)",
+              "decays or oscillates",
+              "peaks up to lag p"
+            ],
+            [
+              "MA(q)",
+              "cuts off after lag q",
+              "decays"
+            ],
+            [
+              "ARMA(p, q)",
+              "decays",
+              "decays"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Use the ACF/PACF as a <strong>first diagnosis</strong>, not as proof. With real data containing trend or season you must make the series stationary first, otherwise you read the wrong peaks."
+        }
+      ]
+    },
+    {
+      "title": "White noise and the 95% band",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "With pure white noise there is no memory: all theoretical autocorrelations are zero. In a sample of n points they still fluctuate around zero. The usual significance band is ±1.96/√n."
+        },
+        {
+          "type": "formula",
+          "label": "95% confidence band",
+          "latex": "\\left| \\hat{\\rho}_k \\right| \\;\\lesssim\\; \\frac{1.96}{\\sqrt{n}}",
+          "caption": "For n = 200 the band is about ±0.14. Peaks outside it are statistically suspicious; peaks inside can simply be noise."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "compute the ACF by hand and compare with white noise",
+          "runnable": true,
+          "source": "import numpy as np\n\nrng = np.random.default_rng(0)\n\n\ndef acf(x, max_lag=10):\n    x = x - x.mean()\n    denom = np.sum(x * x)\n    return np.array([\n        np.sum(x[:-k] * x[k:]) / denom if k > 0 else 1.0\n        for k in range(max_lag + 1)\n    ])\n\n# 1) white noise: everything inside the band\nnoise = rng.normal(size=300)\nci = 1.96 / np.sqrt(len(noise))\nprint(\"white noise ACF(1..5):\", np.round(acf(noise)[1:6], 3))\nprint(\"95% band             :\", round(ci, 3))\n\n# 2) AR(1): ACF decays geometrically\nar = np.zeros(1000)\nfor t in range(1, len(ar)):\n    ar[t] = 0.8 * ar[t - 1] + rng.normal()\n\nprint(\"AR(1) ACF(1..5)      :\", np.round(acf(ar)[1:6], 3))\nprint(\"theory φ^k           :\", np.round(0.8 ** np.arange(1, 6), 3))"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "With short series the band is wide: at n = 50, ±0.28 is already significant. So do not draw conclusions from one peak just outside the band — and certainly not before detrending the series."
+        }
+      ]
+    },
+    {
+      "title": "Summary",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Question",
+            "Use"
+          ],
+          "rows": [
+            [
+              "How much memory does the series have?",
+              "ACF: slow decay = strong persistence"
+            ],
+            [
+              "How many AR terms?",
+              "PACF: last significant peak"
+            ],
+            [
+              "Is this still noise?",
+              "ACF inside ±1.96/√n"
+            ],
+            [
+              "What comes first?",
+              "Make the series stationary (remove trend/season), then read ACF/PACF"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "ACF and PACF are the <strong>X-ray</strong> of a time series: they show how far the memory reaches and whether an AR or MA structure is likely."
+        }
+      ]
+    }
+  ]
+}

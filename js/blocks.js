@@ -174,7 +174,7 @@ window.MLP = window.MLP || {};
     const card = el("div", "plot-card block");
     card.style.setProperty("--accent", accentColorOf(ctx));
 
-    if (block.title) card.appendChild(el("h3", "plot-title", escapeHtml(block.title)));
+    if (block.title) card.appendChild(el("h3", "plot-title", block.title));
     if (block.subtitle) card.appendChild(el("p", "plot-sub", escapeHtml(block.subtitle)));
 
     const canvas = el("div", "plot-canvas");
@@ -201,12 +201,76 @@ window.MLP = window.MLP || {};
       label: p.label || null,
     }));
 
+    /* tijdreeksen: series: [{values, label?, color?}] of een platte array.
+       De x-as is dan de index 0 … n−1 (tijdstap). */
+    const rawSeries =
+      Array.isArray(spec.series) && spec.series.length && typeof spec.series[0] === "number"
+        ? [{ values: spec.series }]
+        : Array.isArray(spec.series)
+          ? spec.series
+          : spec.series
+            ? [spec.series]
+            : [];
+    const seriesList = rawSeries.map((s, i) => {
+      const raw = Array.isArray(s) ? { values: s } : s || {};
+      return {
+        values: (raw.values || []).map(Number).filter((v) => isFinite(v)),
+        label: raw.label || t("series_fallback") + " " + (i + 1),
+        color: COLORS[raw.color] || raw.color || accentColorOf(ctx),
+      };
+    });
+    const primarySeries = seriesList.length ? seriesList[0].values : null;
+
+    /* voortschrijdend gemiddelde: rolling: [{window, windowParam?, color?, label?}] */
+    const rollingList = (Array.isArray(spec.rolling) ? spec.rolling : spec.rolling ? [spec.rolling] : []).map(
+      (r) => {
+        const raw = r || {};
+        return {
+          window: raw.window,
+          windowParam: raw.windowParam || null,
+          label: raw.label || t("rolling_fallback"),
+          color: COLORS[raw.color] || raw.color || COLORS.yellow,
+        };
+      }
+    );
+
     /* sliders: nieuw formaat is een array; oud formaat (object) wordt genormaliseerd */
     let sliders = null;
     if (Array.isArray(spec.sliders)) {
       sliders = spec.sliders.map((s) => Object.assign({}, s));
     } else if (spec.slider) {
       sliders = [Object.assign({}, spec.slider)];
+    }
+
+    /* huidige parameterwaarden (naam → waarde) */
+    function paramValues() {
+      const vals = {};
+      (sliders || []).forEach((s) => (vals[s.param] = s.value));
+      return vals;
+    }
+
+    function windowOf(r) {
+      const params = paramValues();
+      let w = r.windowParam && params[r.windowParam] != null ? Number(params[r.windowParam]) : Number(r.window);
+      if (!isFinite(w)) w = 1;
+      return Math.max(1, Math.round(w));
+    }
+
+    function movingAverage(values, w) {
+      if (!values || !values.length) return [];
+      const out = [];
+      let sum = 0;
+      for (let i = 0; i < values.length; i++) {
+        sum += values[i];
+        if (i >= w) sum -= values[i - w];
+        if (i >= w - 1) out.push({ x: i, y: sum / w });
+      }
+      return out;
+    }
+
+    function rollingPoints() {
+      if (!primarySeries) return [];
+      return rollingList.map((r) => ({ spec: r, points: movingAverage(primarySeries, windowOf(r)), window: windowOf(r) }));
     }
 
     /* live metrics: [{label, expr, decimals?, unit?, target?, dir?, tol?}]
@@ -227,9 +291,9 @@ window.MLP = window.MLP || {};
         const m = cell.spec;
         let v;
         try {
-          const args = names.concat(["pts"]);
+          const args = names.concat(["pts", "series"]);
           const f = new Function(...args, '"use strict"; return (' + m.expr + ");");
-          v = f(...vals, rawPts);
+          v = f(...vals, rawPts, primarySeries || []);
         } catch (e) {
           v = NaN;
         }
@@ -263,16 +327,10 @@ window.MLP = window.MLP || {};
       return node;
     }
 
-    /* huidige parameterwaarden (naam → waarde) */
-    function paramValues() {
-      const vals = {};
-      (sliders || []).forEach((s) => (vals[s.param] = s.value));
-      return vals;
-    }
-
     function build() {
       canvas.innerHTML = "";
-      const xr = spec.xrange || [-4, 4];
+      const maxLen = seriesList.reduce((m, s) => Math.max(m, s.values.length), 0);
+      const xr = spec.xrange || (maxLen > 1 ? [0, maxLen - 1] : [-4, 4]);
       let yr = spec.yrange || [-1.2, 3.2];
 
       /* y-bereik automatisch als niet opgegeven */
@@ -288,12 +346,26 @@ window.MLP = window.MLP || {};
             }
           }
         };
-        if (curves.length) probe(compileExpr(curves[0].expr));
+        if (curves.length) {
+          curves.forEach((c) => probe(compileExpr(c.expr)));
+        }
         points.forEach((p) => {
           if (xr[0] <= p.x && p.x <= xr[1]) {
             ymin = Math.min(ymin, p.y);
             ymax = Math.max(ymax, p.y);
           }
+        });
+        seriesList.forEach((s) => {
+          s.values.forEach((y) => {
+            ymin = Math.min(ymin, y);
+            ymax = Math.max(ymax, y);
+          });
+        });
+        rollingPoints().forEach((r) => {
+          r.points.forEach((p) => {
+            ymin = Math.min(ymin, p.y);
+            ymax = Math.max(ymax, p.y);
+          });
         });
         if (ymin === Infinity) { ymin = -1; ymax = 1; }
         if (ymax - ymin < 0.5) { ymax += 0.5; ymin -= 0.5; }
@@ -357,6 +429,11 @@ window.MLP = window.MLP || {};
       const xa = svgNode("text", Object.assign({ x: W - PAD.r, y: H - PAD.b + 34, "text-anchor": "end", class: "plot-tick", "font-size": 11, "font-family": "Lexend, -apple-system, Segoe UI, sans-serif" }, {}));
       xa.textContent = spec.xlabel || t("xlabel_fallback");
       svg.appendChild(xa);
+      if (spec.ylabel) {
+        const ya = svgNode("text", { x: 14, y: PAD.t + (H - PAD.t - PAD.b) / 2, "text-anchor": "middle", class: "plot-tick", "font-size": 11, "font-family": "Lexend, -apple-system, Segoe UI, sans-serif", transform: "rotate(-90 14 " + (PAD.t + (H - PAD.t - PAD.b) / 2) + ")" });
+        ya.textContent = spec.ylabel;
+        svg.appendChild(ya);
+      }
 
       /* curven */
       curves.forEach((c) => {
@@ -383,6 +460,37 @@ window.MLP = window.MLP || {};
           svg.appendChild(path);
         }
       });
+
+      /* tijdreeksen als lijnen (x = index) */
+      seriesList.forEach((s) => {
+        if (s.values.length < 2) return;
+        let d = "";
+        s.values.forEach((y, i) => {
+          if (y < yr[0] || y > yr[1]) return;
+          d += (d ? "L" : "M") + sx(i).toFixed(1) + " " + sy(y).toFixed(1) + " ";
+        });
+        if (d) {
+          const path = svgNode("path", { d: d, fill: "none", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round" });
+          path.style.stroke = s.color;
+          svg.appendChild(path);
+        }
+      });
+
+      /* voortschrijdend gemiddelde — gestippeld over de reeks */
+      rollingPoints().forEach((r) => {
+        if (r.points.length < 2) return;
+        let d = "";
+        r.points.forEach((p) => {
+          if (p.y < yr[0] || p.y > yr[1]) return;
+          d += (d ? "L" : "M") + sx(p.x).toFixed(1) + " " + sy(p.y).toFixed(1) + " ";
+        });
+        if (d) {
+          const path = svgNode("path", { d: d, fill: "none", "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": "7 5" });
+          path.style.stroke = r.spec.color;
+          svg.appendChild(path);
+        }
+      });
+
 
       /* markers: punten die met de sliders meebewegen
          ({x: expr, y: expr, color?, label?}) — exprs zien de slider-params */
@@ -460,6 +568,25 @@ window.MLP = window.MLP || {};
             '<br><span class="sw" style="background:' + c.color + '"></span>' +
             escapeHtml(c.label) + " = " + (isFinite(y) ? y.toFixed(2) : "—");
         });
+        /* tijdreeksen: waarde op de dichtstbijzijnde index */
+        if (seriesList.length) {
+          const idx = Math.round(x);
+          seriesList.forEach((s) => {
+            if (idx >= 0 && idx < s.values.length) {
+              rows +=
+                '<br><span class="sw" style="background:' + s.color + '"></span>' +
+                escapeHtml(s.label) + " = " + s.values[idx].toFixed(2);
+            }
+          });
+          rollingPoints().forEach((r) => {
+            const p = r.points.find((q) => q.x === idx);
+            if (p) {
+              rows +=
+                '<br><span class="sw" style="background:' + r.spec.color + '"></span>' +
+                escapeHtml(r.spec.label) + "(" + r.window + ") = " + p.y.toFixed(2);
+            }
+          });
+        }
         /* dichtstbijzijnde datapunt op deze x */
         if (points.length) {
           let best = null, bestD = Infinity;
@@ -504,18 +631,31 @@ window.MLP = window.MLP || {};
 
     build();
 
-    /* legenda: curven + puntkleuren */
-    const seen = {};
-    curves.forEach((c) => {
-      legend.appendChild(
-        el("span", "li", '<span class="sw" style="background:' + c.color + '"></span>' + escapeHtml(c.label))
-      );
-    });
-    (spec.pointLegend || []).forEach((pl) => {
-      legend.appendChild(
-        el("span", "li", '<span class="sw" style="background:' + (COLORS[pl.color] || pl.color) + '"></span>' + escapeHtml(pl.label))
-      );
-    });
+    /* legenda: curven, tijdreeksen, rolling gemiddelden + puntkleuren */
+    function buildLegend() {
+      legend.innerHTML = "";
+      curves.forEach((c) => {
+        legend.appendChild(
+          el("span", "li", '<span class="sw" style="background:' + c.color + '"></span>' + escapeHtml(c.label))
+        );
+      });
+      seriesList.forEach((s) => {
+        legend.appendChild(
+          el("span", "li", '<span class="sw" style="background:' + s.color + '"></span>' + escapeHtml(s.label))
+        );
+      });
+      rollingPoints().forEach((r) => {
+        legend.appendChild(
+          el("span", "li", '<span class="sw" style="background:' + r.spec.color + '"></span>' + escapeHtml(r.spec.label) + " (" + r.window + ")")
+        );
+      });
+      (spec.pointLegend || []).forEach((pl) => {
+        legend.appendChild(
+          el("span", "li", '<span class="sw" style="background:' + (COLORS[pl.color] || pl.color) + '"></span>' + escapeHtml(pl.label))
+        );
+      });
+    }
+    buildLegend();
 
     /* live metrics-balk — waarden worden bij elke sliderbeweging herberekend */
     if (metricSpecs && metricSpecs.length) {
@@ -559,7 +699,344 @@ window.MLP = window.MLP || {};
           sliderSpec.value = parseFloat(input.value);
           val.textContent = String(+sliderSpec.value.toFixed(2));
           build();
+          buildLegend();
           updateMetrics();
+        });
+      });
+    }
+
+    return card;
+  }
+
+  /* ============================================================
+     Spectrogram-block — STFT-heatmap
+     Spec: signal (JS-expressie in t), duration, sampleRate,
+     windowSize / windowParam, hopSize / hopParam, dbRange,
+     xlabel, ylabel en sliders. De FFT, vensters en kleurschaal
+     worden volledig in de browser berekend.
+     ============================================================ */
+
+  const SPECTRO_STOPS = [
+    [0.0, [22, 24, 38]],
+    [0.18, [17, 60, 90]],
+    [0.38, [14, 140, 163]],
+    [0.58, [127, 219, 218]],
+    [0.78, [249, 231, 159]],
+    [1.0, [246, 165, 192]],
+  ];
+
+  function spectroColor(v) {
+    const t0 = Math.min(1, Math.max(0, v));
+    for (let i = 1; i < SPECTRO_STOPS.length; i++) {
+      if (t0 <= SPECTRO_STOPS[i][0]) {
+        const a = SPECTRO_STOPS[i - 1];
+        const b = SPECTRO_STOPS[i];
+        const f = (t0 - a[0]) / (b[0] - a[0] || 1);
+        return (
+          "rgb(" +
+          Math.round(a[1][0] + (b[1][0] - a[1][0]) * f) + "," +
+          Math.round(a[1][1] + (b[1][1] - a[1][1]) * f) + "," +
+          Math.round(a[1][2] + (b[1][2] - a[1][2]) * f) + ")"
+        );
+      }
+    }
+    return "rgb(246,165,192)";
+  }
+
+  /* in-place radix-2 FFT */
+  function fftInPlace(re, im) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) {
+        let tmp = re[i]; re[i] = re[j]; re[j] = tmp;
+        tmp = im[i]; im[i] = im[j]; im[j] = tmp;
+      }
+    }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = (-2 * Math.PI) / len;
+      const wlenRe = Math.cos(ang);
+      const wlenIm = Math.sin(ang);
+      for (let i = 0; i < n; i += len) {
+        let wRe = 1, wIm = 0;
+        for (let j = 0; j < len / 2; j++) {
+          const uRe = re[i + j], uIm = im[i + j];
+          const vRe = re[i + j + len / 2] * wRe - im[i + j + len / 2] * wIm;
+          const vIm = re[i + j + len / 2] * wIm + im[i + j + len / 2] * wRe;
+          re[i + j] = uRe + vRe;
+          im[i + j] = uIm + vIm;
+          re[i + j + len / 2] = uRe - vRe;
+          im[i + j + len / 2] = uIm - vIm;
+          const nextRe = wRe * wlenRe - wIm * wlenIm;
+          wIm = wRe * wlenIm + wIm * wlenRe;
+          wRe = nextRe;
+        }
+      }
+    }
+  }
+
+  function renderSpectrogramBlock(block, ctx) {
+    const card = el("div", "plot-card spectrogram-card block");
+    card.style.setProperty("--accent", accentColorOf(ctx));
+
+    if (block.title) card.appendChild(el("h3", "plot-title", block.title));
+    if (block.subtitle) card.appendChild(el("p", "plot-sub", escapeHtml(block.subtitle)));
+
+    const canvas = el("div", "spectrogram-canvas");
+    card.appendChild(canvas);
+    const tooltip = el("div", "plot-tooltip");
+    canvas.appendChild(tooltip);
+
+    const scale = el("div", "spectrogram-scale");
+    scale.appendChild(el("span", "ss-label", escapeHtml(t("spectrogram_power"))));
+    scale.appendChild(el("span", "ss-min", "\u2212" + (block.dbRange || 60) + " dB"));
+    scale.appendChild(el("span", "spectrogram-bar"));
+    scale.appendChild(el("span", "ss-max", "0 dB"));
+    card.appendChild(scale);
+
+    const infoBar = el("div", "plot-metrics");
+    infoBar.setAttribute("role", "group");
+    infoBar.setAttribute("aria-label", t("plot_metrics_aria"));
+    const infoFreq = el("div", "plot-metric");
+    infoFreq.innerHTML = '<span class="pm-label">' + escapeHtml(t("spectrogram_freq_res")) + '</span><span class="pm-value">\u2014</span>';
+    const infoTime = el("div", "plot-metric");
+    infoTime.innerHTML = '<span class="pm-label">' + escapeHtml(t("spectrogram_time_res")) + '</span><span class="pm-value">\u2014</span>';
+    const infoFrames = el("div", "plot-metric");
+    infoFrames.innerHTML = '<span class="pm-label">' + escapeHtml(t("spectrogram_frames")) + '</span><span class="pm-value">\u2014</span>';
+    infoBar.appendChild(infoFreq);
+    infoBar.appendChild(infoTime);
+    infoBar.appendChild(infoFrames);
+    card.appendChild(infoBar);
+
+    const freqVal = infoFreq.querySelector(".pm-value");
+    const timeVal = infoTime.querySelector(".pm-value");
+    const frameVal = infoFrames.querySelector(".pm-value");
+
+    /* sliders: array of het oude object-formaat */
+    let sliders = null;
+    if (Array.isArray(block.sliders)) sliders = block.sliders.map((s) => Object.assign({}, s));
+    else if (block.slider) sliders = [Object.assign({}, block.slider)];
+
+    function paramValues() {
+      const vals = {};
+      (sliders || []).forEach((s) => (vals[s.param] = s.value));
+      return vals;
+    }
+
+    const W = 620, H = 380;
+    const PAD = { l: 56, r: 18, t: 18, b: 44 };
+    const NS = "http://www.w3.org/2000/svg";
+
+    function svgNode(tag, attrs) {
+      const node = document.createElementNS(NS, tag);
+      for (const k in attrs) node.setAttribute(k, attrs[k]);
+      return node;
+    }
+
+    let lastFrameTimes = [];
+    let lastDb = null;
+    let lastFreqStep = 1;
+
+    function build() {
+      canvas.querySelectorAll("svg").forEach((n) => n.remove());
+      tooltip.classList.remove("show");
+
+      const fs = Number(block.sampleRate) || 128;
+      const duration = Math.max(0.1, Number(block.duration) || 2);
+      const n = Math.max(8, Math.round(fs * duration));
+      const params = paramValues();
+      const names = Object.keys(params);
+      const vals = names.map((name) => params[name]);
+
+      let winSize =
+        block.windowParam && params[block.windowParam] != null
+          ? Number(params[block.windowParam])
+          : Number(block.windowSize) || 64;
+      winSize = Math.max(8, Math.round(winSize));
+      let hop =
+        block.hopParam && params[block.hopParam] != null
+          ? Number(params[block.hopParam])
+          : Number(block.hopSize) || 16;
+      hop = Math.max(1, Math.round(hop));
+
+      const fftSize = 1 << Math.ceil(Math.log2(winSize));
+      const nBins = fftSize / 2;
+      const maxFreq = fs / 2;
+      const dbRange = Number(block.dbRange) || 60;
+
+      /* signaal genereren */
+      let signalFn;
+      try {
+        signalFn = new Function(...names.concat(["t"]), '"use strict"; return (' + (block.signal || "Math.sin(2*Math.PI*3*t)") + ");");
+      } catch (e) {
+        signalFn = (tt) => Math.sin(2 * Math.PI * 3 * tt);
+      }
+      const sig = new Array(n);
+      for (let i = 0; i < n; i++) {
+        try {
+          const v = signalFn(...vals, i / fs);
+          sig[i] = isFinite(v) ? v : 0;
+        } catch (e) {
+          sig[i] = 0;
+        }
+      }
+
+      /* Hann-venster */
+      const hann = new Array(winSize);
+      for (let i = 0; i < winSize; i++) {
+        hann[i] = winSize > 1 ? 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (winSize - 1)) : 1;
+      }
+
+      /* STFT */
+      const starts = [];
+      for (let s = 0; s + winSize <= n; s += hop) starts.push(s);
+      if (!starts.length) starts.push(0);
+
+      const frames = starts.map((start) => {
+        const re = new Array(fftSize).fill(0);
+        const im = new Array(fftSize).fill(0);
+        for (let i = 0; i < winSize; i++) {
+          const idx = start + i;
+          re[i] = (idx < n ? sig[idx] : 0) * hann[i];
+        }
+        fftInPlace(re, im);
+        const mags = new Array(nBins);
+        for (let k = 0; k < nBins; k++) mags[k] = Math.hypot(re[k], im[k]);
+        return { start, mags };
+      });
+
+      let maxMag = 0;
+      frames.forEach((f) => f.mags.forEach((m) => (maxMag = Math.max(maxMag, m))));
+      if (!(maxMag > 0)) maxMag = 1;
+
+      lastFrameTimes = frames.map((f) => (f.start + winSize / 2) / fs);
+      lastFreqStep = fs / fftSize;
+      lastDb = frames.map((f) => f.mags.map((m) => 20 * Math.log10((m + 1e-12) / (maxMag + 1e-12))));
+
+      const svg = svgNode("svg", { viewBox: "0 0 " + W + " " + H, role: "img" });
+      const desc = block.title || t("spectrogram_fallback");
+      svg.appendChild(svgNode("title", {})).textContent = desc;
+      svg.setAttribute("aria-label", t("spectrogram_aria"));
+
+      const plotW = W - PAD.l - PAD.r;
+      const plotH = H - PAD.t - PAD.b;
+      const cellW = plotW / frames.length;
+      const cellH = plotH / nBins;
+      const sx = (tSec) => PAD.l + (tSec / duration) * plotW;
+      const sy = (k) => H - PAD.b - (k / nBins) * plotH;
+
+      /* heatmap */
+      const heat = svgNode("g", { class: "spectrogram-heat" });
+      frames.forEach((frame, fi) => {
+        frame.mags.forEach((m, k) => {
+          const db = 20 * Math.log10((m + 1e-12) / (maxMag + 1e-12));
+          const v = 1 + Math.max(-dbRange, Math.min(0, db)) / dbRange;
+          const rect = svgNode("rect", {
+            x: PAD.l + fi * cellW,
+            y: sy(k + 1),
+            width: cellW + 0.4,
+            height: cellH + 0.4,
+            fill: spectroColor(v),
+          });
+          heat.appendChild(rect);
+        });
+      });
+      svg.appendChild(heat);
+
+      /* assen + labels */
+      const tickAttrs = { class: "plot-tick", "font-size": 11, "font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" };
+      const niceStep = (range) => {
+        const raw = range / 6;
+        const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+        const nn = raw / pow;
+        return (nn < 1.5 ? 1 : nn < 3.5 ? 2 : nn < 7.5 ? 5 : 10) * pow;
+      };
+      const fmt = (v) => {
+        if (Math.abs(v) < 1e-9) return "0";
+        return Math.abs(v) >= 1000 || Math.abs(v) < 0.01 ? v.toExponential(0) : String(+v.toFixed(2));
+      };
+
+      const tstep = niceStep(duration);
+      for (let tSec = 0; tSec <= duration + 1e-9; tSec += tstep) {
+        const x = sx(tSec);
+        svg.appendChild(svgNode("line", { x1: x, y1: PAD.t, x2: x, y2: H - PAD.b, class: "spectro-grid" }));
+        const tk = svgNode("text", Object.assign({ x: x, y: H - PAD.b + 18, "text-anchor": "middle" }, tickAttrs));
+        tk.textContent = fmt(tSec);
+        svg.appendChild(tk);
+      }
+      const fstep = niceStep(maxFreq);
+      for (let f = 0; f <= maxFreq + 1e-9; f += fstep) {
+        const y = sy(f / lastFreqStep);
+        svg.appendChild(svgNode("line", { x1: PAD.l, y1: y, x2: W - PAD.r, y2: y, class: "spectro-grid" }));
+        const tk = svgNode("text", Object.assign({ x: PAD.l - 8, y: y + 4, "text-anchor": "end" }, tickAttrs));
+        tk.textContent = fmt(f);
+        svg.appendChild(tk);
+      }
+
+      const xa = svgNode("text", { x: W - PAD.r, y: H - PAD.b + 34, "text-anchor": "end", class: "plot-tick", "font-size": 11, "font-family": "Lexend, -apple-system, Segoe UI, sans-serif" });
+      xa.textContent = block.xlabel || t("spectrogram_time");
+      svg.appendChild(xa);
+      const ymid = PAD.t + plotH / 2;
+      const ya = svgNode("text", { x: 14, y: ymid, "text-anchor": "middle", class: "plot-tick", "font-size": 11, "font-family": "Lexend, -apple-system, Segoe UI, sans-serif", transform: "rotate(-90 14 " + ymid + ")" });
+      ya.textContent = block.ylabel || t("spectrogram_freq");
+      svg.appendChild(ya);
+
+      /* hover: tijd, frequentie en sterkte */
+      const overlay = svgNode("rect", { x: PAD.l, y: PAD.t, width: plotW, height: plotH, fill: "transparent" });
+      svg.appendChild(overlay);
+      overlay.addEventListener("mousemove", (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const scale = W / rect.width;
+        const mx = (ev.clientX - rect.left) * scale;
+        const my = (ev.clientY - rect.top) * scale;
+        if (mx < PAD.l || mx > W - PAD.r || my < PAD.t || my > H - PAD.b) return;
+        const fi = Math.max(0, Math.min(frames.length - 1, Math.floor(((mx - PAD.l) / plotW) * frames.length)));
+        const k = Math.max(0, Math.min(nBins - 1, Math.floor(((H - PAD.b - my) / plotH) * nBins)));
+        const time = lastFrameTimes[fi];
+        const freq = (k + 0.5) * lastFreqStep;
+        const db = lastDb && lastDb[fi] ? lastDb[fi][k] : -dbRange;
+        tooltip.innerHTML =
+          '<span class="tt-x">t = ' + time.toFixed(2) + " s</span>" +
+          "<br>f = " + freq.toFixed(1) + " Hz" +
+          "<br>P = " + db.toFixed(1) + " dB";
+        tooltip.style.left = mx / scale + "px";
+        tooltip.style.top = my / scale + 10 + "px";
+        tooltip.classList.add("show");
+      });
+      overlay.addEventListener("mouseleave", () => tooltip.classList.remove("show"));
+
+      canvas.appendChild(svg);
+      freqVal.textContent = (fs / fftSize).toFixed(2) + " Hz";
+      timeVal.textContent = (winSize / fs).toFixed(3) + " s";
+      frameVal.textContent = String(frames.length);
+    }
+
+    build();
+
+    /* sliders */
+    if (sliders && sliders.length) {
+      sliders.forEach((sliderSpec) => {
+        const row = el("div", "plot-slider");
+        const lab = el("label", null, escapeHtml(sliderSpec.label || sliderSpec.param));
+        const input = document.createElement("input");
+        input.type = "range";
+        input.min = sliderSpec.min;
+        input.max = sliderSpec.max;
+        input.step = sliderSpec.step || 1;
+        input.value = sliderSpec.value;
+        input.setAttribute("aria-label", sliderSpec.label || sliderSpec.param);
+        const val = el("span", "slider-val", String(+Number(sliderSpec.value).toFixed(2)));
+        row.appendChild(lab);
+        row.appendChild(input);
+        row.appendChild(val);
+        card.appendChild(row);
+
+        input.addEventListener("input", () => {
+          sliderSpec.value = parseFloat(input.value);
+          val.textContent = String(+sliderSpec.value.toFixed(2));
+          build();
         });
       });
     }
@@ -663,6 +1140,8 @@ window.MLP = window.MLP || {};
         return renderTableBlock(block, ctx);
       case "plot":
         return renderPlotBlock(block, ctx);
+      case "spectrogram":
+        return renderSpectrogramBlock(block, ctx);
       default:
         return null;
     }
@@ -673,7 +1152,7 @@ window.MLP = window.MLP || {};
     sec.id = "sec-" + (index + 1);
     const h2 = el("h2");
     h2.appendChild(el("span", "sec-num", String(index + 1).padStart(2, "0")));
-    h2.appendChild(el("span", "sec-title", escapeHtml(section.title || "")));
+    h2.appendChild(el("span", "sec-title", section.title || ""));
     sec.appendChild(h2);
     (section.blocks || []).forEach((block) => {
       const node = renderBlock(block, ctx);

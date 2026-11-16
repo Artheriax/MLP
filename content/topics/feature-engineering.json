@@ -1,0 +1,310 @@
+{
+  "id": "feature-engineering",
+  "chapter": "ch8",
+  "title": "Feature engineering: kenmerken die voorspellen",
+  "intro": "Feature engineering maakt van ruwe kolommen informatieve signalen. Bij tijdreeksen denk je aan kalender, lags, vensters en cyclische encoding — met één harde regel: een feature moet op voorspeltijd beschikbaar zijn.",
+  "keyPoints": [
+    "Een feature is elke <strong>afgeleide kolom</strong> die informatie toevoegt: ratio, lag, venster, kalender of cyclische encoding.",
+    "Kalenderfeatures (weekdag, maand, feestdag) zijn goedkoop; voor cyclische tijd gebruik je <strong>sin/cos</strong>, niet een ruwe uurwaarde.",
+    "Rollende vensters vatten recent gedrag samen (mean, std, min, max) — maar alleen met het <strong>verleden</strong>, nooit met de toekomst.",
+    "Fit encoders, scalers en imputers alleen op de <strong>train-set</strong>; stop ze in een <code>Pipeline</code>."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Van kolom naar signaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Een model ziet alleen de kolommen die je het geeft. Feature engineering voegt kennis toe: verhoudingen, interacties, aggregaties of tijdsignalen die de target makkelijker voorspelbaar maken."
+        },
+        {
+          "type": "text",
+          "html": "De vraag is niet alleen &lsquo;kan ik deze kolom maken?&rsquo;, maar ook &lsquo;is deze informatie op <em>voorspeltijd</em> beschikbaar en voegt ze iets toe?&rsquo;"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Familie",
+            "Voorbeeld",
+            "Wat het toevoegt"
+          ],
+          "rows": [
+            [
+              "ratio / interactie",
+              "prijs per m², lengte × breedte",
+              "verbanden die een lineair model niet zelf vindt"
+            ],
+            [
+              "lag",
+              "<a href=\"#/topic/lagging\">y(t−1), y(t−7)</a>",
+              "kortetermijngeheugen"
+            ],
+            [
+              "venster",
+              "<a href=\"#/topic/moving-average\">rolling mean/std over 7 stappen</a>",
+              "recent niveau en volatiliteit"
+            ],
+            [
+              "kalender",
+              "weekdag, maand, feestdag",
+              "week- en seizoenspatronen"
+            ],
+            [
+              "cyclisch",
+              "sin/cos van uur of maand",
+              "continuïteit rond de dag- of jaarrand"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Begin met eenvoudige, interpreteerbare features. Een feature die je niet kunt uitleggen, is vaak ook een feature die je niet kunt vertrouwen."
+        }
+      ]
+    },
+    {
+      "title": "Kalender- en cyclische features",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Een datum is geen getal: 31 december en 1 januari liggen naast elkaar, maar hun maandnummers niet. Splits een datum daarom in <strong>weekdag, maand, weeknummer, is_weekend</strong> en feestdagen."
+        },
+        {
+          "type": "formula",
+          "label": "cyclische encoding",
+          "latex": "s(h) = \\sin\\!\\left(\\frac{2\\pi h}{P}\\right), \\qquad c(h) = \\cos\\!\\left(\\frac{2\\pi h}{P}\\right)",
+          "caption": "P = periode (24 voor uren, 7 voor weekdagen, 12 voor maanden). s en c samen leggen de positie op de cirkel vast."
+        },
+        {
+          "type": "text",
+          "html": "Voor een uurwaarde kan <strong>one-hot</strong> ook, maar sin/cos gebruikt twee kolommen en houdt de volgorde continu: 23:00 en 00:00 liggen dicht bij elkaar."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "kalender- en cyclische features met alleen Python en NumPy",
+          "runnable": true,
+          "source": "from datetime import date, timedelta\nimport numpy as np\n\nstart = date(2024, 1, 1)\nfor i in range(7):\n    d = start + timedelta(days=i)\n    weekday = d.weekday()                  # 0 = maandag\n    sin_w = np.sin(2 * np.pi * weekday / 7)\n    cos_w = np.cos(2 * np.pi * weekday / 7)\n    print(d.isoformat(), \"weekday\", weekday,\n          f\"sin={sin_w:+.2f}\", f\"cos={cos_w:+.2f}\")"
+        },
+        {
+          "type": "plot",
+          "title": "Cyclische encoding van het uur",
+          "subtitle": "Sleep het uur: sin en cos bewegen vloeiend door de dag, terwijl een ruwe uurwaarde van 23 naar 0 springt.",
+          "xrange": [
+            0,
+            24
+          ],
+          "yrange": [
+            -1.15,
+            1.15
+          ],
+          "xlabel": "uur van de dag",
+          "ylabel": "encoded waarde",
+          "curves": [
+            {
+              "expr": "Math.sin(2*Math.PI*x/24)",
+              "label": "sin(2πh/24)",
+              "color": "cyan"
+            },
+            {
+              "expr": "Math.cos(2*Math.PI*x/24)",
+              "label": "cos(2πh/24)",
+              "color": "magenta"
+            }
+          ],
+          "markers": [
+            {
+              "x": "hour",
+              "y": "Math.sin(2*Math.PI*hour/24)",
+              "color": "cyan",
+              "label": "huidig uur (sin)"
+            },
+            {
+              "x": "hour",
+              "y": "Math.cos(2*Math.PI*hour/24)",
+              "color": "magenta",
+              "label": "huidig uur (cos)"
+            }
+          ],
+          "sliders": [
+            {
+              "param": "hour",
+              "min": 0,
+              "max": 23,
+              "step": 1,
+              "value": 12,
+              "label": "uur"
+            }
+          ],
+          "metrics": [
+            {
+              "label": "sin",
+              "expr": "Math.sin(2*Math.PI*hour/24)",
+              "decimals": 3
+            },
+            {
+              "label": "cos",
+              "expr": "Math.cos(2*Math.PI*hour/24)",
+              "decimals": 3
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "Gebruik sin/cos vooral voor dag-, week- en jaarcycli. Voor nominale categorieën zoals regio blijft one-hot de juiste keuze."
+        }
+      ]
+    },
+    {
+      "title": "Vensters: rollend, expanderend en differentiëren",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Een rollend venster vat de laatste w waarnemingen samen. Dat geeft het model een compact beeld van recent niveau en volatiliteit, zonder alle ruwe lags apart op te nemen."
+        },
+        {
+          "type": "formula",
+          "label": "rolling z-score",
+          "latex": "z_t = \\frac{y_t - \\mu_{t-w+1:t}}{\\sigma_{t-w+1:t}}",
+          "caption": "Het venster eindigt op t: alleen waarden t−w+1 … t. Een gecentreerd venster zou toekomst gebruiken."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Feature",
+            "Formule",
+            "Gebruik"
+          ],
+          "rows": [
+            [
+              "rolling mean",
+              "μ over de laatste w waarden",
+              "recent niveau"
+            ],
+            [
+              "rolling std",
+              "σ over de laatste w waarden",
+              "volatiliteit / risico"
+            ],
+            [
+              "expanding mean",
+              "μ over alle waarden tot t",
+              "langetermijnniveau"
+            ],
+            [
+              "difference",
+              "y(t) − y(t−1)",
+              "trend verwijderen"
+            ],
+            [
+              "log return",
+              "log(y(t) / y(t−1))",
+              "relatieve verandering"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "rolling mean, rolling std en differentie met NumPy",
+          "runnable": true,
+          "source": "import numpy as np\n\ny = np.array([12, 14, 13, 15, 16, 14, 13, 15, 17, 16,\n              18, 17, 19, 21, 20, 22, 21, 23, 24, 22], dtype=float)\nw = 7\n\nroll_mean = np.convolve(y, np.ones(w) / w, mode=\"valid\")\nroll_std = np.array([y[i - w + 1:i + 1].std() for i in range(w - 1, len(y))])\ndiff = np.diff(y)\n\nprint(\"rolling mean (laatste 3):\", np.round(roll_mean[-3:], 2))\nprint(\"rolling std  (laatste 3):\", np.round(roll_std[-3:], 2))\nprint(\"difference   (laatste 3):\", diff[-3:])"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Gebruik nooit een <strong>gecentreerd</strong> venster als input voor een voorspelling: op tijdstip t gebruik je dan y(t+1) — toekomst lekt in je features."
+        }
+      ]
+    },
+    {
+      "title": "Encoding, schalen en missende waarden",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Categorische features moeten naar getallen: <strong>one-hot</strong> voor nominaal, ordinale codes voor een echte volgorde. Afstands- en gradiëntmodellen hebben daarnaast geschaalde invoer nodig."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Bewerking",
+            "Wanneer",
+            "Valkuil"
+          ],
+          "rows": [
+            [
+              "one-hot",
+              "nominale categorieën",
+              "hoge cardinaliteit maakt de matrix breed"
+            ],
+            [
+              "ordinal",
+              "geordende labels",
+              "verkeerde volgorde suggereert een verband"
+            ],
+            [
+              "standaardiseren",
+              "afstands- en gradiëntmodellen",
+              "op de testset fitten = leakage"
+            ],
+            [
+              "mediaan-imputatie",
+              "scheve of ontbrekende getallen",
+              "missingness kan zelf informatie zijn"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "De volgorde is altijd: splitsen, transformatie <em>fitten</em> op train, transformatie <em>toepassen</em> op test. Een <code>Pipeline</code> dwingt die volgorde af."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "een lekvrije pipeline met imputatie, one-hot en scaling",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\n# leeftijd, regio (0=noord, 1=zuid, 2=west), besteding; target: klik (0/1)\nX = np.array([\n    [24, 0, 40], [35, 1, 80], [42, 0, 55],\n    [19, 2, 25], [51, 1, 95], [38, 2, 60],\n    [27, 0, 45], [45, 1, 85], [31, 2, 50],\n    [23, 0, 30], [48, 1, 90], [36, 2, 65],\n], dtype=float)\ny = np.array([0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1])\n\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, random_state=0, stratify=y)\n\npre = ColumnTransformer([\n    (\"num\", Pipeline([\n        (\"impute\", SimpleImputer(strategy=\"median\")),\n        (\"scale\", StandardScaler()),\n    ]), [0, 2]),\n    (\"cat\", OneHotEncoder(categories=[[0.0, 1.0, 2.0]],\n                          handle_unknown=\"ignore\"), [1]),\n])\nmodel = Pipeline([(\"pre\", pre), (\"clf\", LogisticRegression())])\nmodel.fit(X_train, y_train)\nprint(\"test-accuracy:\", round(model.score(X_test, y_test), 2))"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Fit nooit een scaler of encoder op de volledige dataset. De testset mag alleen <em>transformeren</em>, nooit de statistieken bepalen."
+        }
+      ]
+    },
+    {
+      "title": "Selecteren en lekken voorkomen",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Meer features is niet automatisch beter: elke kolom voegt ruis, rekentijd en een kans op leakage toe. Selecteer met domeinkennis, <strong>permutation importance</strong> of mutual information."
+        },
+        {
+          "type": "formula",
+          "label": "permutation importance",
+          "latex": "I_j = s - \\frac{1}{K}\\sum_{k=1}^{K} s^{(k)}_{\\text{perm},j}",
+          "caption": "s = score op de testset; s_perm = score nadat feature j willekeurig is geschud. Een grote daling betekent een belangrijke feature."
+        },
+        {
+          "type": "text",
+          "html": "Bij tijdreeksen komt daar een extra eis bij: bouw en evalueer alle features <strong>chronologisch</strong>. Een random split mengt verleden en toekomst."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "permutation importance: welke features doen echt mee?",
+          "runnable": true,
+          "source": "import numpy as np\nfrom sklearn.ensemble import RandomForestRegressor\nfrom sklearn.inspection import permutation_importance\n\nrng = np.random.default_rng(0)\nn = 200\nx1 = rng.normal(size=n)\nx2 = rng.normal(size=n)\ny = 3 * x1 + 0.2 * x2 + rng.normal(scale=0.3, size=n)\nX = np.column_stack([x1, x2, rng.normal(size=n)])  # derde feature is ruis\n\ncut = int(0.8 * n)\nmodel = RandomForestRegressor(random_state=0).fit(X[:cut], y[:cut])\nresult = permutation_importance(\n    model, X[cut:], y[cut:], n_repeats=20, random_state=0)\n\nfor i, score in enumerate(result.importances_mean):\n    print(f\"feature {i}: {score:+.3f}\")"
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Een feature die de target of de toekomst bevat, geeft prachtige scores en een nutteloos model. Test altijd met een chronologische hold-out."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "id": "spectrogram",
+  "chapter": "ch8",
+  "title": "Spectrogram: tijd én frequentie",
+  "intro": "Een spectrogram is een reeks korte Fourier-analyses naast elkaar: de x-as is tijd, de y-as frequentie, de kleur de sterkte. Zo zie je hoe frequenties in de loop van de tijd veranderen.",
+  "keyPoints": [
+    "Een <strong>spectrogram</strong> is de magnitude van de <strong>STFT</strong>: DFT per overlappend venster.",
+    "Kort venster = goede <strong>tijdresolutie</strong>, slechte frequentieresolutie — en omgekeerd.",
+    "<strong>Hop</strong> = stap tussen vensters; overlap = venster − hop.",
+    "Kleur = vermogen in <strong>dB</strong>: donker is zwak, helder is sterk.",
+    "Een <strong>chirp</strong> (stijgende frequentie) verschijnt als een diagonale band."
+  ],
+  "level": 3,
+  "sections": [
+    {
+      "title": "Van periodogram naar spectrogram",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Een gewoon periodogram middelt over de hele reeks: je ziet <em>welke</em> frequenties erin zitten, maar niet <em>wanneer</em>. Een spectrogram lost dat op door steeds een kort stukje te analyseren en de resultaten naast elkaar te leggen."
+        },
+        {
+          "type": "formula",
+          "label": "short-time Fourier transform (STFT)",
+          "latex": "S(m, k) \\;=\\; \\sum_{n=0}^{N_w-1} y_{mH+n}\\, w_n\\, e^{-i 2\\pi k n / N_w}",
+          "caption": "m is het framenummer, H de hop, w het venster en N_w de vensterlengte. Elke kolom van het spectrogram is één DFT."
+        },
+        {
+          "type": "text",
+          "html": "Het resultaat is een matrix: rijen = frequentie-bins, kolommen = tijdstippen. Die matrix kleur je in met een colormap; meestal gebruik je een logaritmische (dB) schaal omdat sterke en zwakke componenten ver uit elkaar liggen."
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Een spectrogram is een <strong>tijd-frequentie-kaart</strong>, geen exacte wiskundige ontbinding. Je kiest een venster en betaalt daarvoor met resolutie."
+        }
+      ]
+    },
+    {
+      "title": "Het venster-dilemma",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "De vensterlengte bepaalt de balans tussen tijd en frequentie. Dit is de <strong>onzekerheidsrelatie</strong> van de korte-time Fourieranalyse: je kunt niet tegelijk weten <em>precies wanneer</em> en <em>precies welke frequentie</em>."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Venster",
+            "Tijdresolutie",
+            "Frequentieresolutie",
+            "Geschikt voor"
+          ],
+          "rows": [
+            [
+              "kort (bv. 16)",
+              "scherp",
+              "grof (Δf = f<sub>s</sub>/16)",
+              "klikken, transiënten, snelle veranderingen"
+            ],
+            [
+              "lang (bv. 128)",
+              "vaag",
+              "fijn (Δf = f<sub>s</sub>/128)",
+              "stabiele tonen, harmonischen"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "label": "resoluties",
+          "latex": "\\Delta t \\;=\\; \\frac{N_w}{f_s}, \\qquad \\Delta f \\;=\\; \\frac{f_s}{N_w}",
+          "caption": "Hun product is constant: Δt · Δf = 1. Maak je het ene scherper, dan wordt het andere grover."
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Kies het venster bij je vraag: <strong>wanneer</strong> iets gebeurt → kort; <strong>welke</strong> frequentie → lang. Voor spraak en muziek is 20–50 ms typisch; voor trillingen vaak veel korter."
+        }
+      ]
+    },
+    {
+      "title": "Interactief: chirp + vaste toon",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "Het signaal bevat een <strong>chirp</strong> waarvan de frequentie stijgt van 2 naar 18 Hz, plus een vaste toon. Versleep het venster en de hop en kijk hoe de tijd- en frequentieresolutie elkaar afwisselen."
+        },
+        {
+          "type": "spectrogram",
+          "title": "Spectrogram van een chirp + vaste toon",
+          "subtitle": "De diagonale band is de chirp; de horizontale band is de vaste toon. Met een kort venster zie je de chirp scherp in de tijd maar vaag in frequentie; met een lang venster is het omgekeerd.",
+          "duration": 2,
+          "sampleRate": 128,
+          "windowSize": 64,
+          "windowParam": "venster",
+          "hopSize": 16,
+          "hopParam": "hop",
+          "dbRange": 55,
+          "xlabel": "tijd (s)",
+          "ylabel": "frequentie (Hz)",
+          "signal": "Math.sin(2*Math.PI*(2*t + 4*t*t)) + 0.55*Math.sin(2*Math.PI*toon*t)",
+          "sliders": [
+            {
+              "param": "venster",
+              "min": 16,
+              "max": 128,
+              "step": 16,
+              "value": 64,
+              "label": "venster (samples)"
+            },
+            {
+              "param": "hop",
+              "min": 4,
+              "max": 32,
+              "step": 4,
+              "value": 16,
+              "label": "hop (samples)"
+            },
+            {
+              "param": "toon",
+              "min": 24,
+              "max": 56,
+              "step": 1,
+              "value": 40,
+              "label": "vaste toon (Hz)"
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "De frequentieresolutie is f<sub>s</sub>/venster = 128/64 = 2 Hz bij het standaardvenster. De tijdresolutie is 64/128 = 0,5 s. Schuif naar 16 samples: 8 Hz en 0,125 s."
+        }
+      ]
+    },
+    {
+      "title": "Patronen lezen",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Patroon",
+            "Betekenis"
+          ],
+          "rows": [
+            [
+              "horizontale lijn",
+              "constante toon of trilling"
+            ],
+            [
+              "diagonale lijn",
+              "chirp: frequentie verandert lineair"
+            ],
+            [
+              "verticale streep",
+              "korte klik of transiënt — breed in frequentie"
+            ],
+            [
+              "brede ruisband",
+              "witte ruis of mechanische ruis"
+            ],
+            [
+              "harmonischen",
+              "meerdere evenwijdige lijnen op veelvouden van f"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Een spectrogram is een <strong>visualisatie</strong>, geen bewijs. Een korte piek kan ook een venstereffect zijn; controleer met een ander venster en met het periodogram."
+        }
+      ]
+    },
+    {
+      "title": "Code: STFT met NumPy",
+      "blocks": [
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "spectrogram berekenen en per tijdstip de piekfrequentie printen",
+          "runnable": true,
+          "source": "import numpy as np\n\nfs, win, hop = 128, 64, 16\nt = np.arange(int(2 * fs)) / fs\n\n# chirp + vaste toon\ny = (np.sin(2*np.pi*(2*t + 4*t*t))\n     + 0.55*np.sin(2*np.pi*40*t))\n\nw = np.hanning(win)\nstarts = np.arange(0, len(y) - win + 1, hop)\nframes = np.stack([y[s:s + win] * w for s in starts])\nS = np.abs(np.fft.rfft(frames, axis=1))\nfreqs = np.fft.rfftfreq(win, 1 / fs)\n\nprint(\"spectrogram-vorm:\", S.shape, \"(frames × bins)\")\nprint(f\"Δt = {win/fs:.3f} s | Δf = {fs/win:.1f} Hz\")\n\nfor s, row in zip(starts, S):\n    k = row.argmax()\n    print(f\"t = {(s + win/2)/fs:4.2f} s   piek = {freqs[k]:5.1f} Hz\")"
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "De piekfrequentie stijgt met de tijd: dat is de chirp. De vaste toon op 40 Hz blijft als tweede component aanwezig, ook al is hij niet altijd de sterkste."
+        }
+      ]
+    },
+    {
+      "title": "Samengevat",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Vraag",
+            "Antwoord"
+          ],
+          "rows": [
+            [
+              "Welke frequenties?",
+              "periodogram / FFT"
+            ],
+            [
+              "Wanneer veranderen ze?",
+              "spectrogram / STFT"
+            ],
+            [
+              "Welk venster?",
+              "kort voor tijd, lang voor frequentie"
+            ],
+            [
+              "Hoe lees ik kleur?",
+              "dB ten opzichte van de sterkste bin"
+            ],
+            [
+              "Wat is de prijs?",
+              "Δt · Δf = 1: altijd een compromis"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Een spectrogram maakt het onzichtbare zichtbaar: je ziet een <strong>chirp</strong>, een <strong>klik</strong> of een <strong>harmonische</strong> meteen als vorm. Gebruik het als diagnose, niet als eindantwoord."
+        }
+      ]
+    }
+  ]
+}
