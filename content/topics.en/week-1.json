@@ -1,0 +1,199 @@
+{
+  "id": "week-1",
+  "chapter": "ch10",
+  "title": "Week 1 — Intro to ML, linear regression & logistic regression",
+  "intro": "Your first week lays the foundation: the ML landscape, linear regression as the first model type and logistic regression in practice.",
+  "keyPoints": [
+    "Machine learning learns rules from examples; <strong>supervised learning</strong> uses labelled data (X and y).",
+    "Linear regression predicts a number with \\( \\hat{y} = b_0 + b_1 x_1 + \\dots + b_p x_p \\) and trains by making the error (usually MSE) as small as possible.",
+    "Strong as a fast, interpretable <strong>baseline</strong>; weak with non-linear relationships, outliers and extrapolation.",
+    "Despite its name, logistic regression is a <strong>classifier</strong>: linear score → sigmoid → probability → class at threshold 0.5.",
+    "Evaluate regression with MSE/RMSE/MAE/R² and classification with precision/recall/F1 — always on a <strong>test set</strong>."
+  ],
+  "level": 1,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "Intro to ML, linear regression, loss & metrics",
+              "Applying logistic regression to fraud data"
+            ],
+            [
+              "You learn",
+              "What ML is, how linear regression works and how to measure its error",
+              "Train a classifier, interpret probabilities and handle an imbalanced dataset"
+            ],
+            [
+              "Materials",
+              "Loss & Metrics notebook (exercises 1 & 2), slides Intro to ML and Linear Regression",
+              "Logistic Regression notebook + creditcard.csv"
+            ],
+            [
+              "Assignment",
+              "Create a ‘Machine learning types’ page and work out linear regression",
+              "Work through the Logistic Regression notebook"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Linear regression: predicting a number",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Linear regression fits a straight line (or hyperplane) through the data: every feature contributes with a weight. You use it for continuous outcomes such as price, temperature or demand.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "linear regression",
+          "latex": "\\hat{y} = b_0 + b_1 x_1 + b_2 x_2 + \\dots + b_p x_p = w \\cdot x + b",
+          "caption": "b₀ is the intercept (value when all x = 0); b₁ … bₚ are the slopes per feature."
+        },
+        {
+          "type": "text",
+          "html": "<p>Training means choosing the line that minimises the error on the training data. With ordinary least squares that is the sum of squared residuals.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "MSE loss",
+          "latex": "L(w,b) = \\frac{1}{n}\\sum_{i=1}^{n}\\left(y_i - \\hat{y}_i\\right)^2",
+          "caption": "The smaller the MSE, the closer the predictions are to the true values."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Variants",
+            "What it is",
+            "When to use"
+          ],
+          "rows": [
+            [
+              "Simple",
+              "One feature: \\( \\hat{y} = b_0 + b_1 x \\)",
+              "Quick overview or baseline"
+            ],
+            [
+              "Multiple",
+              "Several features at once (multiple regression)",
+              "In practice: many features per sample"
+            ],
+            [
+              "Polynomial",
+              "Adds x², x³ … as extra features",
+              "Mild curvature in the data"
+            ],
+            [
+              "Ridge / Lasso",
+              "Penalises large coefficients (L2 / L1)",
+              "Many features or looming overfitting"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Strengths",
+            "Weaknesses"
+          ],
+          "rows": [
+            [
+              "Fast and easy to train",
+              "Can only learn linear relationships"
+            ],
+            [
+              "Coefficients are easy to interpret",
+              "Sensitive to outliers"
+            ],
+            [
+              "Good baseline with little data",
+              "Extrapolates poorly outside the data range"
+            ],
+            [
+              "Works fine with many features",
+              "Multicollinearity makes coefficients unreliable"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Metric",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "MSE",
+              "Mean squared error — punishes large outliers heavily"
+            ],
+            [
+              "RMSE",
+              "√MSE — error in the same unit as y"
+            ],
+            [
+              "MAE",
+              "Mean absolute error — more robust to outliers"
+            ],
+            [
+              "R²",
+              "Share of the variance explained by the model (1 = perfect, 0 = no better than the mean)"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Linear regression in scikit-learn",
+          "runnable": true,
+          "source": "from sklearn.datasets import load_diabetes\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import mean_squared_error, r2_score\n\nX, y = load_diabetes(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, random_state=42)\n\nmodel = LinearRegression().fit(X_train, y_train)\npred = model.predict(X_test)\n\nprint('intercept b0:', round(model.intercept_, 3))\nprint('first 3 slopes:', [round(w, 3) for w in model.coef_[:3]])\nprint('RMSE:', round(mean_squared_error(y_test, pred) ** 0.5, 3))\nprint('R2  :', round(r2_score(y_test, pred), 3))"
+        },
+        {
+          "type": "text",
+          "html": "<p>From line to class: <strong>logistic regression</strong> uses the same linear score \\( w \\cdot x + b \\), but pushes it through the sigmoid into a probability between 0 and 1. In fraud detection the positive class is rare: accuracy is misleading, so look at precision, recall and F1.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Assignment after class: create an overview page ‘Machine learning types’ and fill in <strong>linear regression</strong> — what it is, which variants exist, how it trains, the formula, strengths/weaknesses and which metrics you use."
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation</strong></p><ul><li><a href=\"https://campus.datacamp.com/courses/linear-classifiers-in-python/loss-functions\" target=\"_blank\" rel=\"noopener\">Linear Classifiers in Python: Loss functions (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/linear-classifiers-in-python/logistic-regression-3\" target=\"_blank\" rel=\"noopener\">Linear Classifiers in Python: Logistic Regression (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/linear-classifiers-in-python/applying-logistic-regression-and-svm\" target=\"_blank\" rel=\"noopener\">Linear Classifiers in Python: Applying logistic regression and SVM (DataCamp)</a></li><li><a href=\"https://www.datacamp.com/groups/shared_links/f0ab464f549d23d757af9e235a7219e05c9b2a51def85cc81d588762cab0a97b\" target=\"_blank\" rel=\"noopener\">DataCamp link for the group</a></li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week01.zip\" target=\"_blank\" rel=\"noopener\">Loss &amp; Metrics explained notebook (ML_Week01.zip) — exercises 1 and 2 only</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Intro%20to%20ML.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Intro to ML (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lineaire%20Regressie%20Updated.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Linear Regression (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/logistic_regression.ipynb\" target=\"_blank\" rel=\"noopener\">Logistic Regression notebook (Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/creditcard.csv\" target=\"_blank\" rel=\"noopener\">creditcard.csv (dataset, Application)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>After class:</strong> create a web page or Word document ‘Machine learning types’ and work out the first type <strong>Linear Regression</strong>: what it is, which variants exist, how the model trains, the formula, strengths and weaknesses and which metrics you use.</li><li><strong>Maths:</strong> do exercises 1 and 2 of the Loss & Metrics notebook only.</li><li><strong>Application:</strong> work through the Logistic Regression notebook with creditcard.csv.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/ml-basics\">What is machine learning?</a> — definition and when to use ML</li><li><a href=\"#/topic/ml-types\">The three types of machine learning</a> — supervised, unsupervised and reinforcement</li><li><a href=\"#/topic/regression-metrics\">Regression metrics</a> — MSE, RMSE, MAE and R² with formulas</li><li><a href=\"#/topic/loss-functions\">Loss functions</a> — why fitting is optimising</li><li><a href=\"#/topic/logistic-regression\">Logistic regression</a> — why it is a classifier</li><li><a href=\"#/topic/kansen-sigmoid\">Probabilities & the sigmoid</a> — from score to probability</li><li><a href=\"#/topic/classification-metrics\">Classification metrics</a> — accuracy, precision, recall and F1</li></ul>"
+        }
+      ]
+    }
+  ]
+}

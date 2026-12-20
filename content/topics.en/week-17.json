@@ -1,0 +1,143 @@
+{
+  "id": "week-17",
+  "chapter": "ch10",
+  "title": "Week 17 — PCA case study & NMF (interpretable features)",
+  "intro": "You finish PCA with a case study and learn how NMF splits non-negative data into interpretable parts.",
+  "keyPoints": [
+    "<strong>PCA case study:</strong> follow step by step how eigenvalues/eigenvectors, projection and reconstruction work — and when PCA fits.",
+    "<strong>NMF</strong> factorises a non-negative matrix X ≈ W·H into additive parts: W holds weights per sample, H the basis patterns (e.g. topics or face parts).",
+    "PCA components have positive and negative signs and are orthogonal; NMF components are non-negative and additive, which makes them easier to interpret.",
+    "For text: TF-IDF matrix → NMF → each article as a mixture of topics; the top words per component give the topic a name.",
+    "Both are unsupervised and linear; choose the number of components and always interpret the result in the context of your data."
+  ],
+  "level": 3,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "PCA case study (eigenvalues & eigenvectors)",
+              "Unsupervised Learning 4 — Discovering interpretable features (NMF)"
+            ],
+            [
+              "You learn",
+              "Work through PCA completely on a case study",
+              "Apply NMF to text/numbers and interpret components"
+            ],
+            [
+              "Materials",
+              "Principal_components_case_study.ipynb, StatQuest video PCA",
+              "Unsupervised 4 notebook, cnn_articles.csv, DataCamp Unsupervised Learning Chapter 4"
+            ],
+            [
+              "Assignment",
+              "Work through the case study notebook; finish last week's notebook",
+              "Unsupervised 4 notebook with cnn_articles.csv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "PCA case study",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>In the case study you walk through PCA without a black box: centre the data, build the covariance matrix, compute eigenvalues and eigenvectors, sort components, project and reconstruct. That shows you why the first components contain most of the variance.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p>Useful check: the sum of the retained eigenvalues divided by the sum of all eigenvalues is the explained variance. The reconstruction error shrinks as you include more components. Also watch <a href=\"https://www.youtube.com/watch?v=FgakZw6K1QQ\" target=\"_blank\" rel=\"noopener\">StatQuest: PCA Step-by-Step</a>.</p>"
+        }
+      ]
+    },
+    {
+      "title": "NMF: interpretable parts",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>NMF</strong> (Non-negative Matrix Factorization) approximates a non-negative data matrix X as the product of two smaller non-negative matrices W and H. Because everything is ≥ 0, a sample can only be built by adding parts — no subtraction. That often makes the parts surprisingly interpretable.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "NMF",
+          "latex": "X \\approx W H, \\qquad W \\ge 0,\\; H \\ge 0",
+          "caption": "W: how much of each basis pattern is in each sample; H: the basis patterns (features/topics). Minimise e.g. ||X − WH||²_F."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Property",
+            "PCA",
+            "NMF"
+          ],
+          "rows": [
+            [
+              "Constraint",
+              "None (values may be negative)",
+              "Non-negative data only"
+            ],
+            [
+              "Components",
+              "Orthogonal; linear combinations with + and −",
+              "Additive parts; often easier to name"
+            ],
+            [
+              "Goal",
+              "Retain maximum variance",
+              "Reconstruct data with interpretable parts"
+            ],
+            [
+              "Typical use",
+              "Dimensionality reduction, noise filtering, visualisation",
+              "Topic modelling, recommendations, audio/image parts"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "NMF on text: topics from news articles",
+          "runnable": true,
+          "source": "from sklearn.decomposition import NMF\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\ndocs = [\n    'football match goal competition coach',\n    'football transfer player club championship',\n    'elections politics party minister parliament',\n    'politics debate elections votes coalition',\n]\nvec = TfidfVectorizer()\nX = vec.fit_transform(docs)\nfeatures = vec.get_feature_names_out()\n\nnmf = NMF(n_components=2, random_state=42, init='nndsvda', max_iter=500)\nW = nmf.fit_transform(X)\nH = nmf.components_\n\nfor topic, row in enumerate(H):\n    top = row.argsort()[::-1][:3]\n    print('topic', topic + 1, ':', [features[i] for i in top])"
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=FgakZw6K1QQ\" target=\"_blank\" rel=\"noopener\">StatQuest: Principal Component Analysis (PCA), Step-by-Step (YouTube)</a></li><li>Finish last week's notebook.</li><li><a href=\"https://campus.datacamp.com/courses/unsupervised-learning-in-python/discovering-interpretable-features\" target=\"_blank\" rel=\"noopener\">Unsupervised Learning in Python: Discovering interpretable features — Chapter 4 (DataCamp)</a></li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Principal_components_case_study.ipynb\" target=\"_blank\" rel=\"noopener\">Principal_components_case_study.ipynb — Maths behind PCA (case study)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Unsupervised%204.ipynb\" target=\"_blank\" rel=\"noopener\">Unsupervised 4 notebook (Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/cnn_articles.csv\" target=\"_blank\" rel=\"noopener\">cnn_articles.csv (dataset, Application)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Maths:</strong> work through Principal_components_case_study.ipynb and finish last week's notebook.</li><li><strong>Application:</strong> work through the Unsupervised 4 notebook with cnn_articles.csv (NMF and interpretable features).</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — creating and interpreting features</li><li><a href=\"#/topic/data-features\">Data, features & labels</a> — the basis of your data matrix</li><li><a href=\"#/topic/dot-products\">Dot products</a> — projections and similarity</li><li><a href=\"#/topic/week-16\">Week 16</a> — eigenvalues, eigenvectors and PCA</li><li><a href=\"#/topic/week-18\">Week 18</a> — mini-assessment assignment 3</li></ul>"
+        }
+      ]
+    }
+  ]
+}

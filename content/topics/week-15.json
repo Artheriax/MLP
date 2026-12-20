@@ -1,0 +1,217 @@
+{
+  "id": "week-15",
+  "chapter": "ch10",
+  "title": "Week 15 — Lineaire algebra, hiërarchische clustering & t-SNE",
+  "intro": "Je bouwt de lineaire-algebra-basis op die je nodig hebt voor PCA, en leert twee unsupervised-technieken: hiërarchische clustering en t-SNE.",
+  "keyPoints": [
+    "Een <strong>vector</strong> is een punt/richting met lengte; het <strong>dotproduct</strong> meet overlap en bepaalt de hoek tussen vectoren.",
+    "Een <strong>matrix</strong> is een tabel getallen én een lineaire transformatie; de <strong>determinant</strong> geeft de schaalfactor (0 = niet inverteerbaar), de <strong>inverse</strong> draait de transformatie terug.",
+    "Vermenigvuldigen van matrices = rijen × kolommen; de kolommen van een matrix zijn de beelden van de basisvectoren.",
+    "<strong>Hiërarchische clustering</strong> bouwt een dendrogram met een linkage-keuze; je kiest het aantal clusters door de boom op een hoogte af te snijden.",
+    "<strong>t-SNE</strong> maakt een niet-lineaire 2D-kaart die lokale buren bewaart — alleen voor visualisatie, niet voor afstanden tussen clusters."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "Vectoren, matrices, lineaire transformaties (Khan Academy)",
+              "Hiërarchische clustering & t-SNE"
+            ],
+            [
+              "Je leert",
+              "Rekenen met vectoren/matrices, determinant, inverse en transformaties",
+              "Clusters hiërarchisch bouwen, dendrogrammen lezen en visualiseren met t-SNE"
+            ],
+            [
+              "Materiaal",
+              "Video’s (Khan Academy) + ML_Week14.zip, slides Linear Algebra, interactieve matrix-pagina",
+              "Unsupervised_2 notebook, Mall_Customers.csv, slides Week 15 toepassing, DataCamp Unsupervised Learning Chapter 2"
+            ],
+            [
+              "Opdracht",
+              "Matrix algebra & transformaties notebook doorwerken",
+              "Unsupervised 2 notebook met Mall_Customers.csv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Vectoren & matrices",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Een <strong>vector</strong> is een lijst getallen die een punt of richting voorstelt. Je kunt vectoren optellen, met een scalar vermenigvuldigen en hun lengte en onderlinge hoek berekenen.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "dotproduct, lengte & hoek",
+          "latex": "v\\cdot w = \\sum_i v_i w_i = \\lVert v\\rVert\\,\\lVert w\\rVert\\cos\\theta, \\qquad \\lVert v\\rVert = \\sqrt{\\sum_i v_i^2}",
+          "caption": "Loodrecht op elkaar? Dan is v·w = 0. De cosinus van de hoek volgt uit het quotiënt."
+        },
+        {
+          "type": "text",
+          "html": "<p>Een <strong>matrix</strong> is een tabel getallen, maar ook een lineaire transformatie: hij beeldt vectoren af op nieuwe vectoren. De kolommen van A zijn de beelden van de standaardbasisvectoren.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "matrixvermenigvuldiging, determinant & inverse (2×2)",
+          "latex": "(AB)_{ij}=\\sum_k A_{ik}B_{kj},\\qquad \\det\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}=ad-bc,\\qquad \\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}",
+          "caption": "det = 0 → geen inverse (de transformatie klapt dimensies plat); A·A⁻¹ = I."
+        },
+        {
+          "type": "formula",
+          "label": "rotatiematrix",
+          "latex": "R(\\theta)=\\begin{pmatrix}\\cos\\theta & -\\sin\\theta\\\\ \\sin\\theta & \\cos\\theta\\end{pmatrix}",
+          "caption": "Lineaire transformaties: schalen, roteren, reflecteren en projecteren zijn allemaal matrices."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Begrip",
+            "Intuïtie"
+          ],
+          "rows": [
+            [
+              "Optellen/aftrekken",
+              "Punt-voor-punt; visueel de ene pijl achter de andere leggen"
+            ],
+            [
+              "Scalar vermenigvuldigen",
+              "Vermenigvuldigt elke component; verandert lengte, eventueel richting (teken)"
+            ],
+            [
+              "Matrixvermenigvuldiging",
+              "Compositie van transformaties: eerst B, dan A = A·B"
+            ],
+            [
+              "Determinant",
+              "Schaalfactor voor oppervlakte/volume; 0 = dimensieverlies, negatief = spiegeling"
+            ],
+            [
+              "Inverse",
+              "Transformeert terug: lost A·x = b op als x = A⁻¹b"
+            ],
+            [
+              "Transpose",
+              "Rijen en kolommen wisselen; Aᵀ spiegelt over de hoofddiagonaal"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Vectoren & matrices met NumPy",
+          "runnable": true,
+          "source": "import numpy as np\n\nv = np.array([3.0, 4.0])\nw = np.array([1.0, 2.0])\nprint('lengte v       :', np.linalg.norm(v))\nprint('dotproduct     :', v @ w)\nprint('cos(theta)     :', round((v @ w) / (np.linalg.norm(v) * np.linalg.norm(w)), 3))\n\nA = np.array([[2.0, 1.0], [0.0, 3.0]])\nprint('determinant    :', np.linalg.det(A))\nprint('inverse        :\\n', np.round(np.linalg.inv(A), 3))\nprint('A @ inverse ≈ I:\\n', np.round(A @ np.linalg.inv(A), 3))\n\ntheta = np.pi / 2   # 90 graden draaien\nR = np.array([[np.cos(theta), -np.sin(theta)], [np.sin(theta), np.cos(theta)]])\nprint('R @ v (90° gedraaid):', np.round(R @ v, 3))"
+        }
+      ]
+    },
+    {
+      "title": "Hiërarchische clustering & t-SNE",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Hiërarchische (agglomeratieve) clustering</strong> begint met elk punt als eigen cluster en smelt steeds de twee dichtstbijzijnde clusters samen. Het resultaat is een <strong>dendrogram</strong>: een boom waarin je op elke hoogte kunt aflezen hoeveel clusters er zijn.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Linkage",
+            "Afstand tussen twee clusters"
+          ],
+          "rows": [
+            [
+              "Single",
+              "Kortste afstand tussen twee punten (kan ‘ketenen’)"
+            ],
+            [
+              "Complete",
+              "Grootste afstand tussen twee punten (compacte clusters)"
+            ],
+            [
+              "Average",
+              "Gemiddelde afstand tussen alle paren"
+            ],
+            [
+              "Ward",
+              "Minimaliseert toename van binnen-cluster-variantie (vaak de beste standaardkeuze)"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>t-SNE</strong> (t-distributed Stochastic Neighbor Embedding) is geen clustering maar een niet-lineaire visualisatietechniek: het drukt hoge-dimensionale data naar 2D (of 3D) waarbij punten die dichtbij liggen ook dichtbij blijven. <em>Perplexity</em> (ruwweg 5–50) stuurt de effectieve buurtgrootte.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Interpreteer t-SNE voorzichtig: afstanden tussen verre clusters en clustergroottes zijn niet letterlijk, en de plot kan per run/random seed verschillen. Gebruik het om structuur te zien, niet om conclusies op afstanden te baseren."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Techniek",
+            "Doel",
+            "Output"
+          ],
+          "rows": [
+            [
+              "K-means",
+              "Verdelen in k clusters (bolvormig)",
+              "Clusterlabels per punt + centra"
+            ],
+            [
+              "Hiërarchisch",
+              "Boom van samensmeltingen, geen k vooraf nodig",
+              "Dendrogram; clusters door afsnijden"
+            ],
+            [
+              "t-SNE",
+              "Hoge-dimensionale data visualiseren in 2D",
+              "Puntenplot; geen labels/voorspelling voor nieuwe punten"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding — video’s (Khan Academy)</strong></p><p><strong>Vectoren</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=br7tS1t2SFE\" target=\"_blank\" rel=\"noopener\">Vector intro for linear algebra</a></li><li><a href=\"https://www.youtube.com/watch?v=VgqsM-XdBD0\" target=\"_blank\" rel=\"noopener\">Adding and subtracting vectors</a></li><li><a href=\"https://www.youtube.com/watch?v=ZN7YaSbY3-w\" target=\"_blank\" rel=\"noopener\">Multiplying a vector by a scalar</a></li><li><a href=\"https://www.youtube.com/watch?v=qMZnsj4ZO9g\" target=\"_blank\" rel=\"noopener\">Finding vector magnitude from components</a></li><li><a href=\"https://www.youtube.com/watch?v=WNuIhXo39_k\" target=\"_blank\" rel=\"noopener\">Vector dot product and vector length</a></li><li><a href=\"https://www.youtube.com/watch?v=5AWob_z74Ks\" target=\"_blank\" rel=\"noopener\">Defining the angle between vectors</a></li></ul><p><strong>Matrices</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=xyAuNHPsq-g\" target=\"_blank\" rel=\"noopener\">Introduction to matrices</a></li><li><a href=\"https://www.youtube.com/watch?v=WR9qCSXJlyY\" target=\"_blank\" rel=\"noopener\">Matrix addition and subtraction</a></li><li><a href=\"https://www.youtube.com/watch?v=Awcj447pYuk\" target=\"_blank\" rel=\"noopener\">Multiplying a matrix by a column vector</a></li><li><a href=\"https://www.youtube.com/watch?v=kT4Mp9EdVqs\" target=\"_blank\" rel=\"noopener\">Matrix multiplication introduction</a></li><li><a href=\"https://www.youtube.com/watch?v=OU9sWHk_dlw\" target=\"_blank\" rel=\"noopener\">Finding the determinant of a 2x2 matrix</a></li><li><a href=\"https://www.youtube.com/watch?v=oHzpMgKuI9Q\" target=\"_blank\" rel=\"noopener\">Matrices — Adjoint of a Matrix (Don’t Memorise)</a></li><li><a href=\"https://www.youtube.com/watch?v=01c12NaUQDw\" target=\"_blank\" rel=\"noopener\">Inverse of a 2x2 matrix</a></li><li><a href=\"https://www.youtube.com/watch?v=W4Nh0QGrugY\" target=\"_blank\" rel=\"noopener\">Inverse of a 3x3 matrix using Cofactors, Adjugate &amp;amp; Determinant</a></li></ul><p><strong>Lineaire transformaties</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=kYB8IZa5AuE\" target=\"_blank\" rel=\"noopener\">Linear transformations and matrices (Essence of linear algebra, ch. 3)</a></li><li><a href=\"https://www.youtube.com/watch?v=qkfODKmZ-x4\" target=\"_blank\" rel=\"noopener\">Linear transformation examples: Scaling and reflections</a></li><li><a href=\"https://www.youtube.com/watch?v=lPWfIq5DzqI\" target=\"_blank\" rel=\"noopener\">Linear transformation examples: Rotations in R²</a></li></ul><p><strong>Overig</strong></p><ul><li><a href=\"https://campus.datacamp.com/courses/unsupervised-learning-in-python/visualization-with-hierarchical-clustering-and-t-sne?ex=1\" target=\"_blank\" rel=\"noopener\">Unsupervised Learning in Python: Visualization with Hierarchical Clustering and t-SNE — Chapter 2 (DataCamp)</a></li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week14.zip\" target=\"_blank\" rel=\"noopener\">ML_Week14.zip — Matrix algebra &amp;amp; transformaties</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Linear%20Algebra.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Linear Algebra (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Week%2015%20Mike.pptx\" target=\"_blank\" rel=\"noopener\">Slides gebruikt voor Klas 2B (Week 15 Mike.pptx)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Voorbeelden-Matrixalgebra.html\" target=\"_blank\" rel=\"noopener\">Interactieve pagina met voorbeelden: Matrix transformaties</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Unsupervised_2.ipynb\" target=\"_blank\" rel=\"noopener\">Unsupervised_2.ipynb (Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Mall_Customers.csv\" target=\"_blank\" rel=\"noopener\">Mall_Customers.csv (dataset, Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Week15%20Application.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Week 15 toepassingsles (hiërarchische clustering &amp;amp; t-SNE)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Wiskunde:</strong> werk ML_Week14.zip (Matrix algebra &amp; transformaties) door, bekijk de video’s en de interactieve voorbeelden van matrixtransformaties.</li><li><strong>Toepassing:</strong> werk het notebook Unsupervised 2 door met Mall_Customers.csv (hiërarchische clustering &amp; t-SNE).</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/dot-products\">Dot products</a> — het dotproduct in ML</li><li><a href=\"#/topic/decision-boundaries\">Lineaire decision boundaries</a> — hypervlakken en vectoren</li><li><a href=\"#/topic/data-features\">Data, features & labels</a> — features als vectoren</li><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — schalen en transformaties</li><li><a href=\"#/topic/ml-types\">Soorten machine learning</a> — unsupervised en clustering</li><li><a href=\"#/topic/week-16\">Week 16</a> — eigenwaarden, eigenvectoren en PCA</li></ul>"
+        }
+      ]
+    }
+  ]
+}

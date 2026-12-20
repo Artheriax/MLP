@@ -1,0 +1,106 @@
+{
+  "id": "week-7",
+  "chapter": "ch10",
+  "title": "Week 7 — Assessment portfolio assignment 1",
+  "intro": "This week centres on the assessment of the first portfolio assignment: revise the material and practise with the question list.",
+  "keyPoints": [
+    "This week: <strong>assessment of portfolio assignment 1</strong> — master all parts.",
+    "Use <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Vragenlijst_blok1.pdf\" target=\"_blank\" rel=\"noopener\">Question list block 1</a> to prepare for the assessment and the individual review at the end of the semester.",
+    "Make sure you don't just know the answers, but can explain them and apply them in code.",
+    "Revise in particular: data & workflow, loss & metrics, logistic regression, regularisation, trees and bias-variance."
+  ],
+  "level": 1,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "What"
+          ],
+          "rows": [
+            [
+              "Preparation",
+              "Master all parts of portfolio assignment 1; practise with Question list block 1"
+            ],
+            [
+              "Materials",
+              "Question list block 1 (PDF); assessment assignment 1 during class"
+            ],
+            [
+              "Outcome",
+              "Assessment portfolio assignment 1 completed"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Checklist: what you should be able to do",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Topic",
+            "Can you explain / do it?"
+          ],
+          "rows": [
+            [
+              "ML basics & types",
+              "Supervised vs. unsupervised vs. reinforcement; regression vs. classification; train/test split and generalising"
+            ],
+            [
+              "Data & workflow",
+              "X and y, features, scaling, fit → predict → score; overfitting vs. underfitting"
+            ],
+            [
+              "Loss & metrics",
+              "MSE, RMSE, MAE, R²; accuracy, precision, recall, F1 and confusion matrix; why accuracy misleads with skewed classes"
+            ],
+            [
+              "Logistic regression",
+              "Linear score → sigmoid → probability → threshold; regularisation with C, L1/L2; scaling"
+            ],
+            [
+              "Trees & bias-variance",
+              "Choosing splits with Gini/entropy; max_depth; bias² + variance + noise; bagging, random forest and boosting"
+            ],
+            [
+              "Practical",
+              "Reading, modifying and interpreting a notebook"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How to prepare",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li>Go through <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Vragenlijst_blok1.pdf\" target=\"_blank\" rel=\"noopener\">Question list block 1</a> question by question and note the matching topic on this site for each question.</li><li>Explain each formula in your own words (e.g. what C does and how regularisation affects train and test scores).</li><li>Practise short code snippets: fitting a model, predicting, scoring and computing a metric.</li><li>Make a cheat sheet with the key points per topic and test yourself without notes.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation &amp; materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Vragenlijst_blok1.pdf\" target=\"_blank\" rel=\"noopener\">Question list block 1 (PDF) — practice questions for the assessment</a></li><li>Portfolio assignment 1: your own solution and notebook</li><li>Assessment assignment 1: taken during class</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/ml-basics\">What is machine learning?</a> · <a href=\"#/topic/ml-types\">Types of ML</a></li><li><a href=\"#/topic/ml-workflow-basics\">The ML workflow</a> · <a href=\"#/topic/data-features\">Data, features & labels</a></li><li><a href=\"#/topic/loss-functions\">Loss functions</a> · <a href=\"#/topic/regression-metrics\">Regression metrics</a> · <a href=\"#/topic/classification-metrics\">Classification metrics</a></li><li><a href=\"#/topic/logistic-regression\">Logistic regression</a> · <a href=\"#/topic/regularisatie\">Regularisation</a></li><li><a href=\"#/topic/decision-trees\">Decision trees</a> · <a href=\"#/topic/bias-variance\">Bias-variance</a></li><li><a href=\"#/topic/faq\">FAQ</a> — quick answers to common questions</li></ul>"
+        }
+      ]
+    }
+  ]
+}

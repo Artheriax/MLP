@@ -1,0 +1,200 @@
+{
+  "id": "week-14",
+  "chapter": "ch10",
+  "title": "Week 14 — Distance metrics & K-means clustering",
+  "intro": "You learn the main distance metrics and how K-means finds groups in data without labels based on distance.",
+  "keyPoints": [
+    "A distance metric defines what ‘close’ means; choose it based on your data type and <strong>always scale your features</strong> before distance calculations.",
+    "<strong>Euclidean</strong> (L2) = straight line; <strong>Manhattan</strong> (L1) = city-block distance and more robust to outliers; <strong>Cosine</strong> = angle/direction (text); <strong>Minkowski</strong> generalises with p.",
+    "<strong>K-means</strong>: choose k centres, assign each point to the nearest centre, move centres to the mean, repeat until convergence.",
+    "Choose k with the <strong>elbow method</strong> (inertia) and the <strong>silhouette score</strong>; K-means likes spherical, similarly sized clusters.",
+    "K-means is sensitive to scale and outliers: use <code>k-means++</code> and multiple initialisations (<code>n_init</code>)."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "Distance functions & clustering: K-means",
+              "Unsupervised Learning 1 (marketing_campaign)"
+            ],
+            [
+              "You learn",
+              "Choose distance metrics, run K-means and evaluate k",
+              "Discover and interpret customer segments with K-means"
+            ],
+            [
+              "Materials",
+              "ML_Week13.zip (notebook), slides Distance metrics, interactive HTML K-Means lab",
+              "Unsupervised_1 notebook, marketing_campaign.csv, DataCamp Unsupervised Learning Chapter 1"
+            ],
+            [
+              "Assignment",
+              "Work through the distance metrics & clustering notebook",
+              "Unsupervised 1 notebook with marketing_campaign.csv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Distance metrics",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Many ML algorithms (K-means, KNN, hierarchical clustering, SVM with RBF) work with distances. The chosen metric therefore determines which points count as ‘neighbours’.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "Euclidean, Manhattan & Minkowski",
+          "latex": "d_{E}(x,y)=\\sqrt{\\sum_i (x_i-y_i)^2},\\quad d_{M}(x,y)=\\sum_i \\lvert x_i-y_i\\rvert,\\quad d_{p}(x,y)=\\left(\\sum_i \\lvert x_i-y_i\\rvert^p\\right)^{1/p}",
+          "caption": "p = 2 gives Euclidean, p = 1 gives Manhattan; larger p puts more emphasis on the largest deviation."
+        },
+        {
+          "type": "formula",
+          "label": "cosine distance",
+          "latex": "d_{\\cos}(x,y) = 1 - \\frac{x\\cdot y}{\\lVert x\\rVert\\,\\lVert y\\rVert}",
+          "caption": "Looks at the angle between vectors, not their length — popular for text (TF-IDF)."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Metric",
+            "Intuition",
+            "Use / watch out"
+          ],
+          "rows": [
+            [
+              "Euclidean (L2)",
+              "Straight line between points",
+              "Standard for numerical data; scale first; sensitive to outliers"
+            ],
+            [
+              "Manhattan (L1)",
+              "Distance over a city-block grid",
+              "More robust to outliers; integer-like data"
+            ],
+            [
+              "Minkowski (p)",
+              "Family with adjustable p",
+              "p = 1 or 2; p → ∞ gives Chebyshev (maximum coordinate distance)"
+            ],
+            [
+              "Cosine",
+              "Difference in direction",
+              "Text/embeddings; don't mix with absolute magnitude"
+            ],
+            [
+              "Correlation",
+              "Difference in pattern shape after centring",
+              "Time series/expression data; scale invariant"
+            ],
+            [
+              "Hamming",
+              "Number of positions that differ",
+              "Categorical data/strings; not a numerical distance"
+            ],
+            [
+              "Jaccard",
+              "1 − |A∩B| / |A∪B|",
+              "Sets/boolean features (recommendations, presence)"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Always scale (<code>StandardScaler</code> or <code>MinMaxScaler</code>) before distance calculations: otherwise the feature with the largest numbers dominates (e.g. income in euros vs. age in years)."
+        }
+      ]
+    },
+    {
+      "title": "K-means clustering",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>K-means</strong> partitions n points into k clusters by minimising the sum of squared distances to the cluster centres. It is unsupervised: no labels are needed.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "K-means objective (inertia)",
+          "latex": "J = \\sum_{j=1}^{k}\\sum_{x\\in C_j}\\lVert x-\\mu_j\\rVert^2",
+          "caption": "μ_j is the mean (centre) of cluster C_j; J is also called the inertia."
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Algorithm:</strong> (1) choose k initial centres (k-means++, multiple starts), (2) assign each point to the nearest centre, (3) move each centre to the mean of its points, (4) repeat 2–3 until the assignments stop changing.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Choosing / evaluating k",
+            "What it does"
+          ],
+          "rows": [
+            [
+              "Elbow method",
+              "Plot inertia (J) against k; look for the ‘elbow’ where extra clusters add little gain"
+            ],
+            [
+              "Silhouette score",
+              "Per point: how close to its own cluster vs. the nearest other cluster; closer to 1 = better separated"
+            ],
+            [
+              "Inertia",
+              "Always decreases with larger k — don't use it alone to choose k"
+            ],
+            [
+              "Limitations",
+              "Non-spherical clusters, different densities, outliers and categorical data work poorly; k must be chosen in advance"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "K-means with elbow inertia and silhouette",
+          "runnable": true,
+          "source": "from sklearn.cluster import KMeans\nfrom sklearn.datasets import make_blobs\nfrom sklearn.metrics import silhouette_score\nfrom sklearn.preprocessing import StandardScaler\n\nX, _ = make_blobs(n_samples=300, centers=3, cluster_std=0.8, random_state=42)\nX = StandardScaler().fit_transform(X)\n\nfor k in [2, 3, 4, 5]:\n    km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X)\n    print(f'k={k}: inertia={km.inertia_:8.1f}  silhouette={silhouette_score(X, km.labels_):.3f}')"
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation</strong></p><ul><li><a href=\"https://medium.com/data-science/importance-of-distance-metrics-in-machine-learning-modelling-e51395ffe60d\" target=\"_blank\" rel=\"noopener\">Read and summarise: Importance of Distance Metrics in Machine Learning Modelling (Medium)</a></li><li><a href=\"https://www.linkedin.com/pulse/9-distance-measures-data-science-hrishikesh-h/\" target=\"_blank\" rel=\"noopener\">Read and summarise: 9 Distance Measures in Data Science (LinkedIn)</a></li><li><a href=\"https://campus.datacamp.com/courses/unsupervised-learning-in-python/clustering-for-dataset-exploration?ex=1\" target=\"_blank\" rel=\"noopener\">Unsupervised Learning in Python: Clustering for Dataset Exploration — Chapter 1 (DataCamp)</a></li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week13.zip\" target=\"_blank\" rel=\"noopener\">ML_Week13.zip — Notebook: Distance functions and clustering</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Distance%20metrics.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Distance functions &amp;amp; Clustering (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Distance%20Metrics%20&amp;%20Clustering%20Lab.html\" target=\"_blank\" rel=\"noopener\">Interactive HTML: K-Means &amp;amp; Distance metrics lab</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Unsupervised_1.ipynb\" target=\"_blank\" rel=\"noopener\">Unsupervised_1.ipynb (Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/marketing_campaign.csv\" target=\"_blank\" rel=\"noopener\">marketing_campaign.csv (dataset, Application)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Maths:</strong> read the two articles and write a short summary of what you learned; work through the ML_Week13.zip notebook (distance functions and clustering).</li><li><strong>Application:</strong> work through the Unsupervised 1 notebook with marketing_campaign.csv.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/ml-types\">The three types of machine learning</a> — where clustering belongs</li><li><a href=\"#/topic/data-features\">Data, features & labels</a> — scaling and feature types</li><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — scaling and preprocessing</li><li><a href=\"#/topic/dot-products\">Dot products</a> — the basis of cosine similarity</li><li><a href=\"#/topic/week-15\">Week 15</a> — hierarchical clustering and t-SNE</li></ul>"
+        }
+      ]
+    }
+  ]
+}

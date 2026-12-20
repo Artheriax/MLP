@@ -1,0 +1,165 @@
+{
+  "id": "week-3",
+  "chapter": "ch10",
+  "title": "Week 3 — Afgeleiden, optimalisatie & random forests",
+  "intro": "Je leert hoe afgeleiden worden gebruikt om een minimum te vinden en hoe je met veel bomen samen (bagging en random forests) een stabieler model maakt.",
+  "keyPoints": [
+    "De afgeleide f′(x) geeft de helling: waar f′(x) = 0 vind je kritieke punten; de tweede-afgeleide-test controleert minimum of maximum.",
+    "Rekenregels (macht, product, quotiënt, kettingregel) laten je afgeleiden van loss functies berekenen; gradient descent gebruikt die helling om te dalen.",
+    "<strong>Bagging</strong> traint veel bomen op bootstrap-samples en middelt/stemt hun voorspellingen → lagere variantie.",
+    "<strong>Random forest</strong> = bagging + een willekeurige subset features per split, zodat bomen minder op elkaar lijken.",
+    "Out-of-bag (OOB) samples geven een gratis extra validatiescore."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "Afgeleiden & optimalisatie",
+              "Bagging & random forests"
+            ],
+            [
+              "Je leert",
+              "Helling, kritieke punten en minima/maxima vinden",
+              "Veel bomen combineren tot een sterker, stabieler model"
+            ],
+            [
+              "Materiaal",
+              "Notebook differentiëren + solutions, slides differentiaalrekening en optimalisatie",
+              "Slides Bagging and Random Forest, Tree based 2 (opdrachten 1–4), creditcard.csv"
+            ],
+            [
+              "Opdracht",
+              "Sectie 3 van het Loss & Metrics notebook en het Regularization notebook afmaken",
+              "Tree based 2: opdrachten 1 t/m 4"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "De afgeleide & optimalisatie",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>De afgeleide van \\( f \\) in \\( x \\) is de helling van de raaklijn: hoeveel verandert \\( f \\) als \\( x \\) een klein beetje verandert.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "definitie van de afgeleide",
+          "latex": "f'(x) = \\lim_{h \\to 0}\\frac{f(x+h)-f(x)}{h}",
+          "caption": "Het verschilquotiënt: de raaklijn als limiet van secanten."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Regel",
+            "Formule"
+          ],
+          "rows": [
+            [
+              "Machtregel",
+              "\\( (x^n)' = n\\,x^{n-1} \\)"
+            ],
+            [
+              "Constante",
+              "\\( (c)' = 0 \\)"
+            ],
+            [
+              "Som",
+              "\\( (f+g)' = f' + g' \\)"
+            ],
+            [
+              "Productregel",
+              "\\( (fg)' = f'g + fg' \\)"
+            ],
+            [
+              "Quotiëntregel",
+              "\\( (f/g)' = \\dfrac{f'g - fg'}{g^2} \\)"
+            ],
+            [
+              "Kettingregel",
+              "\\( (f(g(x)))' = f'(g(x)) \\cdot g'(x) \\)"
+            ],
+            [
+              "Bekende afgeleiden",
+              "\\( (e^x)' = e^x \\), \\( (\\ln x)' = 1/x \\), \\( (\\sin x)' = \\cos x \\)"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Optimaliseren:</strong> zet \\( f'(x)=0 \\), los \\( x \\) op en test met \\( f''(x) \\) (positief = minimum, negatief = maximum). Lukt analytisch oplossen niet, dan benadert gradient descent het minimum stap voor stap.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "De <strong>kettingregel</strong> is de belangrijkste regel in ML: een loss is vaak een samenstelling van functies (bijv. MSE van een lineaire voorspelling), en gradients volgen precies die regel."
+        }
+      ]
+    },
+    {
+      "title": "Bagging & random forests",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Eén diepe boom heeft lage bias maar hoge variantie: een kleine verandering in de data geeft een heel andere boom. <strong>Bagging</strong> verlaagt de variantie door veel bomen op verschillende bootstrap-samples te trainen en hun voorspellingen te middelen (regressie) of te laten stemmen (classificatie).</p>"
+        },
+        {
+          "type": "formula",
+          "label": "variantie van een ensemble",
+          "latex": "\\text{Var}(\\text{ensemble}) = \\rho\\sigma^2 + \\frac{1-\\rho}{B}\\sigma^2",
+          "caption": "ρ = correlatie tussen bomen, B = aantal bomen. Minder gecorreleerde bomen (kleinere ρ) geven meer winst."
+        },
+        {
+          "type": "text",
+          "html": "<p>Een <strong>random forest</strong> verlaagt ρ door bij elke split slechts een willekeurige subset features te bekijken (<code>max_features</code>). Elke boom ziet bovendien maar ~63,2% van de rijen in zijn bootstrap-sample; de overgebleven out-of-bag-rijen geven een gratis <strong>OOB-score</strong>.</p>"
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Random forest met OOB-score",
+          "runnable": true,
+          "source": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import train_test_split\n\nX, y = load_breast_cancer(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, random_state=42, stratify=y)\n\nforest = RandomForestClassifier(\n    n_estimators=200, oob_score=True, random_state=42).fit(X_train, y_train)\nprint('OOB-score :', round(forest.oob_score_, 3))\nprint('testscore :', round(forest.score(X_test, y_test), 3))"
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=ANyVpMS3HL4\" target=\"_blank\" rel=\"noopener\">Derivative as slope of a tangent line (Khan Academy, YouTube)</a></li><li><a href=\"https://www.youtube.com/watch?v=N2PpRnFqnqY\" target=\"_blank\" rel=\"noopener\">Derivative as a concept (Khan Academy, YouTube)</a></li><li><a href=\"https://www.youtube.com/watch?v=-aTLjoDT1GQ\" target=\"_blank\" rel=\"noopener\">Definition of the Derivative (YouTube)</a></li><li>Maak sectie 3 van het Loss & Metrics notebook (twee weken geleden) af.</li><li>Maak het Regularization notebook van vorige week af.</li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-with-tree-based-models-in-python/bagging-and-random-forests\" target=\"_blank\" rel=\"noopener\">Machine Learning with Tree-Based Models in Python: Bagging and Random Forests (DataCamp)</a></li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Differentiaalrekening.ipynb\" target=\"_blank\" rel=\"noopener\">Notebook differentiëren</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Differentiaalrekening_solutions.ipynb\" target=\"_blank\" rel=\"noopener\">Differentiaalrekening_solutions.ipynb (uitwerkingen)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Differentiaalrekening%20en%20Optimalisatie%202025-26.pdf\" target=\"_blank\" rel=\"noopener\">Slides – differentiaalrekening en optimalisatie (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Bagging%20and%20Random%20Forrest.pptx\" target=\"_blank\" rel=\"noopener\">Slides – Bagging and Random Forest (PPTX)</a></li><li><a href=\"https://brightspace.hhs.nl/d2l/common/dialogs/quickLink/quickLink.d2l?ou=184209&amp;type=coursefile&amp;fileId=Tree_based_2.ipynb\" target=\"_blank\" rel=\"noopener\">Tree based 2: opdrachten 1 t/m 4 (notebook)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/56591-ADSAI-MACHI-23_2023_VT/creditcard.csv\" target=\"_blank\" rel=\"noopener\">creditcard.csv (dataset, Toepassing)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Wiskunde:</strong> werk het notebook differentiëren (Differentiaalrekening.ipynb) door; maak sectie 3 van het Loss & Metrics notebook en het Regularization notebook van vorige week af.</li><li><strong>Toepassing:</strong> maak opdrachten 1 t/m 4 van Tree based 2 met creditcard.csv.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/differential-calculus\">Differentiaalrekening: de afgeleide</a> — limiet, raaklijn en rekenregels</li><li><a href=\"#/topic/optimization\">Optimalisatie: waar de afgeleide nul is</a> — kritieke punten en tests</li><li><a href=\"#/topic/bagging-random-forests\">Bagging & random forests</a> — bootstrap, OOB en feature importance</li><li><a href=\"#/topic/decision-trees\">Decision trees</a> — de bouwstenen van een bos</li><li><a href=\"#/topic/bias-variance\">Bias-variance tradeoff</a> — waarom bagging helpt</li><li><a href=\"#/topic/gradient-descent\">Gradient descent</a> — de afgeleide in actie</li></ul>"
+        }
+      ]
+    }
+  ]
+}

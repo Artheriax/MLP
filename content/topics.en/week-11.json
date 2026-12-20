@@ -1,0 +1,155 @@
+{
+  "id": "week-11",
+  "chapter": "ch10",
+  "title": "Week 11 — Forecasting: features, ARIMA & spectrograms",
+  "intro": "You learn which features to build from the past, how AR and MA models work and how to validate forecasts honestly.",
+  "keyPoints": [
+    "<strong>Forecasting</strong> predicts future values; build features from the past: lags, rolling averages, calendar and cyclic features.",
+    "<strong>AR(p)</strong> uses previous values of the series; <strong>MA(q)</strong> uses previous errors; <strong>ARIMA(p,d,q)</strong> combines AR, differencing (d) and MA.",
+    "ACF and PACF help choose the number of lags and the model type; differencing makes a series stationary.",
+    "Validate with chronological splits (TimeSeriesSplit / rolling origin) and always beat the naive baseline \\( \\hat{y}(t) = y(t-1) \\).",
+    "A spectrogram shows frequencies over time; hidden messages appear as patterns in specific frequency bands."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "Time series: classification & forecasting (feature engineering & autoregressive models)",
+              "Application: finish the lesson assignment & mock exam"
+            ],
+            [
+              "You learn",
+              "Features, lags, AR/MA/ARIMA and honest validation",
+              "Finish exercise 9, compare solutions and practise"
+            ],
+            [
+              "Materials",
+              "ML_Week11.zip, slides Timeseries 3, Hidden Sample 1 & 2 (mp3)",
+              "Slides Week 11 remarks, mock exam 2a"
+            ],
+            [
+              "Assignment",
+              "Work through the classification & forecasting notebook",
+              "Exercise 9 of the lesson assignment; study solutions up to exercise 8"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Feature engineering & ARIMA",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>A time series is awkward for ordinary models because order matters. With <strong>lag features</strong> you turn it into a supervised table: yesterday's values (and earlier) become columns, today's value is the target.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "lag features",
+          "latex": "y_t = f\\bigl(y_{t-1},\\, y_{t-2},\\, \\dots,\\, y_{t-p},\\, x_t\\bigr) + \\varepsilon_t",
+          "caption": "p lags = p extra features per time step; choose p with ACF/PACF and validation."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Model",
+            "Uses",
+            "Form / meaning"
+          ],
+          "rows": [
+            [
+              "AR(p)",
+              "Previous values of the series",
+              "\\( y_t = c + \\phi_1 y_{t-1} + \\dots + \\phi_p y_{t-p} + \\varepsilon_t \\)"
+            ],
+            [
+              "MA(q)",
+              "Previous errors (shocks)",
+              "\\( y_t = \\mu + \\varepsilon_t + \\theta_1\\varepsilon_{t-1} + \\dots + \\theta_q\\varepsilon_{t-q} \\)"
+            ],
+            [
+              "ARIMA(p,d,q)",
+              "AR + d times differencing + MA",
+              "Makes a non-stationary series stationary and then models AR/MA"
+            ],
+            [
+              "SARIMA",
+              "ARIMA + seasonal component",
+              "Extra (P,D,Q,s) seasonal terms for a fixed period s"
+            ],
+            [
+              "Naive baseline",
+              "Only the last value",
+              "\\( \\hat{y}_t = y_{t-1} \\) — always beat this"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Validation:</strong> with time series you must not split randomly. Use <code>TimeSeriesSplit</code> (expanding window) or a rolling-origin scheme: train on the past, test on the next period and slide forward.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "<strong>Data leakage with time series:</strong> rolling averages and scaling must be fitted on the training window; otherwise you use future values in your features."
+        }
+      ]
+    },
+    {
+      "title": "Spectrograms & hidden messages",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>With audio, a spectrogram (STFT) is often more informative than the waveform. A steady tone is a horizontal line, a melody a series of dots or lines, noise a diffuse background. Hidden messages in music become visible as patterns in frequencies your ear misses.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p>View the two recordings as spectrograms: <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Hidden%20Sample%201.mp3\" target=\"_blank\" rel=\"noopener\">Hidden Sample 1 (mp3)</a> and <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Hidden%20Sample%202.mp3\" target=\"_blank\" rel=\"noopener\">Hidden Sample 2 (mp3)</a>. Which frequencies are active when? See if you can recognise letters or patterns.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Try it yourself: draw a spectrogram with a short STFT (e.g. window 1024, hop 256) and look for horizontal lines (tones) and slowly changing patterns."
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation</strong></p><ul><li><a href=\"https://campus.datacamp.com/courses/machine-learning-for-time-series-data-in-python/predicting-time-series-data?ex=1\" target=\"_blank\" rel=\"noopener\">Machine Learning for Time Series Data in Python: Predicting Time Series Data (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-for-time-series-data-in-python/validating-and-inspecting-time-series-models?ex=1\" target=\"_blank\" rel=\"noopener\">Machine Learning for Time Series Data in Python: Validating and Inspecting Time Series Models (DataCamp)</a></li><li><a href=\"https://app.datacamp.com/learn/courses/arima-models-in-python\" target=\"_blank\" rel=\"noopener\">ARIMA Models in Python (DataCamp, full course — 3 chapters)</a></li><li>Application: study the solutions to exercises 1–8 in the folder <em>Antwoorden lesopdrachten</em> and copy them into your own notebook.</li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week11.zip\" target=\"_blank\" rel=\"noopener\">ML_Week11.zip — Time series: classification &amp; forecasting (feature engineering &amp; autoregressive models)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Timeseries%20analyse%203.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Timeseries 3 (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Hidden%20Sample%201.mp3\" target=\"_blank\" rel=\"noopener\">Hidden Sample 1 (mp3)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Hidden%20Sample%202.mp3\" target=\"_blank\" rel=\"noopener\">Hidden Sample 2 (mp3)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Week%2011%20remarks.pdf\" target=\"_blank\" rel=\"noopener\">Slides Week 11 remarks (PDF, Application)</a></li><li><a href=\"https://dehaagsehogeschool.sharepoint.com/:w:/s/BachelorAppliedDataScience/IQB35_r2VR1DTKs2tcE-LjjRAa4fYC_y7om--oIt5J1EyrI?e=qTAAjz\" target=\"_blank\" rel=\"noopener\">Mock exam 2a.docx (Application)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Maths:</strong> work through the classification &amp; forecasting notebook (ML_Week11.zip); go through the Timeseries 3 slides.</li><li><strong>Application:</strong> start with exercise 9 of last week's lesson assignment. The solutions up to exercise 8 are in the folder <em>Antwoorden lesopdrachten</em> — study and copy them. Prepare your questions and practise with Mock exam 2a.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — calendar, cyclic, rolling and scaling</li><li><a href=\"#/topic/lagging\">Lagging: the past as a feature</a> — lag matrix and leakage</li><li><a href=\"#/topic/autocorrelation\">Autocorrelation: ACF & PACF</a> — choosing the right lags</li><li><a href=\"#/topic/autoregression\">Autoregression: AR(p)</a> — AR(1), half-life and forecasts</li><li><a href=\"#/topic/moving-average\">Moving average & ARIMA</a> — smoothing, MA(q) and ARIMA</li><li><a href=\"#/topic/timeseries-basics\">Time series: basics</a> — trend, season and stationarity</li><li><a href=\"#/topic/spectrogram\">Spectrogram</a> — reading time and frequency</li><li><a href=\"#/topic/cross-validation\">Cross-validation</a> — TimeSeriesSplit and pipelines</li></ul>"
+        }
+      ]
+    }
+  ]
+}

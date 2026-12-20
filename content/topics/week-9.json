@@ -1,0 +1,148 @@
+{
+  "id": "week-9",
+  "chapter": "ch10",
+  "title": "Week 9 — Tijdreeksen analyseren & moving averages",
+  "intro": "Je leert wat een tijdreeks bijzonder maakt, hoe je hem visualiseert en decomposeert en hoe een moving average de trend laat zien.",
+  "keyPoints": [
+    "Tijdreeksen hebben volgorde: nooit random shuffelen; splits altijd <strong>chronologisch</strong>.",
+    "Componenten: <strong>trend</strong> (lange termijn), <strong>seizoen</strong> (vaste periode), <strong>cycli</strong> (onregelmatig lang) en <strong>ruis</strong>.",
+    "Een <strong>moving average</strong> gladstrijkt ruis en toont de trend; trailing gebruikt alleen het verleden (veilig voor forecasting), centered gebruikt ook toekomst (alleen analyse).",
+    "<strong>Stationair</strong> = constant gemiddelde en variantie; differentiëren verwijdert trend en maakt een reeks vaak stationair.",
+    "Visualiseer eerst: line plot, rolling mean/std en decompositie."
+  ],
+  "level": 1,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "Tijdreeksen: trend (moving averages)",
+              "Time series toepassing: visualiseren & analyseren"
+            ],
+            [
+              "Je leert",
+              "Wat tijdreeksen zijn, componenten, stationariteit en moving averages",
+              "Tijdreeksen plotten, samenvatten en patronen herkennen met Python"
+            ],
+            [
+              "Materiaal",
+              "ML_Week09.zip (notebook moving averages), slides Timeseries 1",
+              "Regression_Time_Series_1 notebook, Tetuan City power consumption.csv, DataCamp/Kaggle time series"
+            ],
+            [
+              "Opdracht",
+              "Moving averages notebook doorwerken",
+              "Regression Time Series 1 notebook met de Tetuan-dataset"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tijdreeksen & moving averages",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Een <strong>tijdreeks</strong> is een reeks metingen op opeenvolgende tijdstippen (bijv. stroomverbruik per uur). De volgorde bevat informatie: \\( y(t+1) \\) hangt vaak af van \\( y(t) \\), dus willekeurig splitsen of shuffelen breekt de tijdsstructuur.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Component",
+            "Wat het is",
+            "Voorbeeld"
+          ],
+          "rows": [
+            [
+              "Trend",
+              "Langzame beweging over lange termijn",
+              "Steeds meer zonnepanelen → meer opgewekt vermogen"
+            ],
+            [
+              "Seizoen",
+              "Herhalend patroon met vaste periode",
+              "Meer stroomverbruik in de winter of op werkdagen"
+            ],
+            [
+              "Cyclus",
+              "Herhaling zonder vaste periode",
+              "Economische conjunctuur"
+            ],
+            [
+              "Ruis",
+              "Onvoorspelbare rest",
+              "Weerfluctuaties, meetfouten"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "label": "trailing moving average",
+          "latex": "\\text{SMA}_t^{(w)} = \\frac{1}{w}\\sum_{k=0}^{w-1} y_{t-k}",
+          "caption": "Het gemiddelde van de laatste w waarnemingen (alleen het verleden)."
+        },
+        {
+          "type": "text",
+          "html": "<p>Kies je venster te klein, dan blijft ruis zichtbaar; te groot en je vlakt echte pieken weg. Een <strong>centered</strong> moving average gebruikt ook toekomstige waarden en is daarom alleen voor beschrijving, niet voor forecasting.</p>"
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Voortschrijdend gemiddelde met NumPy",
+          "runnable": true,
+          "source": "import numpy as np\n\n# Uurlijks stroomverbruik: trend + dagpatroon + ruis\nt = np.arange(48)\ny = (100 + 0.8 * t\n     + 20 * np.sin(2 * np.pi * t / 24)\n     + np.random.default_rng(0).normal(0, 3, 48))\n\nwindow = 6\n# trailing gemiddelde: de laatste 6 waarnemingen (inclusief huidige)\nsma = np.convolve(y, np.ones(window) / window, mode='valid')\nprint('eerste SMA(6) hoort bij t =', window - 1, ':', round(sma[0], 2))\nprint('laatste SMA(6):', round(sma[-1], 2))\nprint('origineel eerste/laatste:', round(y[0], 2), '->', round(y[-1], 2))"
+        }
+      ]
+    },
+    {
+      "title": "Toepassing: tijdreeksen in Python",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>We volgen in de toepassingslessen in hoofdlijnen de <a href=\"https://www.kaggle.com/learn/time-series\" target=\"_blank\" rel=\"noopener\">Kaggle Time Series course</a>. De DataCamp-track <a href=\"https://app.datacamp.com/learn/skill-tracks/time-series-with-python\" target=\"_blank\" rel=\"noopener\">Time Series with Python</a> is een naslagwerk voor de lesopdrachten en de eindopdracht. Planning toepassing: week 9 visualiseren en analyseren, week 10 trends, week 11 seizoenspatronen, week 12 cycli en tijdselementen als features.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Bereid week 10 voor met Lessons 1 en 2 (inclusief exercises) van de Kaggle-course: <a href=\"https://www.kaggle.com/code/ryanholbrook/linear-regression-with-time-series\" target=\"_blank\" rel=\"noopener\">Linear Regression with Time Series</a>."
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding</strong></p><ul><li><a href=\"https://campus.datacamp.com/courses/visualizing-time-series-data-in-python/line-plots?ex=1\" target=\"_blank\" rel=\"noopener\">Visualizing Time Series Data in Python: Line Plots (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/visualizing-time-series-data-in-python/summary-statistics-and-diagnostics?ex=1\" target=\"_blank\" rel=\"noopener\">Visualizing Time Series Data in Python: Summary Statistics and Diagnostics (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/visualizing-time-series-data-in-python/seasonality-trend-and-noise?ex=1\" target=\"_blank\" rel=\"noopener\">Visualizing Time Series Data in Python: Seasonality, Trend and Noise (DataCamp)</a></li><li><a href=\"https://www.kaggle.com/learn/time-series\" target=\"_blank\" rel=\"noopener\">Kaggle Time Series course (lessons 1 &amp; 2 + exercises)</a></li><li><a href=\"https://www.kaggle.com/code/ryanholbrook/linear-regression-with-time-series\" target=\"_blank\" rel=\"noopener\">Kaggle: Linear Regression with Time Series</a></li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week09.zip\" target=\"_blank\" rel=\"noopener\">ML_Week09.zip — Time series: trend (Moving averages)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Timeseries%20analyse1.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Timeseries 1 (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Regression_Time_Series_1.ipynb\" target=\"_blank\" rel=\"noopener\">Regression_Time_Series_1.ipynb (Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Tetuan%20City%20power%20consumption.csv\" target=\"_blank\" rel=\"noopener\">Tetuan City power consumption.csv (dataset)</a></li><li><a href=\"https://app.datacamp.com/learn/skill-tracks/time-series-with-python\" target=\"_blank\" rel=\"noopener\">Time Series with Python track (DataCamp, naslagwerk)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Wiskunde:</strong> werk het notebook moving averages (ML_Week09.zip) door en neem de slides Timeseries 1 door.</li><li><strong>Toepassing:</strong> werk Regression_Time_Series_1.ipynb door met de Tetuan City power consumption-dataset; bereid Kaggle Time Series lessons 1 en 2 (inclusief exercises) voor.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/timeseries-basics\">Tijdreeksen: trend, seizoen & stationariteit</a> — met interactieve decompositie</li><li><a href=\"#/topic/moving-average\">Moving average</a> — smoothing en MA(q)</li><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — kalender- en rolling features</li><li><a href=\"#/topic/spectral-analysis\">Spectrale analyse</a> — alvast vooruitkijken naar Fourier</li><li><a href=\"#/topic/regression-metrics\">Metrics bij regressie</a> — RMSE, MAE en R²</li></ul>"
+        }
+      ]
+    }
+  ]
+}

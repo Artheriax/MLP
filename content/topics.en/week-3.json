@@ -1,0 +1,165 @@
+{
+  "id": "week-3",
+  "chapter": "ch10",
+  "title": "Week 3 — Derivatives, optimisation & random forests",
+  "intro": "You learn how derivatives are used to find a minimum and how combining many trees (bagging and random forests) produces a more stable model.",
+  "keyPoints": [
+    "The derivative f′(x) gives the slope: where f′(x) = 0 you find critical points; the second-derivative test checks whether it is a minimum or maximum.",
+    "Rules (power, product, quotient, chain) let you differentiate loss functions; gradient descent uses that slope to descend.",
+    "<strong>Bagging</strong> trains many trees on bootstrap samples and averages/votes their predictions → lower variance.",
+    "<strong>Random forest</strong> = bagging + a random subset of features per split, so trees are less alike.",
+    "Out-of-bag (OOB) samples give a free extra validation score."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "Derivatives & optimisation",
+              "Bagging & random forests"
+            ],
+            [
+              "You learn",
+              "Slope, critical points and finding minima/maxima",
+              "Combining many trees into a stronger, more stable model"
+            ],
+            [
+              "Materials",
+              "Differentiate notebook + solutions, slides differential calculus and optimisation",
+              "Slides Bagging and Random Forest, Tree based 2 (exercises 1–4), creditcard.csv"
+            ],
+            [
+              "Assignment",
+              "Finish section 3 of the Loss & Metrics notebook and the Regularization notebook",
+              "Tree based 2: exercises 1 to 4"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The derivative & optimisation",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>The derivative of \\( f \\) at \\( x \\) is the slope of the tangent line: how much \\( f \\) changes when \\( x \\) changes by a tiny amount.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "definition of the derivative",
+          "latex": "f'(x) = \\lim_{h \\to 0}\\frac{f(x+h)-f(x)}{h}",
+          "caption": "The difference quotient: the tangent line as the limit of secants."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Rule",
+            "Formula"
+          ],
+          "rows": [
+            [
+              "Power rule",
+              "\\( (x^n)' = n\\,x^{n-1} \\)"
+            ],
+            [
+              "Constant",
+              "\\( (c)' = 0 \\)"
+            ],
+            [
+              "Sum",
+              "\\( (f+g)' = f' + g' \\)"
+            ],
+            [
+              "Product rule",
+              "\\( (fg)' = f'g + fg' \\)"
+            ],
+            [
+              "Quotient rule",
+              "\\( (f/g)' = \\dfrac{f'g - fg'}{g^2} \\)"
+            ],
+            [
+              "Chain rule",
+              "\\( (f(g(x)))' = f'(g(x)) \\cdot g'(x) \\)"
+            ],
+            [
+              "Known derivatives",
+              "\\( (e^x)' = e^x \\), \\( (\\ln x)' = 1/x \\), \\( (\\sin x)' = \\cos x \\)"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Optimising:</strong> set \\( f'(x)=0 \\), solve for \\( x \\) and test with \\( f''(x) \\) (positive = minimum, negative = maximum). If solving analytically is not possible, gradient descent approximates the minimum step by step.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "The <strong>chain rule</strong> is the most important rule in ML: a loss is often a composition of functions (e.g. MSE of a linear prediction), and gradients follow exactly that rule."
+        }
+      ]
+    },
+    {
+      "title": "Bagging & random forests",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>A single deep tree has low bias but high variance: a small change in the data gives a completely different tree. <strong>Bagging</strong> reduces the variance by training many trees on different bootstrap samples and averaging their predictions (regression) or letting them vote (classification).</p>"
+        },
+        {
+          "type": "formula",
+          "label": "variance of an ensemble",
+          "latex": "\\text{Var}(\\text{ensemble}) = \\rho\\sigma^2 + \\frac{1-\\rho}{B}\\sigma^2",
+          "caption": "ρ = correlation between trees, B = number of trees. Less correlated trees (smaller ρ) give a bigger gain."
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>random forest</strong> lowers ρ by considering only a random subset of features at each split (<code>max_features</code>). Each tree also sees only ~63.2% of the rows in its bootstrap sample; the remaining out-of-bag rows give a free <strong>OOB score</strong>.</p>"
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Random forest with OOB score",
+          "runnable": true,
+          "source": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import train_test_split\n\nX, y = load_breast_cancer(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, random_state=42, stratify=y)\n\nforest = RandomForestClassifier(\n    n_estimators=200, oob_score=True, random_state=42).fit(X_train, y_train)\nprint('OOB score :', round(forest.oob_score_, 3))\nprint('test score:', round(forest.score(X_test, y_test), 3))"
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=ANyVpMS3HL4\" target=\"_blank\" rel=\"noopener\">Derivative as slope of a tangent line (Khan Academy, YouTube)</a></li><li><a href=\"https://www.youtube.com/watch?v=N2PpRnFqnqY\" target=\"_blank\" rel=\"noopener\">Derivative as a concept (Khan Academy, YouTube)</a></li><li><a href=\"https://www.youtube.com/watch?v=-aTLjoDT1GQ\" target=\"_blank\" rel=\"noopener\">Definition of the Derivative (YouTube)</a></li><li>Finish section 3 of the Loss & Metrics notebook (from two weeks ago).</li><li>Finish last week's Regularization notebook.</li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-with-tree-based-models-in-python/bagging-and-random-forests\" target=\"_blank\" rel=\"noopener\">Machine Learning with Tree-Based Models in Python: Bagging and Random Forests (DataCamp)</a></li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Differentiaalrekening.ipynb\" target=\"_blank\" rel=\"noopener\">Differentiate notebook</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Differentiaalrekening_solutions.ipynb\" target=\"_blank\" rel=\"noopener\">Differentiaalrekening_solutions.ipynb (solutions)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Differentiaalrekening%20en%20Optimalisatie%202025-26.pdf\" target=\"_blank\" rel=\"noopener\">Slides – differential calculus and optimisation (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Bagging%20and%20Random%20Forrest.pptx\" target=\"_blank\" rel=\"noopener\">Slides – Bagging and Random Forest (PPTX)</a></li><li><a href=\"https://brightspace.hhs.nl/d2l/common/dialogs/quickLink/quickLink.d2l?ou=184209&amp;type=coursefile&amp;fileId=Tree_based_2.ipynb\" target=\"_blank\" rel=\"noopener\">Tree based 2: exercises 1 to 4 (notebook)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/56591-ADSAI-MACHI-23_2023_VT/creditcard.csv\" target=\"_blank\" rel=\"noopener\">creditcard.csv (dataset, Application)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Maths:</strong> work through the differentiate notebook (Differentiaalrekening.ipynb); finish section 3 of the Loss & Metrics notebook and last week's Regularization notebook.</li><li><strong>Application:</strong> do exercises 1 to 4 of Tree based 2 with creditcard.csv.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/differential-calculus\">Differential calculus: the derivative</a> — limit, tangent line and rules</li><li><a href=\"#/topic/optimization\">Optimisation: where the derivative is zero</a> — critical points and tests</li><li><a href=\"#/topic/bagging-random-forests\">Bagging & random forests</a> — bootstrap, OOB and feature importance</li><li><a href=\"#/topic/decision-trees\">Decision trees</a> — the building blocks of a forest</li><li><a href=\"#/topic/bias-variance\">Bias-variance tradeoff</a> — why bagging helps</li><li><a href=\"#/topic/gradient-descent\">Gradient descent</a> — the derivative in action</li></ul>"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "id": "week-17",
+  "chapter": "ch10",
+  "title": "Week 17 — PCA case study & NMF (interpreteerbare features)",
+  "intro": "Je rondt PCA af met een case study en leert met NMF hoe je niet-negatieve data opsplitst in interpreteerbare delen.",
+  "keyPoints": [
+    "<strong>PCA case study:</strong> volg stap voor stap hoe eigenwaarden/eigenvectoren, projectie en reconstructie werken — en wanneer PCA wel/niet past.",
+    "<strong>NMF</strong> ontbindt een niet-negatieve matrix X ≈ W·H in optelbare delen: W zijn gewichten per sample, H de basispatronen (bijv. onderwerpen of gezichtsdelen).",
+    "PCA-componenten hebben positieve en negatieve tekens en zijn orthogonaal; NMF-componenten zijn niet-negatief en additief, waardoor ze makkelijker te interpreteren zijn.",
+    "Bij tekst: TF-IDF-matrix → NMF → elk artikel als mengsel van onderwerpen; de topwoorden per component geven het onderwerp een naam.",
+    "Beide zijn unsupervised en lineair; kies het aantal componenten en interpreteer de uitkomst altijd in de context van je data."
+  ],
+  "level": 3,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "PCA case study (eigenwaarden & eigenvectoren)",
+              "Unsupervised Learning 4 — Discovering interpretable features (NMF)"
+            ],
+            [
+              "Je leert",
+              "PCA volledig doorrekenen op een case study",
+              "NMF toepassen op tekst/cijfers en componenten interpreteren"
+            ],
+            [
+              "Materiaal",
+              "Principal_components_case_study.ipynb, StatQuest-video PCA",
+              "Unsupervised 4 notebook, cnn_articles.csv, DataCamp Unsupervised Learning Chapter 4"
+            ],
+            [
+              "Opdracht",
+              "Case study notebook doorwerken; notebook vorige week afmaken",
+              "Unsupervised 4 notebook met cnn_articles.csv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "PCA case study",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>In de case study doorloop je PCA zonder black box: data centreren, covariantiematrix opstellen, eigenwaarden en eigenvectoren berekenen, componenten sorteren, projecteren en reconstrueren. Zo zie je waarom de eerste componenten de meeste variantie bevatten.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p>Handige check: de som van de behouden eigenwaarden gedeeld door de som van alle eigenwaarden is de verklaarde variantie. De reconstructiefout wordt kleiner naarmate je meer componenten meeneemt. Bekijk ook de <a href=\"https://www.youtube.com/watch?v=FgakZw6K1QQ\" target=\"_blank\" rel=\"noopener\">StatQuest: PCA Step-by-Step</a>.</p>"
+        }
+      ]
+    },
+    {
+      "title": "NMF: interpreteerbare onderdelen",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>NMF</strong> (Non-negative Matrix Factorization) benadert een niet-negatieve datamatrix X als het product van twee kleinere niet-negatieve matrices W en H. Omdat alles ≥ 0 is, kan een sample alleen worden opgebouwd door onderdelen op te tellen — geen aftrekken. Dat maakt de onderdelen vaak verrassend interpreteerbaar.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "NMF",
+          "latex": "X \\approx W H, \\qquad W \\ge 0,\\; H \\ge 0",
+          "caption": "W: hoeveel van elk basispatroon zit in elk sample; H: de basispatronen (features/onderwerpen). Minimaliseer bijv. ||X − WH||²_F."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Eigenschap",
+            "PCA",
+            "NMF"
+          ],
+          "rows": [
+            [
+              "Beperking",
+              "Geen (waarden mogen negatief zijn)",
+              "Alleen niet-negatieve data"
+            ],
+            [
+              "Componenten",
+              "Orthogonaal; lineaire combinaties met + en −",
+              "Additieve delen; vaak makkelijker te benoemen"
+            ],
+            [
+              "Doel",
+              "Maximale variantie behouden",
+              "Data reconstrueren met interpreteerbare delen"
+            ],
+            [
+              "Typisch gebruik",
+              "Dimensiereductie, ruis filteren, visualisatie",
+              "Onderwerpmodellering, aanbevelingen, audio/beeld-delen"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "NMF op tekst: onderwerpen uit nieuwsartikelen",
+          "runnable": true,
+          "source": "from sklearn.decomposition import NMF\nfrom sklearn.feature_extraction.text import TfidfVectorizer\n\ndocs = [\n    'voetbal wedstrijd doelpunt competitie trainer',\n    'voetbal transfer speler club kampioenschap',\n    'verkiezingen politiek partij minister parlement',\n    'politiek debat verkiezingen stemmen coalitie',\n]\nvec = TfidfVectorizer()\nX = vec.fit_transform(docs)\nfeatures = vec.get_feature_names_out()\n\nnmf = NMF(n_components=2, random_state=42, init='nndsvda', max_iter=500)\nW = nmf.fit_transform(X)\nH = nmf.components_\n\nfor topic, row in enumerate(H):\n    top = row.argsort()[::-1][:3]\n    print('onderwerp', topic + 1, ':', [features[i] for i in top])"
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=FgakZw6K1QQ\" target=\"_blank\" rel=\"noopener\">StatQuest: Principal Component Analysis (PCA), Step-by-Step (YouTube)</a></li><li>Maak het notebook van vorige week af.</li><li><a href=\"https://campus.datacamp.com/courses/unsupervised-learning-in-python/discovering-interpretable-features\" target=\"_blank\" rel=\"noopener\">Unsupervised Learning in Python: Discovering interpretable features — Chapter 4 (DataCamp)</a></li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Principal_components_case_study.ipynb\" target=\"_blank\" rel=\"noopener\">Principal_components_case_study.ipynb — Wiskunde achter PCA (case study)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Unsupervised%204.ipynb\" target=\"_blank\" rel=\"noopener\">Unsupervised 4 notebook (Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/cnn_articles.csv\" target=\"_blank\" rel=\"noopener\">cnn_articles.csv (dataset, Toepassing)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Wiskunde:</strong> werk Principal_components_case_study.ipynb door en maak het notebook van vorige week af.</li><li><strong>Toepassing:</strong> werk het notebook Unsupervised 4 door met cnn_articles.csv (NMF en interpreteerbare features).</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — features maken en interpreteren</li><li><a href=\"#/topic/data-features\">Data, features & labels</a> — de basis van je datamatrix</li><li><a href=\"#/topic/dot-products\">Dot products</a> — projecties en gelijkenis</li><li><a href=\"#/topic/week-16\">Week 16</a> — eigenwaarden, eigenvectoren en PCA</li><li><a href=\"#/topic/week-18\">Week 18</a> — mini-assessment opdracht 3</li></ul>"
+        }
+      ]
+    }
+  ]
+}

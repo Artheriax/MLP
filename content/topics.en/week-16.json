@@ -1,0 +1,148 @@
+{
+  "id": "week-16",
+  "chapter": "ch10",
+  "title": "Week 16 — Eigenvalues, eigenvectors & PCA",
+  "intro": "You learn what eigenvectors and eigenvalues are and how PCA extracts the most important components of your data from them.",
+  "keyPoints": [
+    "An <strong>eigenvector</strong> v of matrix A satisfies A·v = λ·v: the direction stays the same, only the length scales with λ (the <strong>eigenvalue</strong>).",
+    "<strong>PCA</strong> looks for directions of maximum variance: these are the eigenvectors of the covariance matrix, sorted by eigenvalue.",
+    "Steps: centre (and usually scale), compute the covariance matrix, eigendecompose (or use SVD), sort and project onto the top-k components.",
+    "The eigenvalue divided by the sum of all eigenvalues is the <strong>explained variance</strong>; choose k via cumulative variance (e.g. 90–95%) or a scree plot.",
+    "PCA is linear and unsupervised: it creates new combinations of features (not selection) and is sensitive to scale and outliers."
+  ],
+  "level": 3,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "Maths behind PCA: eigenvalues & eigenvectors",
+              "Unsupervised Learning 3 (PCA)"
+            ],
+            [
+              "You learn",
+              "Eigenvectors/eigenvalues and how PCA works under the hood",
+              "Apply PCA to marketing_campaign.csv and reduce dimensions"
+            ],
+            [
+              "Materials",
+              "ML_Week15.zip, slides PCA, video Eigenvectors and eigenvalues (3Blue1Brown)",
+              "Unsupervised_3 notebook, marketing_campaign.csv, DataCamp Unsupervised Learning Chapter 3"
+            ],
+            [
+              "Assignment",
+              "Work through the ML_Week15.zip notebook",
+              "Unsupervised 3 notebook with marketing_campaign.csv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Eigenvalues & eigenvectors",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>A matrix A maps vectors to vectors. For special vectors only the length changes, not the direction: these are called <strong>eigenvectors</strong>, and the scale factor is the matching <strong>eigenvalue</strong>.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "eigenvalue equation",
+          "latex": "A v = \\lambda v \\qquad\\Longleftrightarrow\\qquad (A - \\lambda I)v = 0",
+          "caption": "Non-trivial solutions exist when det(A − λI) = 0; that equation gives the eigenvalues."
+        },
+        {
+          "type": "text",
+          "html": "<p>In PCA, A is the <strong>covariance matrix</strong> of the (centred) data. That matrix is symmetric, so the eigenvectors are perpendicular and the eigenvalues are real and non-negative. Each eigenvector is a principal component (PC); its eigenvalue says how much variance that direction contains.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "covariance & explained variance",
+          "latex": "C = \\frac{1}{n-1}X^\\top X, \\qquad \\text{EV}_j = \\frac{\\lambda_j}{\\sum_i \\lambda_i}",
+          "caption": "X is centred (column mean 0); often X is standardised first as well."
+        }
+      ]
+    },
+    {
+      "title": "PCA in steps",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Step",
+            "What you do"
+          ],
+          "rows": [
+            [
+              "1. Scale",
+              "Centre each column (mean 0); scale to variance 1 (StandardScaler) if features have different units"
+            ],
+            [
+              "2. Covariance",
+              "Compute C = XᵀX/(n−1)"
+            ],
+            [
+              "3. Eigendecomposition",
+              "Compute eigenvalues and eigenvectors of C (or use the SVD of X)"
+            ],
+            [
+              "4. Sort & choose k",
+              "Sort by eigenvalue; choose k via cumulative explained variance (e.g. 95%) or a scree plot"
+            ],
+            [
+              "5. Project",
+              "Multiply X by the matrix of top-k eigenvectors → k new features (PC1 … PCk)"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<p>The first component (<strong>PC1</strong>) points in the direction of the largest spread; PC2 is perpendicular to PC1 and captures the largest remaining spread, and so on. PCA therefore creates linear combinations of the original features — sometimes hard to interpret.</p>"
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "PCA with scikit-learn: explained variance",
+          "runnable": true,
+          "source": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.decomposition import PCA\nfrom sklearn.preprocessing import StandardScaler\n\nX, y = load_breast_cancer(return_X_y=True)\nX_scaled = StandardScaler().fit_transform(X)\n\npca = PCA().fit(X_scaled)\ncum = pca.explained_variance_ratio_.cumsum()\n\nprint('original number of features:', X.shape[1])\nfor k in [1, 2, 5, 10]:\n    print(f'top {k:>2} components explain {cum[k-1]:.1%} of the variance')\n\npca2 = PCA(n_components=0.95)\nX_pca = pca2.fit_transform(X_scaled)\nprint('for 95% variance:', pca2.n_components_, 'components ->', X_pca.shape)"
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=PFDu9oVAE-g\" target=\"_blank\" rel=\"noopener\">Eigenvectors and eigenvalues | Chapter 14, Essence of linear algebra (3Blue1Brown, YouTube)</a></li><li><a href=\"https://campus.datacamp.com/courses/unsupervised-learning-in-python/decorrelating-your-data-and-dimension-reduction?ex=1\" target=\"_blank\" rel=\"noopener\">Unsupervised Learning in Python: Decorrelating your data and dimension reduction — Chapter 3 (DataCamp)</a></li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week15.zip\" target=\"_blank\" rel=\"noopener\">ML_Week15.zip — Maths behind PCA (eigenvalues and eigenvectors)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20PCA%202025.pdf\" target=\"_blank\" rel=\"noopener\">Slides – PCA (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Unsupervised_3.ipynb\" target=\"_blank\" rel=\"noopener\">Unsupervised_3.ipynb (Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/marketing_campaign.csv\" target=\"_blank\" rel=\"noopener\">marketing_campaign.csv (dataset, Application)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Maths:</strong> work through ML_Week15.zip (eigenvalues and eigenvectors) and review the PCA slides.</li><li><strong>Application:</strong> work through the Unsupervised 3 notebook with marketing_campaign.csv: scale the data, apply PCA and interpret the explained variance.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/data-features\">Data, features & labels</a> — scaling and features</li><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — preprocessing and scaling</li><li><a href=\"#/topic/dot-products\">Dot products</a> — projections and perpendicular directions</li><li><a href=\"#/topic/regularisatie\">Regularisation</a> — L2 penalty and small coefficients</li><li><a href=\"#/topic/week-15\">Week 15</a> — vectors, matrices and transformations</li><li><a href=\"#/topic/week-17\">Week 17</a> — PCA case study and NMF</li></ul>"
+        }
+      ]
+    }
+  ]
+}

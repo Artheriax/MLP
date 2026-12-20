@@ -1,0 +1,138 @@
+{
+  "id": "week-12",
+  "chapter": "ch10",
+  "title": "Week 12 — Time series components, audio & forecasting",
+  "intro": "You round off the time series material with an overview of components, features and forecasting, and finish the classification and regression assignments.",
+  "keyPoints": [
+    "Splitting components (trend, season, cycle, noise) helps you understand patterns, remove seasonality and build better features.",
+    "Feature engineering for time series: lags, rolling statistics, calendar and cyclic features, differences and Fourier terms.",
+    "Forecasting models: baseline, moving average, AR/ARIMA/SARIMA, regression/ML with lag features and gradient boosting.",
+    "Audio is a time series: amplitude samples at a fixed sampling rate; spectrogram and MFCCs are the main features.",
+    "Validate chronologically and beat the naive baseline; choose the metric that fits the task."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "All material of Machine Learning for Time Series Data in Python",
+              "Kaggle Time Series 3–6 & Regression Time Series 3"
+            ],
+            [
+              "You learn",
+              "Components, features, forecasting, audio and answering the 7 key questions",
+              "Apply seasonal patterns, holidays, time features and hybrid models"
+            ],
+            [
+              "Materials",
+              "DataCamp course + ML_Week11 notebook (finish classification & regression)",
+              "Regression_Time_Series_3 notebook, Kaggle lessons 3–6"
+            ],
+            [
+              "Assignment",
+              "Answer the 7 key questions below and finish the notebook",
+              "Regression Time Series 3 notebook and Kaggle exercises"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The 7 key questions answered",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Question",
+            "Short answer"
+          ],
+          "rows": [
+            [
+              "What are the components of a time series and how do you split them?",
+              "Trend, season, cycles and noise. Split them with decomposition (additive/multiplicative, classical or STL), filters/moving averages and differencing."
+            ],
+            [
+              "What is the advantage of splitting?",
+              "You understand what is happening, can remove seasonality, compare patterns and build more targeted features or forecasts."
+            ],
+            [
+              "Which features can you create and what are they for?",
+              "Lags (autoregression), rolling mean/std (trend & volatility), calendar (weekday, month, holidays), sin/cos (cyclic), differences (stationarity), Fourier terms (periodicity). Useful for forecasting, classification and regression."
+            ],
+            [
+              "What does forecasting mean and which models can you use?",
+              "Predicting future values. Baseline/naive, moving average, exponential smoothing, AR/ARIMA/SARIMA, regression with lag features, gradient boosting and deep learning (e.g. LSTM) with lots of data."
+            ],
+            [
+              "Why is audio time series data and what does it look like?",
+              "Audio is a sequence of amplitude samples at a fixed sampling rate (e.g. 44.1 kHz). You hear frequencies, but the model sees a sequence of numbers over time."
+            ],
+            [
+              "Which feature engineering is relevant for forecasting?",
+              "Lags, rolling/expanding statistics, calendar and cyclic features, differences and Fourier terms; always from the past only (no leakage)."
+            ],
+            [
+              "Which feature engineering is relevant for audio?",
+              "STFT/spectrogram, MFCCs (timbre), chroma (pitch classes), zero-crossing rate, spectral centroid/rolloff and tempo; nowadays often raw samples or spectrograms fed to a neural network."
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Can you explain these seven answers in your own words? Then you have the core of the course covered."
+        }
+      ]
+    },
+    {
+      "title": "Application: Kaggle lessons 3–6",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>The <a href=\"https://www.kaggle.com/learn/time-series\" target=\"_blank\" rel=\"noopener\">Kaggle Time Series course</a> continues with seasonal patterns, holidays, time series as features and hybrid models. Complete lessons 3 to 6 including the exercises.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p>In class the class was discussed that lets you walk through most modelling steps; the solution is in the folder <em>oplossingen van lesopdrachten</em>. Study that class so you can finish the notebook assignments independently.</p>"
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation</strong></p><ul><li><a href=\"https://app.datacamp.com/learn/courses/machine-learning-for-time-series-data-in-python\" target=\"_blank\" rel=\"noopener\">Machine Learning for Time Series Data in Python (DataCamp, full course) — answer the 7 key questions</a></li><li><a href=\"https://www.kaggle.com/learn/time-series\" target=\"_blank\" rel=\"noopener\">Kaggle Time Series course</a></li><li><a href=\"https://www.kaggle.com/code/ryanholbrook/seasonality\" target=\"_blank\" rel=\"noopener\">Kaggle: Seasonality (lessons 3 to 6 including exercises)</a></li><li>Study the OOP class from the lesson assignment solutions.</li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week11.zip\" target=\"_blank\" rel=\"noopener\">Same notebook as last week (ML_Week11.zip): finish the classification and regression assignments</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Regression_Time_Series_3.ipynb\" target=\"_blank\" rel=\"noopener\">Regression_Time_Series_3.ipynb (Application)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Maths:</strong> finish the ML_Week11.zip notebook (classification and regression assignments) and make sure you can answer the 7 key questions.</li><li><strong>Application:</strong> work through Regression_Time_Series_3.ipynb and complete Kaggle lessons 3 to 6 including exercises.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/timeseries-basics\">Time series: trend, season & stationarity</a></li><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — calendar, sin/cos, rolling and scaling</li><li><a href=\"#/topic/lagging\">Lagging</a> — the past as a feature</li><li><a href=\"#/topic/autocorrelation\">Autocorrelation: ACF & PACF</a></li><li><a href=\"#/topic/autoregression\">Autoregression: AR(p)</a></li><li><a href=\"#/topic/moving-average\">Moving average & ARIMA</a></li><li><a href=\"#/topic/spectral-analysis\">Spectral analysis</a> — Fourier and periodogram</li><li><a href=\"#/topic/spectrogram\">Spectrogram</a> — audio and frequencies over time</li></ul>"
+        }
+      ]
+    }
+  ]
+}

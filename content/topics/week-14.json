@@ -1,0 +1,200 @@
+{
+  "id": "week-14",
+  "chapter": "ch10",
+  "title": "Week 14 — Afstandsmaten & K-means clustering",
+  "intro": "Je leert de belangrijkste afstandsmaten kennen en hoe K-means zonder labels groepen in data vindt op basis van afstand.",
+  "keyPoints": [
+    "Een afstandsmaat bepaalt wat ‘dichtbij’ betekent; kies hem op basis van je datatype en <strong>schaal altijd je features</strong> vóór afstandsberekeningen.",
+    "<strong>Euclidisch</strong> (L2) = rechte lijn; <strong>Manhattan</strong> (L1) = blokafstand en robuuster voor uitschieters; <strong>Cosine</strong> = hoek/richting (tekst); <strong>Minkowski</strong> generaliseert met p.",
+    "<strong>K-means</strong>: kies k centra, wijs elk punt toe aan het dichtstbijzijnde centrum, verplaats centra naar het gemiddelde, herhaal tot convergentie.",
+    "Kies k met het <strong>elbow-principe</strong> (inertia) en de <strong>silhouette-score</strong>; K-means houdt van bolvormige, vergelijkbare clusters.",
+    "K-means is gevoelig voor schaal en uitschieters: gebruik <code>k-means++</code> en meerdere initialisaties (<code>n_init</code>)."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "Afstandsfuncties & clustering: K-means",
+              "Unsupervised Learning 1 (marketing_campaign)"
+            ],
+            [
+              "Je leert",
+              "Afstandsmaten kiezen, K-means uitvoeren en k beoordelen",
+              "Klantsegmenten ontdekken en interpreteren met K-means"
+            ],
+            [
+              "Materiaal",
+              "ML_Week13.zip (notebook), slides Distance metrics, interactieve HTML K-Means lab",
+              "Unsupervised_1 notebook, marketing_campaign.csv, DataCamp Unsupervised Learning Chapter 1"
+            ],
+            [
+              "Opdracht",
+              "Notebook afstandsmaten & clustering doorwerken",
+              "Unsupervised 1 notebook met marketing_campaign.csv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Afstandsmaten",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Veel ML-algoritmen (K-means, KNN, hiërarchische clustering, SVM met RBF) rekenen met afstanden. De gekozen maat bepaalt dus welke punten als ‘buren’ gelden.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "Euclidisch, Manhattan & Minkowski",
+          "latex": "d_{E}(x,y)=\\sqrt{\\sum_i (x_i-y_i)^2},\\quad d_{M}(x,y)=\\sum_i \\lvert x_i-y_i\\rvert,\\quad d_{p}(x,y)=\\left(\\sum_i \\lvert x_i-y_i\\rvert^p\\right)^{1/p}",
+          "caption": "p = 2 geeft Euclidisch, p = 1 geeft Manhattan; grotere p legt meer nadruk op de grootste afwijking."
+        },
+        {
+          "type": "formula",
+          "label": "cosinusafstand",
+          "latex": "d_{\\cos}(x,y) = 1 - \\frac{x\\cdot y}{\\lVert x\\rVert\\,\\lVert y\\rVert}",
+          "caption": "Kijkt naar de hoek tussen vectoren, niet naar lengte — populair bij tekst (TF-IDF)."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Maat",
+            "Intuïtie",
+            "Gebruik / let op"
+          ],
+          "rows": [
+            [
+              "Euclidisch (L2)",
+              "Rechte lijn tussen punten",
+              "Standaard voor numerieke data; schaal eerst; gevoelig voor uitschieters"
+            ],
+            [
+              "Manhattan (L1)",
+              "Afstand over een blokkenraster",
+              "Robuuster voor uitschieters; integer-achtige data"
+            ],
+            [
+              "Minkowski (p)",
+              "Familie met instelbare p",
+              "p = 1 of 2; p → ∞ geeft Chebyshev (maximale coördinatenafstand)"
+            ],
+            [
+              "Cosine",
+              "Verschil in richting",
+              "Tekst/embeddings; niet mengen met absolute grootte"
+            ],
+            [
+              "Correlatie",
+              "Verschil in patroonvorm na centreren",
+              "Tijdreeksen/expressiedata; schaalinvariant"
+            ],
+            [
+              "Hamming",
+              "Aantal posities dat verschilt",
+              "Categorische data/strings; geen numerieke afstand"
+            ],
+            [
+              "Jaccard",
+              "1 − |A∩B| / |A∪B|",
+              "Sets/booleaanse features (aanbevelingen, aanwezigheid)"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Schaal altijd (<code>StandardScaler</code> of <code>MinMaxScaler</code>) vóór afstandsberekeningen: anders domineert de feature met de grootste getallen (bijv. inkomen in euro’s vs. leeftijd in jaren)."
+        }
+      ]
+    },
+    {
+      "title": "K-means clustering",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>K-means</strong> verdeelt n punten in k clusters door de som van gekwadrateerde afstanden tot de clustercentra te minimaliseren. Het is unsupervised: er zijn geen labels nodig.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "K-means-doelfunctie (inertia)",
+          "latex": "J = \\sum_{j=1}^{k}\\sum_{x\\in C_j}\\lVert x-\\mu_j\\rVert^2",
+          "caption": "μ_j is het gemiddelde (centrum) van cluster C_j; J wordt ook wel de inertia genoemd."
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Algoritme:</strong> (1) kies k startcentra (k-means++, meerdere starts), (2) wijs elk punt toe aan het dichtstbijzijnde centrum, (3) verplaats elk centrum naar het gemiddelde van zijn punten, (4) herhaal 2–3 tot de toewijzingen niet meer veranderen.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "k kiezen / evalueren",
+            "Wat het doet"
+          ],
+          "rows": [
+            [
+              "Elbow-methode",
+              "Plot inertia (J) tegen k; zoek de ‘elleboog’ waar extra clusters weinig winst meer geven"
+            ],
+            [
+              "Silhouette-score",
+              "Per punt: hoe dicht bij eigen cluster vs. dichtstbijzijnde andere cluster; dichter bij 1 = beter gescheiden"
+            ],
+            [
+              "Inertia",
+              "Altijd lager bij grotere k — gebruik het niet los om k te kiezen"
+            ],
+            [
+              "Beperkingen",
+              "Niet-bolvormige clusters, verschillende dichtheden, uitschieters en categorische data gaan slecht; k moet vooraf gekozen"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "K-means met elbow-inertia en silhouette",
+          "runnable": true,
+          "source": "from sklearn.cluster import KMeans\nfrom sklearn.datasets import make_blobs\nfrom sklearn.metrics import silhouette_score\nfrom sklearn.preprocessing import StandardScaler\n\nX, _ = make_blobs(n_samples=300, centers=3, cluster_std=0.8, random_state=42)\nX = StandardScaler().fit_transform(X)\n\nfor k in [2, 3, 4, 5]:\n    km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(X)\n    print(f'k={k}: inertia={km.inertia_:8.1f}  silhouette={silhouette_score(X, km.labels_):.3f}')"
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding</strong></p><ul><li><a href=\"https://medium.com/data-science/importance-of-distance-metrics-in-machine-learning-modelling-e51395ffe60d\" target=\"_blank\" rel=\"noopener\">Lees en vat samen: Importance of Distance Metrics in Machine Learning Modelling (Medium)</a></li><li><a href=\"https://www.linkedin.com/pulse/9-distance-measures-data-science-hrishikesh-h/\" target=\"_blank\" rel=\"noopener\">Lees en vat samen: 9 Distance Measures in Data Science (LinkedIn)</a></li><li><a href=\"https://campus.datacamp.com/courses/unsupervised-learning-in-python/clustering-for-dataset-exploration?ex=1\" target=\"_blank\" rel=\"noopener\">Unsupervised Learning in Python: Clustering for Dataset Exploration — Chapter 1 (DataCamp)</a></li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week13.zip\" target=\"_blank\" rel=\"noopener\">ML_Week13.zip — Notebook: Afstandfuncties en clustering</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Distance%20metrics.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Afstandsfuncties &amp;amp; Clustering (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Distance%20Metrics%20&amp;%20Clustering%20Lab.html\" target=\"_blank\" rel=\"noopener\">Interactieve HTML: K-Means &amp;amp; Distance metrics lab</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Unsupervised_1.ipynb\" target=\"_blank\" rel=\"noopener\">Unsupervised_1.ipynb (Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/marketing_campaign.csv\" target=\"_blank\" rel=\"noopener\">marketing_campaign.csv (dataset, Toepassing)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Wiskunde:</strong> lees de twee artikelen en maak een korte samenvatting van wat je leerde; werk het notebook ML_Week13.zip (afstandfuncties en clustering) door.</li><li><strong>Toepassing:</strong> werk het notebook Unsupervised 1 door met marketing_campaign.csv.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/ml-types\">De drie soorten machine learning</a> — waar clustering thuishoort</li><li><a href=\"#/topic/data-features\">Data, features & labels</a> — schalen en featuretypen</li><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — scaling en preprocessing</li><li><a href=\"#/topic/dot-products\">Dot products</a> — de basis van cosine-similariteit</li><li><a href=\"#/topic/week-15\">Week 15</a> — hiërarchische clustering en t-SNE</li></ul>"
+        }
+      ]
+    }
+  ]
+}

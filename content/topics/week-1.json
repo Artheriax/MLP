@@ -1,0 +1,199 @@
+{
+  "id": "week-1",
+  "chapter": "ch10",
+  "title": "Week 1 — Intro tot ML, lineaire regressie & logistic regression",
+  "intro": "Je eerste week zet het fundament: het ML-landschap, lineaire regressie als eerste modelsoort en logistic regression in de praktijk.",
+  "keyPoints": [
+    "Machine learning leert regels uit voorbeelden; <strong>supervised learning</strong> gebruikt gelabelde data (X en y).",
+    "Lineaire regressie voorspelt een getal met \\( \\hat{y} = b_0 + b_1 x_1 + \\dots + b_p x_p \\) en traint door de fout (meestal MSE) zo klein mogelijk te maken.",
+    "Sterk als snelle, uitlegbare <strong>baseline</strong>; zwak bij niet-lineaire verbanden, outliers en extrapoleren.",
+    "Logistic regression is ondanks de naam een <strong>classifier</strong>: lineaire score → sigmoid → kans → klasse bij drempel 0,5.",
+    "Evalueer regressie met MSE/RMSE/MAE/R² en classificatie met precision/recall/F1 — altijd op een <strong>testset</strong>."
+  ],
+  "level": 1,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "Intro to ML, lineaire regressie, loss & metrics",
+              "Logistic regression toepassen op fraudedata"
+            ],
+            [
+              "Je leert",
+              "Wat ML is, hoe lineaire regressie werkt en hoe je de fout meet",
+              "Een classifier trainen, kansen interpreteren en een onevenwichtige dataset aanpakken"
+            ],
+            [
+              "Materiaal",
+              "Loss & Metrics notebook (opgaven 1 & 2), slides Intro to ML en Linear Regression",
+              "Logistic Regression notebook + creditcard.csv"
+            ],
+            [
+              "Opdracht",
+              "Maak een pagina ‘Machine learning soorten’ en werk lineaire regressie uit",
+              "Logistic Regression notebook doorwerken"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Lineaire regressie: een getal voorspellen",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Lineaire regressie past een rechte lijn (of hypervlak) door de data: elke feature telt met een gewicht mee. Je gebruikt het voor continue uitkomsten zoals prijs, temperatuur of vraag.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "lineaire regressie",
+          "latex": "\\hat{y} = b_0 + b_1 x_1 + b_2 x_2 + \\dots + b_p x_p = w \\cdot x + b",
+          "caption": "b₀ is het intercept (waarde als alle x = 0); b₁ … bₚ zijn de hellingen per feature."
+        },
+        {
+          "type": "text",
+          "html": "<p>Trainen = de lijn kiezen die de fout op de trainingsdata minimaliseert. Bij gewone kleinste kwadraten is dat de som van gekwadrateerde residuen.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "MSE-loss",
+          "latex": "L(w,b) = \\frac{1}{n}\\sum_{i=1}^{n}\\left(y_i - \\hat{y}_i\\right)^2",
+          "caption": "Hoe kleiner de MSE, hoe dichter de voorspellingen bij de echte waarden."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Smaken",
+            "Wat het is",
+            "Wanneer"
+          ],
+          "rows": [
+            [
+              "Enkelvoudig",
+              "Eén feature: \\( \\hat{y} = b_0 + b_1 x \\)",
+              "Snel overzicht of baseline"
+            ],
+            [
+              "Meervoudig",
+              "Meerdere features tegelijk (meervoudige regressie)",
+              "Praktijk: veel kenmerken per voorbeeld"
+            ],
+            [
+              "Polynomiaal",
+              "Voegt x², x³ … toe als extra features",
+              "Lichte kromming in de data"
+            ],
+            [
+              "Ridge / Lasso",
+              "Straft grote coëfficiënten (L2 / L1)",
+              "Veel features of dreigende overfitting"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Sterk",
+            "Zwak"
+          ],
+          "rows": [
+            [
+              "Snel en eenvoudig te trainen",
+              "Kan alleen lineaire verbanden leren"
+            ],
+            [
+              "Coëfficiënten zijn goed uitlegbaar",
+              "Gevoelig voor outliers"
+            ],
+            [
+              "Goede baseline met weinig data",
+              "Extrapoleert slecht buiten het databereik"
+            ],
+            [
+              "Werkt prima met veel features",
+              "Multicollineariteit maakt coëfficiënten onbetrouwbaar"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Metriek",
+            "Betekenis"
+          ],
+          "rows": [
+            [
+              "MSE",
+              "Gemiddelde gekwadrateerde fout — straft grote uitschieters zwaar"
+            ],
+            [
+              "RMSE",
+              "√MSE — fout in dezelfde eenheid als y"
+            ],
+            [
+              "MAE",
+              "Gemiddelde absolute fout — robuuster voor uitschieters"
+            ],
+            [
+              "R²",
+              "Deel van de variantie dat het model verklaart (1 = perfect, 0 = niet beter dan het gemiddelde)"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Lineaire regressie in scikit-learn",
+          "runnable": true,
+          "source": "from sklearn.datasets import load_diabetes\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import mean_squared_error, r2_score\n\nX, y = load_diabetes(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, random_state=42)\n\nmodel = LinearRegression().fit(X_train, y_train)\npred = model.predict(X_test)\n\nprint('intercept b0:', round(model.intercept_, 3))\nprint('eerste 3 hellingen:', [round(w, 3) for w in model.coef_[:3]])\nprint('RMSE:', round(mean_squared_error(y_test, pred) ** 0.5, 3))\nprint('R2  :', round(r2_score(y_test, pred), 3))"
+        },
+        {
+          "type": "text",
+          "html": "<p>Van lijn naar klasse: <strong>logistic regression</strong> gebruikt dezelfde lineaire score \\( w \\cdot x + b \\), maar duwt die door de sigmoid naar een kans tussen 0 en 1. Bij fraudedetectie is de positieve klasse zeldzaam: accuracy misleidt, kijk naar precision, recall en F1.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "key",
+          "html": "Opdracht na de les: maak een overzichtspagina ‘Machine learning soorten’ en vul <strong>lineaire regressie</strong> in — wat het is, welke smaken er zijn, hoe het traint, de formule, sterke/zwakke punten en welke metrics je gebruikt."
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding</strong></p><ul><li><a href=\"https://campus.datacamp.com/courses/linear-classifiers-in-python/loss-functions\" target=\"_blank\" rel=\"noopener\">Linear Classifiers in Python: Loss functions (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/linear-classifiers-in-python/logistic-regression-3\" target=\"_blank\" rel=\"noopener\">Linear Classifiers in Python: Logistic Regression (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/linear-classifiers-in-python/applying-logistic-regression-and-svm\" target=\"_blank\" rel=\"noopener\">Linear Classifiers in Python: Applying logistic regression and SVM (DataCamp)</a></li><li><a href=\"https://www.datacamp.com/groups/shared_links/f0ab464f549d23d757af9e235a7219e05c9b2a51def85cc81d588762cab0a97b\" target=\"_blank\" rel=\"noopener\">Datacamp-link van de groep</a></li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week01.zip\" target=\"_blank\" rel=\"noopener\">Uitleg Loss &amp; Metrics Notebook (ML_Week01.zip) — alleen opgaven 1 en 2</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Intro%20to%20ML.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Intro to ML (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lineaire%20Regressie%20Updated.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Linear Regression (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/logistic_regression.ipynb\" target=\"_blank\" rel=\"noopener\">Logistic Regression notebook (Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/creditcard.csv\" target=\"_blank\" rel=\"noopener\">creditcard.csv (dataset, Toepassing)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Na de les:</strong> maak een webpagina of Word-document ‘Machine learning soorten’ en werk de eerste soort <strong>Lineaire Regressie</strong> uit: wat het is, welke smaken er zijn, hoe het model traint, de formule, sterke en zwakke punten en welke metrics je gebruikt.</li><li><strong>Wiskunde:</strong> maak alleen opgaven 1 en 2 van het Loss & Metrics notebook.</li><li><strong>Toepassing:</strong> werk het Logistic Regression notebook door met creditcard.csv.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/ml-basics\">Wat is machine learning?</a> — definitie en wanneer je ML inzet</li><li><a href=\"#/topic/ml-types\">De drie soorten machine learning</a> — supervised, unsupervised en reinforcement</li><li><a href=\"#/topic/regression-metrics\">Metrics bij regressie</a> — MSE, RMSE, MAE en R² met formules</li><li><a href=\"#/topic/loss-functions\">Loss functies</a> — waarom fitten optimaliseren is</li><li><a href=\"#/topic/logistic-regression\">Logistic regression</a> — waarom het een classifier is</li><li><a href=\"#/topic/kansen-sigmoid\">Kansen & de sigmoid</a> — van score naar kans</li><li><a href=\"#/topic/classification-metrics\">Metrics bij classificatie</a> — accuracy, precision, recall en F1</li></ul>"
+        }
+      ]
+    }
+  ]
+}

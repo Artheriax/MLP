@@ -1,0 +1,106 @@
+{
+  "id": "week-7",
+  "chapter": "ch10",
+  "title": "Week 7 — Assessment portfolio-opdracht 1",
+  "intro": "Deze week staat in het teken van het assessment van de eerste portfolio-opdracht: herhaal de stof en oefen met de vragenlijst.",
+  "keyPoints": [
+    "Deze week: <strong>assessment van portfolio-opdracht 1</strong> — beheers alle onderdelen.",
+    "Gebruik <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Vragenlijst_blok1.pdf\" target=\"_blank\" rel=\"noopener\">Vragenlijst blok 1</a> om je voor te bereiden op het assessment en de individuele beoordeling aan het einde van het semester.",
+    "Zorg dat je antwoorden niet alleen kent, maar ze ook kunt uitleggen en toepassen in code.",
+    "Herhaal vooral: data & workflow, loss & metrics, logistic regression, regularisatie, bomen en bias-variance."
+  ],
+  "level": 1,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wat"
+          ],
+          "rows": [
+            [
+              "Voorbereiding",
+              "Beheers alle onderdelen van portfolio-opdracht 1; oefen met Vragenlijst blok 1"
+            ],
+            [
+              "Materiaal",
+              "Vragenlijst blok 1 (PDF); assessment opdracht 1 tijdens de les"
+            ],
+            [
+              "Resultaat",
+              "Assessment portfolio-opdracht 1 afgelegd"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Checklist: dit moet je kunnen",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Onderwerp",
+            "Kun je uitleggen / doen?"
+          ],
+          "rows": [
+            [
+              "ML-basics & soorten",
+              "Supervised vs. unsupervised vs. reinforcement; regressie vs. classificatie; train/test-split en generaliseren"
+            ],
+            [
+              "Data & workflow",
+              "X en y, features, schalen, fit → predict → score; overfitting vs. underfitting"
+            ],
+            [
+              "Loss & metrics",
+              "MSE, RMSE, MAE, R²; accuracy, precision, recall, F1 en confusion matrix; waarom accuracy misleidt bij scheve klassen"
+            ],
+            [
+              "Logistic regression",
+              "Lineaire score → sigmoid → kans → drempel; regularisatie met C, L1/L2; schalen"
+            ],
+            [
+              "Bomen & bias-variance",
+              "Split kiezen met Gini/entropy; max_depth; bias² + variantie + ruis; bagging, random forest en boosting"
+            ],
+            [
+              "Praktisch",
+              "Een notebook lezen, aanpassen en de uitkomsten interpreteren"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Zo pak je de voorbereiding aan",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li>Loop <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Vragenlijst_blok1.pdf\" target=\"_blank\" rel=\"noopener\">Vragenlijst blok 1</a> vraag voor vraag door en noteer per vraag het bijbehorende onderwerp op deze site.</li><li>Leg elke formule in eigen woorden uit (bijv. wat C doet en wat regularisatie met train- en testscores doet).</li><li>Oefen met korte codefragmenten: een model fitten, voorspellen, scoren en een metric berekenen.</li><li>Maak een spiekbriefje met de kernpunten per onderwerp en test jezelf zonder aantekeningen.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding &amp; materiaal</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Vragenlijst_blok1.pdf\" target=\"_blank\" rel=\"noopener\">Vragenlijst blok 1 (PDF) — oefenvragen voor het assessment</a></li><li>Portfolio-opdracht 1: je eigen uitwerking en notebook</li><li>Assessment opdracht 1: wordt tijdens de les afgenomen</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/ml-basics\">Wat is machine learning?</a> · <a href=\"#/topic/ml-types\">Soorten ML</a></li><li><a href=\"#/topic/ml-workflow-basics\">De ML-workflow</a> · <a href=\"#/topic/data-features\">Data, features & labels</a></li><li><a href=\"#/topic/loss-functions\">Loss functies</a> · <a href=\"#/topic/regression-metrics\">Regressiemetrics</a> · <a href=\"#/topic/classification-metrics\">Classificatiemetrics</a></li><li><a href=\"#/topic/logistic-regression\">Logistic regression</a> · <a href=\"#/topic/regularisatie\">Regularisatie</a></li><li><a href=\"#/topic/decision-trees\">Decision trees</a> · <a href=\"#/topic/bias-variance\">Bias-variance</a></li><li><a href=\"#/topic/faq\">FAQ</a> — snelle antwoorden op veelgestelde vragen</li></ul>"
+        }
+      ]
+    }
+  ]
+}

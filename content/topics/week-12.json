@@ -1,0 +1,138 @@
+{
+  "id": "week-12",
+  "chapter": "ch10",
+  "title": "Week 12 — Tijdreekscomponenten, audio & forecasting",
+  "intro": "Je rondt de tijdreeksstof af met een overzicht van componenten, features en forecasting, en maakt de classificatie- en regressieopdrachten af.",
+  "keyPoints": [
+    "Componenten (trend, seizoen, cyclus, ruis) opsplitsen helpt patronen te begrijpen, seizoen te verwijderen en betere features te maken.",
+    "Feature engineering voor tijdreeksen: lags, rolling statistics, kalender- en cyclische features, verschillen en Fourier-termen.",
+    "Forecasting-modellen: baseline, moving average, AR/ARIMA/SARIMA, regressie/ML met lag-features en gradient boosting.",
+    "Audio is een tijdreeks: amplitude-samples op vaste samplefrequentie; spectrogram en MFCC's zijn de belangrijkste features.",
+    "Valideer chronologisch en versla de naïeve baseline; kies de metric die bij de taak past."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "Alle stof van Machine Learning for Time Series Data in Python",
+              "Kaggle Time Series 3–6 & Regression Time Series 3"
+            ],
+            [
+              "Je leert",
+              "Componenten, features, forecasting, audio en de 7 kernvragen beantwoorden",
+              "Seizoenspatronen, holidays, tijdsfeatures en hybride modellen toepassen"
+            ],
+            [
+              "Materiaal",
+              "DataCamp-cursus + ML_Week11 notebook (classificatie & regressie afmaken)",
+              "Regression_Time_Series_3 notebook, Kaggle lessons 3–6"
+            ],
+            [
+              "Opdracht",
+              "Beantwoord de 7 kernvragen hieronder en maak het notebook af",
+              "Regression Time Series 3 notebook en Kaggle-exercises"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "De 7 kernvragen beantwoord",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Vraag",
+            "Kort antwoord"
+          ],
+          "rows": [
+            [
+              "Wat zijn de componenten van een tijdreeks en hoe splits je ze op?",
+              "Trend, seizoen, cycli en ruis. Opsplitsen kan met decompositie (additief/multiplicatief, klassiek of STL), filters/moving averages en differentiëren."
+            ],
+            [
+              "Wat is het voordeel van opsplitsen?",
+              "Je begrijpt wat er gebeurt, kunt seizoen verwijderen, patronen vergelijken en gerichtere features of forecasts maken."
+            ],
+            [
+              "Welke features kun je maken en waarvoor?",
+              "Lags (autoregressie), rolling mean/std (trend & volatiliteit), kalender (weekdag, maand, feestdagen), sin/cos (cyclisch), verschillen (stationair), Fourier-termen (periodiciteit). Nuttig voor forecasting, classificatie en regressie."
+            ],
+            [
+              "Wat betekent forecasting en welke modellen kun je gebruiken?",
+              "Toekomstige waarden voorspellen. Baseline/naïef, moving average, exponentiële smoothing, AR/ARIMA/SARIMA, regressie met lag-features, gradient boosting en deep learning (bijv. LSTM) bij veel data."
+            ],
+            [
+              "Waarom is audio tijdreeksdata en hoe ziet het eruit?",
+              "Audio is een reeks amplitude-samples op een vaste samplefrequentie (bijv. 44,1 kHz). Je hoort frequenties, maar het model ziet een getallenreeks in de tijd."
+            ],
+            [
+              "Welke feature engineering is relevant voor forecasting?",
+              "Lags, rolling/expanding statistieken, kalender- en cyclische features, verschillen en Fourier-termen; altijd alleen uit het verleden (geen leakage)."
+            ],
+            [
+              "Welke feature engineering is relevant voor audio?",
+              "STFT/spectrogram, MFCC's (timbre), chroma (toonhoogteklassen), zero-crossing rate, spectral centroid/rolloff en tempo; tegenwoordig vaak ruwe samples of spectrogrammen naar een neuraal netwerk."
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Ken je deze zeven antwoorden in eigen woorden? Dan heb je de kern van de cursus te pakken."
+        }
+      ]
+    },
+    {
+      "title": "Toepassing: Kaggle lessons 3–6",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>De <a href=\"https://www.kaggle.com/learn/time-series\" target=\"_blank\" rel=\"noopener\">Kaggle Time Series-course</a> gaat verder met seizoenspatronen (seasonality), feestdagen (holidays), tijdreeksen als features en hybride modellen. Maak de lessen 3 t/m 6 inclusief de exercises.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p>In de les is de klasse besproken waarmee je de meeste stappen van het modelleren kunt doorlopen; de oplossing staat in de map <em>oplossingen van lesopdrachten</em>. Bestudeer die klasse zodat je de notebook-opdrachten zelfstandig kunt afronden.</p>"
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding</strong></p><ul><li><a href=\"https://app.datacamp.com/learn/courses/machine-learning-for-time-series-data-in-python\" target=\"_blank\" rel=\"noopener\">Machine Learning for Time Series Data in Python (DataCamp, hele cursus) — beantwoord de 7 kernvragen</a></li><li><a href=\"https://www.kaggle.com/learn/time-series\" target=\"_blank\" rel=\"noopener\">Kaggle Time Series course</a></li><li><a href=\"https://www.kaggle.com/code/ryanholbrook/seasonality\" target=\"_blank\" rel=\"noopener\">Kaggle: Seasonality (lessons 3 t/m 6 inclusief exercises)</a></li><li>Bestudeer de OOP-klasse uit de oplossingen van de lesopdrachten.</li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week11.zip\" target=\"_blank\" rel=\"noopener\">Zelfde notebook als vorige week (ML_Week11.zip): maak de classificatie- en regressieopdrachten af</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Regression_Time_Series_3.ipynb\" target=\"_blank\" rel=\"noopener\">Regression_Time_Series_3.ipynb (Toepassing)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Wiskunde:</strong> maak het notebook ML_Week11.zip af (classificatie- en regressieopdrachten) en zorg dat je de 7 kernvragen kunt beantwoorden.</li><li><strong>Toepassing:</strong> werk Regression_Time_Series_3.ipynb door en maak Kaggle lessons 3 t/m 6 inclusief exercises.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/timeseries-basics\">Tijdreeksen: trend, seizoen & stationariteit</a></li><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — kalender, sin/cos, rolling en scaling</li><li><a href=\"#/topic/lagging\">Lagging</a> — het verleden als feature</li><li><a href=\"#/topic/autocorrelation\">Autocorrelatie: ACF & PACF</a></li><li><a href=\"#/topic/autoregression\">Autoregressie: AR(p)</a></li><li><a href=\"#/topic/moving-average\">Moving average & ARIMA</a></li><li><a href=\"#/topic/spectral-analysis\">Spectrale analyse</a> — Fourier en periodogram</li><li><a href=\"#/topic/spectrogram\">Spectrogram</a> — audio en frequenties in de tijd</li></ul>"
+        }
+      ]
+    }
+  ]
+}

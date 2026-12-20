@@ -1,0 +1,113 @@
+{
+  "id": "week-13",
+  "chapter": "ch10",
+  "title": "Week 13 — Mini-assessments block 2",
+  "intro": "This week tests the material of block 2; use the question list as a checklist and revise the key concepts.",
+  "keyPoints": [
+    "This week: <strong>mini-assessments (block 2)</strong>.",
+    "Use <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Vragenlijst_blok2.pdf\" target=\"_blank\" rel=\"noopener\">Question list block 2</a> to prepare for the mini-assessments and the individual review at the end of the semester.",
+    "Revise especially: cross-validation &amp; hyperparameters, model choice/ensembles and time series (components, moving averages, Fourier, features, forecasting).",
+    "Practise explaining and writing short code snippets, not just reading."
+  ],
+  "level": 1,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "What"
+          ],
+          "rows": [
+            [
+              "Preparation",
+              "Go through Question list block 2; revise the topics of block 2"
+            ],
+            [
+              "In class",
+              "Mini-assessments block 2"
+            ],
+            [
+              "Materials",
+              "Question list block 2 (PDF) + earlier notebooks and slides"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Checklist block 2",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Topic",
+            "Key questions to test yourself",
+            "On this site"
+          ],
+          "rows": [
+            [
+              "Cross-validation & tuning",
+              "Why k-fold? What is data leakage? Parameters vs. hyperparameters; GridSearchCV in a Pipeline",
+              "<a href=\"#/topic/cross-validation\">Cross-validation</a>"
+            ],
+            [
+              "Model choice & ensembles",
+              "When linear vs. tree vs. SVM? Bagging vs. boosting; what does XGBoost do?",
+              "<a href=\"#/topic/vergelijking\">LR vs. SVM</a>, <a href=\"#/topic/bagging-random-forests\">bagging</a>, <a href=\"#/topic/boosting\">boosting</a>"
+            ],
+            [
+              "Time series basics",
+              "Trend, season, noise; stationarity; chronological splitting; moving average",
+              "<a href=\"#/topic/timeseries-basics\">Time series</a>, <a href=\"#/topic/moving-average\">moving average</a>"
+            ],
+            [
+              "Fourier & spectrogram",
+              "What does the FFT do? Resolution and Nyquist; when a spectrogram? How do you read peaks?",
+              "<a href=\"#/topic/spectral-analysis\">Spectral analysis</a>, <a href=\"#/topic/spectrogram\">spectrogram</a>"
+            ],
+            [
+              "Features & forecasting",
+              "Lags, rolling, calendar, sin/cos; AR/MA/ARIMA; TimeSeriesSplit; beat the baseline",
+              "<a href=\"#/topic/feature-engineering\">Feature engineering</a>, <a href=\"#/topic/lagging\">lagging</a>, <a href=\"#/topic/autoregression\">AR</a>, <a href=\"#/topic/autocorrelation\">ACF/PACF</a>"
+            ],
+            [
+              "Regression metrics",
+              "RMSE vs. MAE vs. R²; when to use which metric?",
+              "<a href=\"#/topic/regression-metrics\">Regression metrics</a>"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How to prepare",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li>Go through <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Vragenlijst_blok2.pdf\" target=\"_blank\" rel=\"noopener\">Question list block 2</a> question by question and mark what you cannot yet explain fluently.</li><li>Revise the key points box for each topic on this site and rerun the corresponding code examples if needed.</li><li>Practise the 7 key questions from <a href=\"#/topic/week-12\">week 12</a> out loud or on paper.</li><li>Ask for feedback on your portfolio assignment 2 and make sure you can justify the choices you made.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation &amp; materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Vragenlijst_blok2.pdf\" target=\"_blank\" rel=\"noopener\">Question list block 2 (PDF) — practice questions for the mini-assessments and individual review</a></li><li>Revise the slides and notebooks of weeks 8 to 12.</li><li>Portfolio assignment 2: your own solution and justification</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/cross-validation\">Cross-validation</a> · <a href=\"#/topic/regression-metrics\">Regression metrics</a></li><li><a href=\"#/topic/timeseries-basics\">Time series</a> · <a href=\"#/topic/moving-average\">Moving average</a></li><li><a href=\"#/topic/spectral-analysis\">Spectral analysis</a> · <a href=\"#/topic/spectrogram\">Spectrogram</a></li><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> · <a href=\"#/topic/lagging\">Lagging</a> · <a href=\"#/topic/autocorrelation\">ACF/PACF</a> · <a href=\"#/topic/autoregression\">AR</a></li><li><a href=\"#/topic/boosting\">Boosting</a> · <a href=\"#/topic/bagging-random-forests\">Bagging & random forests</a> · <a href=\"#/topic/vergelijking\">LR vs. SVM</a></li></ul>"
+        }
+      ]
+    }
+  ]
+}

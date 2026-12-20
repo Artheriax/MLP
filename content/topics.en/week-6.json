@@ -1,0 +1,163 @@
+{
+  "id": "week-6",
+  "chapter": "ch10",
+  "title": "Week 6 — Model choices, ensembles & XGBoost",
+  "intro": "You learn to compare models on pros and cons, combine ensembles and use XGBoost as a powerful gradient-boosting implementation.",
+  "keyPoints": [
+    "Choose your model based on data shape, interpretability and performance — not on autopilot.",
+    "<strong>Bagging</strong> lowers variance (parallel, many trees), <strong>boosting</strong> lowers bias (sequential, repairing errors); ensembles often beat a single model.",
+    "<strong>XGBoost</strong> is a fast, regularised gradient-boosting implementation: strong on tabular data, with regularisation and early stopping.",
+    "Main XGBoost knobs: <code>n_estimators</code>, <code>learning_rate</code>, <code>max_depth</code>, <code>subsample</code>, <code>colsample_bytree</code> and <code>reg_lambda</code>.",
+    "Compare fairly with the same splits and metric (cross-validation) and keep preprocessing inside a pipeline."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "Pros and cons of models & model choices",
+              "Ensembles & XGBoost"
+            ],
+            [
+              "You learn",
+              "When do you choose linear regression, logistic regression, a tree, SVM or an ensemble?",
+              "Train, tune and apply XGBoost alongside Random Forest and Gradient Boosting"
+            ],
+            [
+              "Materials",
+              "Model choices notebook, slides Ensembling & Model selection",
+              "XGBoost slides, Ensembles & XGBoost notebook, creditcard.csv"
+            ],
+            [
+              "Assignment",
+              "Go through the Model choices notebook",
+              "Ensembles & XGBoost notebook with creditcard.csv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Model choice in one table",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>No model wins every time. Use this table as a starting point and then validate with cross-validation.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Model",
+            "How it works",
+            "Strengths",
+            "Weaknesses / watch out"
+          ],
+          "rows": [
+            [
+              "Linear regression",
+              "Straight line/hyperplane for a number",
+              "Fast, interpretable, good baseline",
+              "Linear only, sensitive to outliers"
+            ],
+            [
+              "Logistic regression",
+              "Linear score → sigmoid → class",
+              "Fast, gives probabilities, interpretable",
+              "Linear boundary; scale features when regularising"
+            ],
+            [
+              "Decision tree",
+              "Series of if/else splits",
+              "Easy to explain, captures non-linearity",
+              "Overfits quickly without max_depth/min_samples_leaf"
+            ],
+            [
+              "SVM (RBF)",
+              "Maximum margin in transformed space",
+              "Strong on small/medium datasets and non-linear boundaries",
+              "Scale-sensitive, slower on big data, hard to interpret"
+            ],
+            [
+              "Random forest",
+              "Many trees on bootstrap + feature subsets",
+              "Robust, little tuning, OOB score",
+              "Less interpretable, large model"
+            ],
+            [
+              "Gradient boosting / XGBoost",
+              "Trees one after another on residual errors",
+              "Often top on tabular data, captures complex patterns",
+              "Overfits without tuning/early stopping"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "For text and very high-dimensional sparse data a linear model (logistic regression / LinearSVC) is often surprisingly strong; for tabular data with non-linear interactions ensembles win."
+        }
+      ]
+    },
+    {
+      "title": "Ensembles & XGBoost",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>An <strong>ensemble</strong> combines several models. <strong>Bagging</strong> (Random Forest) trains in parallel and lowers variance; <strong>boosting</strong> (AdaBoost, Gradient Boosting, XGBoost) trains sequentially and lowers bias; <strong>stacking</strong> learns a meta-model that combines the predictions.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "XGBoost objective",
+          "latex": "\\mathcal{L} = \\sum_i \\ell(y_i,\\hat{y}_i) + \\sum_k \\Omega(f_k), \\qquad \\Omega(f) = \\gamma T + \\tfrac{1}{2}\\lambda\\lVert w\\rVert^2",
+          "caption": "XGBoost penalises both the number of leaves T and the size of leaf weights w (L2)."
+        },
+        {
+          "type": "text",
+          "html": "<p>XGBoost is an optimised gradient-boosting implementation: it uses second-order information (gradient and Hessian), regularisation, parallel splits and handles missing values smartly. Start with a <code>learning_rate</code> of 0.05–0.1 and <code>n_estimators</code> with early stopping; then tune <code>max_depth</code> (3–8), <code>subsample</code> and <code>colsample_bytree</code>.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Always use a validation set or cross-validation with early stopping: the ideal number of trees differs per dataset. Too many trees with a high learning rate overfits."
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation</strong></p><ul><li>Make sure you know the theory of: linear regression, logistic regression, decision trees, SVM and ensembles (Random Forest and Gradient Boost).</li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-with-tree-based-models-in-python/the-bias-variance-tradeoff?ex=9\" target=\"_blank\" rel=\"noopener\">Ensemble Learning (DataCamp, Bias-Variance Tradeoff ex=9)</a></li><li><a href=\"https://campus.datacamp.com/courses/extreme-gradient-boosting-with-xgboost/classification-with-xgboost\" target=\"_blank\" rel=\"noopener\">Extreme Gradient Boosting with XGBoost: Classification with XGBoost (DataCamp)</a></li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Modelkeuzes.ipynb\" target=\"_blank\" rel=\"noopener\">Model choices notebook</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Ensembling%20in%20machine%20learning.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Ensembling in machine learning (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Machine_Learning_Model_Selection_Scenarios1.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Machine Learning Model Selection Scenarios (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/XGBoost.pptx\" target=\"_blank\" rel=\"noopener\">Slides – XGBoost (PPTX, Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Ensembles_and_XGboost_24_25_week_6.ipynb\" target=\"_blank\" rel=\"noopener\">Ensembles &amp; XGBoost notebook (Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/creditcard.csv\" target=\"_blank\" rel=\"noopener\">creditcard.csv (dataset, Application)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Maths:</strong> go through the Model choices notebook and the slides on ensembling and model selection.</li><li><strong>Application:</strong> work through the Ensembles &amp; XGBoost notebook with creditcard.csv.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/vergelijking\">LR vs. SVM & the SGDClassifier</a> — choice table and hyperparameters</li><li><a href=\"#/topic/bagging-random-forests\">Bagging & random forests</a> — parallel ensembles</li><li><a href=\"#/topic/boosting\">Boosting</a> — AdaBoost, gradient boosting and XGBoost</li><li><a href=\"#/topic/bias-variance\">Bias-variance tradeoff</a> — why ensembles work</li><li><a href=\"#/topic/cross-validation\">Cross-validation</a> — comparing models fairly</li><li><a href=\"#/topic/classifiers-gebruiken\">Using classifiers</a> — the scikit-learn API</li></ul>"
+        }
+      ]
+    }
+  ]
+}

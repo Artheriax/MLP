@@ -1,9 +1,9 @@
 {
   "site": {
     "title": "MLP — Machine Learning Practice",
-    "description": "Machine Learning stof helder samengevat: van de eerste basisbegrippen en feature engineering tot scikit-learn, loss functions, logistic regression, SVM's, decision trees, calculus, evaluatie-metrics en time series — met formules, diagrammen, interactieve plots met live metrics, code-voorbeelden die je in de browser kunt uitvoeren, geheugensteuntjes voor elke stap en een FAQ met snel antwoord.",
-    "statFormulas": "±82",
-    "statCode": "77"
+    "description": "Machine Learning stof helder samengevat: van de eerste basisbegrippen en feature engineering tot scikit-learn, loss functions, logistic regression, SVM's, decision trees, calculus, evaluatie-metrics en time series — met formules, diagrammen, interactieve plots met live metrics, code-voorbeelden die je in de browser kunt uitvoeren, geheugensteuntjes voor elke stap en een FAQ met snel antwoord. Plus een weekoverzicht van alle 18 lessen met uitleg, voorbereiding, materiaal en opdrachten.",
+    "statFormulas": "112",
+    "statCode": "90"
   },
   "chapters": [
     {
@@ -65,6 +65,12 @@
       "name": "FAQ",
       "accent": "green",
       "description": "snel antwoord op de meestgestelde vragen"
+    },
+    {
+      "id": "ch10",
+      "name": "Weekoverzicht",
+      "accent": "cyan",
+      "description": "alle 18 weken van het vak: wat je leert, de kern in het kort, voorbereiding, materiaal en opdrachten"
     }
   ],
   "topics": [
@@ -427,6 +433,168 @@
       "level": 1,
       "file": "topics/faq.json",
       "keywords": "faq, veelgestelde vragen, vragen, antwoorden, classificatie, regressie, supervised, unsupervised, x, y, train test split, leakage, overfitting, underfitting, gradient descent, loss, regularisatie, c, svm, logistic regression, kernel, rbf, schalen, standardscaler, predict_proba, sigmoid, accuracy, precision, recall, f1, mse, rmse, mae, r2, metrics, cross validation, cross_val_score, gridsearchcv, pipeline, k-fold, stratified, from scratch, numpy, bce, learning rate"
+    },
+    {
+      "id": "week-1",
+      "chapter": "ch10",
+      "title": "Week 1 — Intro tot ML, lineaire regressie & logistic regression",
+      "summary": "Start van het vak: wat ML is, hoe lineaire regressie leert voorspellen (formule, training, smaken, voor- en nadelen) en hoe logistic regression daar een classifier van maakt.",
+      "level": 1,
+      "file": "topics/week-1.json",
+      "keywords": "week 1, intro ml, lineaire regressie, linear regression, loss, metrics, logistic regression, enkelvoudig, meervoudig, polynomiale regressie, ridge, lasso, MSE, RMSE, MAE, R2, creditcard, fraude"
+    },
+    {
+      "id": "week-2",
+      "chapter": "ch10",
+      "title": "Week 2 — Regularisatie, decision trees & bias-variance",
+      "summary": "Logistic regression verdiepen met regularisatie (C, L1/L2), overfitting en metrics, en de overstap naar decision trees en de bias-variance tradeoff.",
+      "level": 2,
+      "file": "topics/week-2.json",
+      "keywords": "week 2, regularisatie, regularization, C, L1, L2, ridge, lasso, overfitting, underfitting, decision tree, beslisboom, gini, entropy, bias, variance, fraudedetectie, creditcard"
+    },
+    {
+      "id": "week-3",
+      "chapter": "ch10",
+      "title": "Week 3 — Afgeleiden, optimalisatie & random forests",
+      "summary": "De afgeleide als motor van leren: helling, raaklijn, rekenregels en optimalisatie — plus bagging en random forests als medicijn tegen overfitting.",
+      "level": 2,
+      "file": "topics/week-3.json",
+      "keywords": "week 3, afgeleide, differentiëren, derivative, raaklijn, limiet, rekenregels, kettingregel, optimalisatie, kritieke punten, bagging, bootstrap, random forest, oob, variantie"
+    },
+    {
+      "id": "week-4",
+      "chapter": "ch10",
+      "title": "Week 4 — Gradient descent & boosting",
+      "summary": "Hoe modellen echt leren: gradient descent met de gradiënt en learning rate — en boosting, waarbij bomen elkaars restfouten stap voor stap repareren.",
+      "level": 2,
+      "file": "topics/week-4.json",
+      "keywords": "week 4, gradient descent, gradiënt, learning rate, eta, sgd, mini-batch, boosting, adaboost, gradient boosting, pseudo-residual, learning rate, shrinkage, early stopping, model tuning, cross-validation"
+    },
+    {
+      "id": "week-5",
+      "chapter": "ch10",
+      "title": "Week 5 — Kernel trick & support vector machines",
+      "summary": "SVM's maximaliseren de marge tussen klassen; met een kernel-truc trek je data naar een hogere dimensie zonder die transformatie echt uit te voeren — voor niet-lineaire grenzen.",
+      "level": 2,
+      "file": "topics/week-5.json",
+      "keywords": "week 5, svm, support vector machine, support vectors, margin, marge, kernel, kernel trick, rbf, gamma, nonlinear transformation, linearsvc, svc, kernel quest"
+    },
+    {
+      "id": "week-6",
+      "chapter": "ch10",
+      "title": "Week 6 — Modelkeuzes, ensembles & XGBoost",
+      "summary": "Welk model past bij welk probleem? Vergelijk lineaire modellen, bomen, SVM's en ensembles, en leer waarom boosting met XGBoost zo sterk is op tabeldata.",
+      "level": 2,
+      "file": "topics/week-6.json",
+      "keywords": "week 6, modelkeuzes, modelselectie, ensembling, ensemble, xgboost, gradient boosting, random forest, bagging, boosting, regressie, classificatie, hyperparameters"
+    },
+    {
+      "id": "week-7",
+      "chapter": "ch10",
+      "title": "Week 7 — Assessment portfolio-opdracht 1",
+      "summary": "Geen nieuwe stof: deze week bewijs je dat je de onderdelen van portfolio-opdracht 1 beheerst. Gebruik de vragenlijst blok 1 als oefening.",
+      "level": 1,
+      "file": "topics/week-7.json",
+      "keywords": "week 7, assessment, portfolio, opdracht 1, blok 1, vragenlijst, herhaling, toetsing"
+    },
+    {
+      "id": "week-8",
+      "chapter": "ch10",
+      "title": "Week 8 — Cross-validation, hyperparameters & regressie",
+      "summary": "Betrouwbaar modellen vergelijken met cross-validation, hyperparameters tunen zonder leakage, veelvoorkomende fouten vermijden en regressiemodellen inzetten in een Kaggle-competitie.",
+      "level": 2,
+      "file": "topics/week-8.json",
+      "keywords": "week 8, cross-validation, cross_val_score, k-fold, stratified, gridsearchcv, pipeline, data leakage, parameters, hyperparameters, regressie, kaggle, rmse, r2, xgboost, fine-tuning"
+    },
+    {
+      "id": "week-9",
+      "chapter": "ch10",
+      "title": "Week 9 — Tijdreeksen analyseren & moving averages",
+      "summary": "Start van tijdreeksen: trend, seizoen en ruis zichtbaar maken, chronologisch werken en trends gladstrijken met moving averages — theorie en toepassing.",
+      "level": 1,
+      "file": "topics/week-9.json",
+      "keywords": "week 9, time series, tijdreeks, trend, seizoen, seasonal, ruis, stationariteit, moving average, voortschrijdend gemiddelde, smoothing, tetuan, visualiseren, decompositie"
+    },
+    {
+      "id": "week-10",
+      "chapter": "ch10",
+      "title": "Week 10 — Fourier, spectrogrammen & spectrale analyse",
+      "summary": "Van tijd- naar frequentiedomein: hoe de Fourier-transformatie een signaal opsplitst in sinusoïden, hoe je het spectrum leest en hoe een spectrogram tijd en frequentie tegelijk toont.",
+      "level": 2,
+      "file": "topics/week-10.json",
+      "keywords": "week 10, fourier, fourier transform, fft, dft, spectrum, frequentie, periodogram, spectrogram, stft, nyquist, sinusoiden, exoplaneten, tetuan, oop"
+    },
+    {
+      "id": "week-11",
+      "chapter": "ch10",
+      "title": "Week 11 — Forecasten: features, ARIMA & spectrogrammen",
+      "summary": "Tijdreeksen voorspellen met feature engineering en autoregressieve modellen (AR, MA, ARIMA), valideren op de juiste manier — plus verborgen boodschappen vinden in spectrogrammen.",
+      "level": 2,
+      "file": "topics/week-11.json",
+      "keywords": "week 11, forecasting, feature engineering, lags, autoregressie, arima, arma, ar, ma, acf, pacf, timeseriessplit, spectrogram, verborgen boodschap, oefententamen"
+    },
+    {
+      "id": "week-12",
+      "chapter": "ch10",
+      "title": "Week 12 — Tijdreekscomponenten, audio & forecasting",
+      "summary": "Alles over tijdreeksen op één plek: de zeven kernvragen over componenten, features, forecasting en audio beantwoord — plus de laatste lesopdracht (Regression Time Series 3).",
+      "level": 2,
+      "file": "topics/week-12.json",
+      "keywords": "week 12, time series, componenten, decompositie, forecasting, audio, feature engineering, mfcc, spectrogram, seasonality, holidays, hybrid models, regression time series 3"
+    },
+    {
+      "id": "week-13",
+      "chapter": "ch10",
+      "title": "Week 13 — Mini-assessments blok 2",
+      "summary": "Geen nieuwe theorie: deze week zijn de mini-assessments van blok 2. Bereid je voor met Vragenlijst blok 2 en herhaal de kern van tijdreeksen, validatie en modelkeuze.",
+      "level": 1,
+      "file": "topics/week-13.json",
+      "keywords": "week 13, mini-assessments, blok 2, vragenlijst, herhaling, cross-validation, tijdreeksen, forecasting, fourier, modelkeuze"
+    },
+    {
+      "id": "week-14",
+      "chapter": "ch10",
+      "title": "Week 14 — Afstandsmaten & K-means clustering",
+      "summary": "Wat betekent ‘dichtbij’ in data? Afstandsmaten (Euclidisch, Manhattan, Cosine, Minkowski …) en K-means clustering: het algoritme, k kiezen en de valkuilen.",
+      "level": 2,
+      "file": "topics/week-14.json",
+      "keywords": "week 14, afstandsmaten, distance metrics, euclidisch, manhattan, cosine, minkowski, hamming, jaccard, clustering, k-means, kmeans, elbow, silhouette, unsupervised, marketing_campaign"
+    },
+    {
+      "id": "week-15",
+      "chapter": "ch10",
+      "title": "Week 15 — Lineaire algebra, hiërarchische clustering & t-SNE",
+      "summary": "De wiskunde onder PCA: vectoren, matrices, determinant, inverse en lineaire transformaties — plus hiërarchische clustering en t-SNE als visualisatietechnieken.",
+      "level": 2,
+      "file": "topics/week-15.json",
+      "keywords": "week 15, lineaire algebra, vectoren, matrices, matrixvermenigvuldiging, determinant, inverse, lineaire transformaties, rotatie, reflectie, hiërarchische clustering, dendrogram, linkage, t-sne, perplexity, mall_customers"
+    },
+    {
+      "id": "week-16",
+      "chapter": "ch10",
+      "title": "Week 16 — Eigenwaarden, eigenvectoren & PCA",
+      "summary": "De wiskunde achter PCA: eigenwaarden en eigenvectoren van de covariantiematrix vinden de richtingen met de meeste variantie — en reduceren zo dimensies zonder veel informatie te verliezen.",
+      "level": 3,
+      "file": "topics/week-16.json",
+      "keywords": "week 16, pca, principal component analysis, eigenwaarden, eigenvectoren, eigenvalues, eigenvectors, covariantiematrix, variantie, explained variance, dimensiereductie, scree plot, unsupervised 3"
+    },
+    {
+      "id": "week-17",
+      "chapter": "ch10",
+      "title": "Week 17 — PCA case study & NMF (interpreteerbare features)",
+      "summary": "PCA in de praktijk met een case study en een tweede dimensiereductie-techniek: NMF (Non-negative Matrix Factorization), die onderdelen leert die je vaak makkelijk kunt interpreteren — zoals onderwerpen in nieuwsartikelen.",
+      "level": 3,
+      "file": "topics/week-17.json",
+      "keywords": "week 17, pca, case study, nmf, non-negative matrix factorization, interpreteerbare features, onderwerpmodellering, tf-idf, cnn_articles, unsupervised 4, statquest"
+    },
+    {
+      "id": "week-18",
+      "chapter": "ch10",
+      "title": "Week 18 — Mini-assessment portfolio-opdracht 3",
+      "summary": "Laatste week: het mini-assessment van portfolio-opdracht 3 (zowel wiskunde als toepassing), met vragenlijst blok 3 en een voorbeeldvraag met tips als voorbereiding.",
+      "level": 1,
+      "file": "topics/week-18.json",
+      "keywords": "week 18, mini-assessment, portfolio, opdracht 3, blok 3, vragenlijst, individuele beoordeling, voorbeeldvraag, tips"
     }
   ]
 }

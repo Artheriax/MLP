@@ -1,0 +1,148 @@
+{
+  "id": "week-9",
+  "chapter": "ch10",
+  "title": "Week 9 — Analysing time series & moving averages",
+  "intro": "You learn what makes a time series special, how to visualise and decompose it and how a moving average reveals the trend.",
+  "keyPoints": [
+    "Time series have order: never shuffle randomly; always split <strong>chronologically</strong>.",
+    "Components: <strong>trend</strong> (long term), <strong>season</strong> (fixed period), <strong>cycles</strong> (irregular length) and <strong>noise</strong>.",
+    "A <strong>moving average</strong> smooths noise and shows the trend; trailing uses the past only (safe for forecasting), centered also uses the future (analysis only).",
+    "<strong>Stationary</strong> = constant mean and variance; differencing removes trend and often makes a series stationary.",
+    "Visualise first: line plot, rolling mean/std and decomposition."
+  ],
+  "level": 1,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "Time series: trend (moving averages)",
+              "Time series application: visualising & analysing"
+            ],
+            [
+              "You learn",
+              "What time series are, components, stationarity and moving averages",
+              "Plotting, summarising and recognising patterns in Python"
+            ],
+            [
+              "Materials",
+              "ML_Week09.zip (moving averages notebook), slides Timeseries 1",
+              "Regression_Time_Series_1 notebook, Tetuan City power consumption.csv, DataCamp/Kaggle time series"
+            ],
+            [
+              "Assignment",
+              "Work through the moving averages notebook",
+              "Regression Time Series 1 notebook with the Tetuan dataset"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Time series & moving averages",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>A <strong>time series</strong> is a sequence of measurements at consecutive time points (e.g. hourly power consumption). Order carries information: \\( y(t+1) \\) often depends on \\( y(t) \\), so randomly splitting or shuffling breaks the temporal structure.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Component",
+            "What it is",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Trend",
+              "Slow movement over the long term",
+              "More solar panels → more generated power"
+            ],
+            [
+              "Season",
+              "Repeating pattern with a fixed period",
+              "More power consumption in winter or on weekdays"
+            ],
+            [
+              "Cycle",
+              "Repetition without a fixed period",
+              "Economic boom and bust"
+            ],
+            [
+              "Noise",
+              "Unpredictable remainder",
+              "Weather fluctuations, measurement errors"
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "label": "trailing moving average",
+          "latex": "\\text{SMA}_t^{(w)} = \\frac{1}{w}\\sum_{k=0}^{w-1} y_{t-k}",
+          "caption": "The average of the last w observations (the past only)."
+        },
+        {
+          "type": "text",
+          "html": "<p>If the window is too small, noise remains visible; too large and you flatten real peaks. A <strong>centered</strong> moving average also uses future values and is therefore only for description, not for forecasting.</p>"
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Moving average with NumPy",
+          "runnable": true,
+          "source": "import numpy as np\n\n# Hourly power consumption: trend + daily pattern + noise\nt = np.arange(48)\ny = (100 + 0.8 * t\n     + 20 * np.sin(2 * np.pi * t / 24)\n     + np.random.default_rng(0).normal(0, 3, 48))\n\nwindow = 6\n# trailing average: the last 6 observations (including current)\nsma = np.convolve(y, np.ones(window) / window, mode='valid')\nprint('first SMA(6) belongs to t =', window - 1, ':', round(sma[0], 2))\nprint('last SMA(6):', round(sma[-1], 2))\nprint('original first/last:', round(y[0], 2), '->', round(y[-1], 2))"
+        }
+      ]
+    },
+    {
+      "title": "Application: time series in Python",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>In the application lessons we broadly follow the <a href=\"https://www.kaggle.com/learn/time-series\" target=\"_blank\" rel=\"noopener\">Kaggle Time Series course</a>. The DataCamp track <a href=\"https://app.datacamp.com/learn/skill-tracks/time-series-with-python\" target=\"_blank\" rel=\"noopener\">Time Series with Python</a> is a reference for the lesson assignments and the final project. Application planning: week 9 visualise and analyse, week 10 trends, week 11 seasonal patterns, week 12 cycles and time elements as features.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Prepare week 10 with Lessons 1 and 2 (including exercises) of the Kaggle course: <a href=\"https://www.kaggle.com/code/ryanholbrook/linear-regression-with-time-series\" target=\"_blank\" rel=\"noopener\">Linear Regression with Time Series</a>."
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation</strong></p><ul><li><a href=\"https://campus.datacamp.com/courses/visualizing-time-series-data-in-python/line-plots?ex=1\" target=\"_blank\" rel=\"noopener\">Visualizing Time Series Data in Python: Line Plots (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/visualizing-time-series-data-in-python/summary-statistics-and-diagnostics?ex=1\" target=\"_blank\" rel=\"noopener\">Visualizing Time Series Data in Python: Summary Statistics and Diagnostics (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/visualizing-time-series-data-in-python/seasonality-trend-and-noise?ex=1\" target=\"_blank\" rel=\"noopener\">Visualizing Time Series Data in Python: Seasonality, Trend and Noise (DataCamp)</a></li><li><a href=\"https://www.kaggle.com/learn/time-series\" target=\"_blank\" rel=\"noopener\">Kaggle Time Series course (lessons 1 &amp; 2 + exercises)</a></li><li><a href=\"https://www.kaggle.com/code/ryanholbrook/linear-regression-with-time-series\" target=\"_blank\" rel=\"noopener\">Kaggle: Linear Regression with Time Series</a></li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week09.zip\" target=\"_blank\" rel=\"noopener\">ML_Week09.zip — Time series: trend (Moving averages)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Timeseries%20analyse1.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Timeseries 1 (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Regression_Time_Series_1.ipynb\" target=\"_blank\" rel=\"noopener\">Regression_Time_Series_1.ipynb (Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Tetuan%20City%20power%20consumption.csv\" target=\"_blank\" rel=\"noopener\">Tetuan City power consumption.csv (dataset)</a></li><li><a href=\"https://app.datacamp.com/learn/skill-tracks/time-series-with-python\" target=\"_blank\" rel=\"noopener\">Time Series with Python track (DataCamp, reference)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Maths:</strong> work through the moving averages notebook (ML_Week09.zip) and go through the Timeseries 1 slides.</li><li><strong>Application:</strong> work through Regression_Time_Series_1.ipynb with the Tetuan City power consumption dataset; prepare Kaggle Time Series lessons 1 and 2 (including exercises).</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/timeseries-basics\">Time series: trend, season & stationarity</a> — with interactive decomposition</li><li><a href=\"#/topic/moving-average\">Moving average</a> — smoothing and MA(q)</li><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — calendar and rolling features</li><li><a href=\"#/topic/spectral-analysis\">Spectral analysis</a> — a preview of Fourier</li><li><a href=\"#/topic/regression-metrics\">Regression metrics</a> — RMSE, MAE and R²</li></ul>"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "id": "week-2",
+  "chapter": "ch10",
+  "title": "Week 2 — Regularisatie, decision trees & bias-variance",
+  "intro": "Je leert hoe je een model in toom houdt met regularisatie en metrics, en hoe een decision tree leert beslissen — plus waarom te complexe modellen overfitten.",
+  "keyPoints": [
+    "Regularisatie straft grote coëfficiënten: <strong>kleine C = sterk</strong>, grote C = bijna geen regularisatie. L1 zet features op 0, L2 maakt ze klein.",
+    "<strong>Overfitting</strong>: lage trainfout, hoge testfout. <strong>Underfitting</strong>: beide hoog. Meer data, een simpeler model of regularisatie helpen.",
+    "Een decision tree splitst op de feature + drempel met de grootste <strong>informatiewinst</strong> (Gini/entropy) en voorspelt in de bladeren de meerderheidsklasse.",
+    "<strong>Bias-variance</strong>: verwachte fout = bias² + variantie + onvermijdelijke ruis. Complexer model = minder bias, meer variantie.",
+    "Bij fraudedetectie (zeer scheve klassen) misleidt accuracy: gebruik precision, recall, F1 en de confusion matrix."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "Logistic regression, regularisatie, loss & metrics, under- en overfitting",
+              "Decision trees, bias-variance tradeoff, fraudedetectie"
+            ],
+            [
+              "Je leert",
+              "Hoe C, L1/L2 en metrics het gedrag van je model sturen",
+              "Een boom trainen, interpreteren en de juiste diepte kiezen"
+            ],
+            [
+              "Materiaal",
+              "Regularization notebook + solutions, slides Loss/metrics/underfitting & Logistische regressie",
+              "Slides Decision Trees, Tree based 1 notebook, creditcard.csv"
+            ],
+            [
+              "Opdracht",
+              "Opgave 3 van het Loss & Metrics notebook; Regularization notebook",
+              "Tree based 1 notebook met creditcard.csv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Regularisatie: grotere straf, simpeler model",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Regularisatie voegt een straf toe voor grote coëfficiënten. Daardoor past het model minder hard op de trainingsdata en generaliseert het beter naar nieuwe data.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "loss met regularisatie",
+          "latex": "\\min_{w,b}\\;\\sum_{i=1}^{n} L\\bigl(y_i, f(x_i)\\bigr) + \\lambda\\,R(w), \\qquad C = \\frac{1}{\\lambda}",
+          "caption": "De loss plus een straf op de gewichten; C is de omgekeerde sterkte van λ."
+        },
+        {
+          "type": "formula",
+          "label": "L2 en L1",
+          "latex": "R_{L2}(w)=\\lVert w\\rVert_2^2=\\sum_j w_j^2 \\qquad\\qquad R_{L1}(w)=\\lVert w\\rVert_1=\\sum_j \\lvert w_j\\rvert",
+          "caption": "L2 (ridge) verkleint alle coëfficiënten; L1 (lasso) zet sommige precies op 0 (feature selection)."
+        },
+        {
+          "type": "text",
+          "html": "<p>In scikit-learn is <code>C</code> de <em>omgekeerde</em> regularisatiekracht: <strong>kleine C = veel</strong> regularisatie, <strong>grote C = weinig</strong>. Schaal je features altijd vóór regularisatie.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "<strong>Data leakage:</strong> schaal of selecteer features pas ná de train/test-split (of binnen een <code>Pipeline</code>). Anders lekt informatie uit de testset in je training."
+        }
+      ]
+    },
+    {
+      "title": "Decision trees & bias-variance",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Een <strong>decision tree</strong> stelt ja/nee-vragen: ‘is feature x ≤ drempel?’ Je volgt takken tot een blad, waar de voorspelling klaarstaat. Bij classificatie kiest een split de feature en drempel die de onzuiverheid (Gini of entropy) het sterkst verlagen; bij regressie de gewogen MSE.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "informatiewinst",
+          "latex": "\\Delta I = I(\\text{ouder}) - \\frac{n_L}{n}I(L) - \\frac{n_R}{n}I(R)",
+          "caption": "Een goede split maakt de kinderen zuiverder dan de ouder."
+        },
+        {
+          "type": "text",
+          "html": "<p>Laat je de boom diep genoeg groeien, dan leert hij de trainingsdata uit het hoofd (<strong>overfitting</strong>). Remmen: <code>max_depth</code>, <code>min_samples_split</code>, <code>min_samples_leaf</code> en <code>max_leaf_nodes</code>.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "bias-variance-decompositie",
+          "latex": "\\mathbb{E}\\bigl[(y-\\hat{f}(x))^2\\bigr] = \\text{bias}^2 + \\text{variantie} + \\sigma^2",
+          "caption": "Onvermijdelijke ruis σ² krijg je nooit weg; bias en variantie ruil je tegen elkaar via modelcomplexiteit."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Diepte van een decision tree: train vs. test",
+          "runnable": true,
+          "source": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nX, y = load_breast_cancer(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, random_state=42, stratify=y)\n\nfor depth in [1, 3, None]:\n    tree = DecisionTreeClassifier(max_depth=depth, random_state=42)\n    tree.fit(X_train, y_train)\n    print(f'max_depth={str(depth):<4} train={tree.score(X_train, y_train):.3f}'\n          f'  test={tree.score(X_test, y_test):.3f}')"
+        },
+        {
+          "type": "text",
+          "html": "<p>Bij <strong>fraudedetectie</strong> heeft creditcard.csv maar heel weinig positieve gevallen. Een model dat altijd ‘geen fraude’ zegt, haalt een hoge accuracy maar vangt niets. Kijk daarom naar precision, recall, F1 en de confusion matrix.</p>"
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding</strong></p><ul><li><a href=\"https://campus.datacamp.com/courses/linear-classifiers-in-python/logistic-regression-3\" target=\"_blank\" rel=\"noopener\">Linear Classifiers in Python: Logistic regression (DataCamp)</a></li><li>Maak sectie 1 &amp; 2 van het Loss & Metrics notebook van vorige week af.</li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-with-tree-based-models-in-python/classification-and-regression-trees\" target=\"_blank\" rel=\"noopener\">Machine Learning with Tree-Based Models in Python: Classification and Regression Trees (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-with-tree-based-models-in-python/the-bias-variance-tradeoff\" target=\"_blank\" rel=\"noopener\">Machine Learning with Tree-Based Models in Python: The Bias-Variance Tradeoff (DataCamp)</a></li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week02.zip\" target=\"_blank\" rel=\"noopener\">Regularization notebook (ML_Week02.zip)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Regularisatie_solutions.ipynb\" target=\"_blank\" rel=\"noopener\">Regularisatie_solutions.ipynb (uitwerkingen)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Loss,%20metrics,%20over%20&amp;%20underfitting%20Updated.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Loss, metrics, underfitting, overfitting (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Logistische%20Regressie%20Updated.pptx\" target=\"_blank\" rel=\"noopener\">Slides – Logistische regressie (PPTX)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Decision%20tree.pptx\" target=\"_blank\" rel=\"noopener\">Slides – Decision Trees (Toepassing, PPTX)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Tree%20based%201%2024-25.ipynb\" target=\"_blank\" rel=\"noopener\">Tree based 1 notebook (Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/56591-ADSAI-MACHI-23_2023_VT/creditcard.csv\" target=\"_blank\" rel=\"noopener\">creditcard.csv (dataset, Toepassing)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Wiskunde:</strong> maak sectie 1 &amp; 2 van het Loss & Metrics notebook van week 1 af; maak opgave 3 van dat notebook; werk het Regularization notebook (ML_Week02.zip) door.</li><li><strong>Toepassing:</strong> werk het Tree based 1 notebook door met creditcard.csv (fraudedetectie).</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/logistic-regression\">Logistic regression</a> — van lineaire score naar kans</li><li><a href=\"#/topic/regularisatie\">Regularisatie: C, L1 en L2</a> — de volledige uitleg met plot</li><li><a href=\"#/topic/loss-functions\">Loss functies</a> — MSE, 0-1 loss en minimaliseren</li><li><a href=\"#/topic/decision-trees\">Decision trees</a> — splits, Gini/entropy en max_depth</li><li><a href=\"#/topic/gini-entropy\">Gini-index & entropie</a> — onzuiverheid meten</li><li><a href=\"#/topic/bias-variance\">Bias-variance tradeoff</a> — de U-curve en decompositie</li><li><a href=\"#/topic/classification-metrics\">Metrics bij classificatie</a> — confusion matrix, precision, recall, F1</li><li><a href=\"#/topic/ml-workflow-basics\">De ML-workflow</a> — overfitting en underfitting in beeld</li></ul>"
+        }
+      ]
+    }
+  ]
+}

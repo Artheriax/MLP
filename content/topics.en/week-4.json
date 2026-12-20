@@ -1,0 +1,138 @@
+{
+  "id": "week-4",
+  "chapter": "ch10",
+  "title": "Week 4 — Gradient descent & boosting",
+  "intro": "You dive into the algorithm behind almost every model (gradient descent) and into boosting: sequential ensembles that add weak learners into a strong model.",
+  "keyPoints": [
+    "The gradient ∇L points in the steepest ascent direction; gradient descent steps against it: <strong>w ← w − η∇L(w)</strong>.",
+    "<strong>Learning rate η</strong> sets the step size: too large → overshoot/divergence, too small → slow. Mini-batch and SGD are variants.",
+    "<strong>Boosting</strong> trains weak learners one after another; each new learner focuses on the errors the ensemble still makes.",
+    "AdaBoost reweights misclassified examples; gradient boosting fits trees on <strong>pseudo-residuals</strong> (residual errors).",
+    "Knobs you tune with cross-validation: <code>learning_rate</code>, <code>n_estimators</code>, <code>max_depth</code>; early stopping halts at the right moment."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "Gradient descent",
+              "Boosting & model tuning"
+            ],
+            [
+              "You learn",
+              "The gradient, the update rule and the effect of the learning rate",
+              "AdaBoost, gradient boosting and tuning hyperparameters"
+            ],
+            [
+              "Materials",
+              "Gradient descent notebook (ML_Week04.zip), slides Gradient descent, Bullseye game (optional)",
+              "Slides Boosting, Tree based 2 (exercises 5 to last), creditcard.csv"
+            ],
+            [
+              "Assignment",
+              "Work through the gradient descent notebook; finish last week's notebook",
+              "Tree based 2: exercises 5 to the last exercise"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Gradient descent",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>A loss function \\( L(w) \\) says how bad the weights \\( w \\) are. The <strong>gradient</strong> \\( \\nabla L(w) \\) is the vector of partial derivatives and points in the steepest ascent direction; to lower the loss you walk the other way.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "gradient descent update",
+          "latex": "w^{(t+1)} = w^{(t)} - \\eta\\,\\nabla L\\bigl(w^{(t)}\\bigr)",
+          "caption": "η is the learning rate; ∇L is the slope in each weight direction."
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Batch</strong> gradient descent uses all training examples per step (stable but expensive). <strong>SGD</strong> uses one example per step (noisier, faster) and <strong>mini-batch</strong> something in between. A learning rate that is too large overshoots the minimum or diverges; one that is too small takes many steps.</p>"
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Gradient descent in 6 lines",
+          "runnable": true,
+          "source": "# Minimise f(w) = (w - 3)^2 with gradient descent\nw = 0.0\nlearning_rate = 0.1\n\nfor step in range(25):\n    gradient = 2 * (w - 3)          # derivative of (w - 3)^2\n    w -= learning_rate * gradient\n    if step in (0, 4, 9, 24):\n        print(f'step {step+1:>2}: w = {w:.3f}, f(w) = {(w-3)**2:.4f}')"
+        }
+      ]
+    },
+    {
+      "title": "Boosting",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Bagging trains trees in parallel and lowers variance; <strong>boosting</strong> trains them one after another and lowers bias. Each new tree looks at what the current ensemble still gets wrong.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "ensemble update",
+          "latex": "F_m(x) = F_{m-1}(x) + \\nu\\,h_m(x)",
+          "caption": "h_m is the new weak learner; ν (learning rate/shrinkage) makes each contribution small so many rounds work together."
+        },
+        {
+          "type": "text",
+          "html": "<p>In <strong>AdaBoost</strong> misclassified examples receive a higher weight and each learner gets a vote weight α that grows with its performance. <strong>Gradient boosting</strong> generalises this: each tree is fitted on the pseudo-residuals (the residual error in the direction of the loss).</p>"
+        },
+        {
+          "type": "formula",
+          "label": "pseudo-residual",
+          "latex": "r_i = -\\frac{\\partial L\\bigl(y_i, F(x_i)\\bigr)}{\\partial F(x_i)}",
+          "caption": "For squared loss the pseudo-residual is simply y_i − F(x_i)."
+        },
+        {
+          "type": "text",
+          "html": "<p>Too many rounds or too large a learning rate overfits; <strong>early stopping</strong> picks the number of trees where the validation score is best.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "Model tuning connects here: hyperparameters such as <code>learning_rate</code>, <code>n_estimators</code> and <code>max_depth</code> are set with cross-validation (<code>GridSearchCV</code>), never on the test set."
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=sDv4f4s2SB8\" target=\"_blank\" rel=\"noopener\">Gradient Descent, Step-by-Step (YouTube)</a></li><li>Finish last week's notebook.</li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-with-tree-based-models-in-python/boosting\" target=\"_blank\" rel=\"noopener\">Machine Learning with Tree-Based Models in Python: Boosting (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-with-tree-based-models-in-python/model-tuning\" target=\"_blank\" rel=\"noopener\">Machine Learning with Tree-Based Models in Python: Model Tuning (DataCamp)</a></li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week04.zip\" target=\"_blank\" rel=\"noopener\">Gradient descent notebook (ML_Week04.zip)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Gradient%20descent%202025-26.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Gradient descent (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/bullseye.zip\" target=\"_blank\" rel=\"noopener\">Bullseye game (Python code, needs OpenCV) — optional</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Boosting.pptx\" target=\"_blank\" rel=\"noopener\">Slides – Boosting (PPTX, Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/56591-ADSAI-MACHI-23_2023_VT/Tree_based_2.ipynb\" target=\"_blank\" rel=\"noopener\">Tree based 2: exercises 5 to the last exercise (Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/56591-ADSAI-MACHI-23_2023_VT/creditcard.csv\" target=\"_blank\" rel=\"noopener\">creditcard.csv (dataset, Application)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Maths:</strong> work through the gradient descent notebook (ML_Week04.zip) and finish last week's notebook. Optional: play the Bullseye game (OpenCV).</li><li><strong>Application:</strong> do exercises 5 to the last exercise of Tree based 2 with creditcard.csv.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/gradient-descent\">Gradient descent</a> — the update rule and a 300-step simulation</li><li><a href=\"#/topic/optimization\">Optimisation</a> — critical points and minima</li><li><a href=\"#/topic/boosting\">Boosting</a> — AdaBoost, gradient boosting and early stopping</li><li><a href=\"#/topic/bagging-random-forests\">Bagging & random forests</a> — the parallel alternative</li><li><a href=\"#/topic/bias-variance\">Bias-variance tradeoff</a> — why boosting lowers bias</li><li><a href=\"#/topic/cross-validation\">Cross-validation & GridSearchCV</a> — tuning hyperparameters</li></ul>"
+        }
+      ]
+    }
+  ]
+}

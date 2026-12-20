@@ -1,0 +1,165 @@
+{
+  "id": "week-5",
+  "chapter": "ch10",
+  "title": "Week 5 — The kernel trick & support vector machines",
+  "intro": "You learn how an SVM chooses the widest margin, why support vectors are the only points that matter and how the kernel trick makes non-linear decision boundaries possible.",
+  "keyPoints": [
+    "A linear SVM looks for the hyperplane with the <strong>largest margin</strong>; the points on the edge (and inside the margin) are the support vectors.",
+    "The boundary depends only on those support vectors; removing points far away does not change the model.",
+    "Not linearly separable? <strong>Transform features</strong> (e.g. x₁², x₂²) and the classes become linearly separable.",
+    "The <strong>kernel trick</strong> only computes dot products in the new space — the RBF kernel does this implicitly.",
+    "RBF: small gamma = smooth boundary, large gamma = local islands (overfitting); always scale features before an SVM."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "Nonlinear transformations & the kernel trick",
+              "Support Vector Machines in practice"
+            ],
+            [
+              "You learn",
+              "How a transformation makes non-linear data linear and why kernels save computation",
+              "Train SVC/LinearSVC, choose kernels and hyperparameters"
+            ],
+            [
+              "Materials",
+              "Nonlinear transformation notebook (ML_Week05.zip), slides Nonlinear transformations and the kernel trick",
+              "SVM notebook, creditcard.csv"
+            ],
+            [
+              "Assignment",
+              "Nonlinear transformation notebook + finish last week's notebook; optionally play Kernel Quest",
+              "SVM notebook with creditcard.csv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "SVM & the margin",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>A linear classifier gives each class one side of a boundary. The <strong>SVM</strong> chooses, out of all possible boundaries, the one with the largest distance to the nearest points of both classes: the maximum margin.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "margin of an SVM",
+          "latex": "\\text{margin} = \\frac{2}{\\lVert w\\rVert} \\qquad\\text{with}\\qquad y_i\\bigl(w\\cdot x_i + b\\bigr) \\ge 1",
+          "caption": "Maximising the margin = minimising ||w||; errors inside the margin cost C."
+        },
+        {
+          "type": "text",
+          "html": "<p>The <strong>support vectors</strong> are the training points on the margin or inside it. Only they determine \\( w \\) and \\( b \\); all other points can be removed without changing the boundary.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Concept",
+            "Meaning"
+          ],
+          "rows": [
+            [
+              "Hard margin",
+              "All points correct and outside the margin — only possible with perfectly separable data"
+            ],
+            [
+              "Soft margin (C)",
+              "Allows errors inside the margin; small C = wider margin/more tolerance, large C = errors are expensive"
+            ],
+            [
+              "Hinge loss",
+              "max(0, 1 − y·f(x)): 0 outside the margin, linear penalty inside the margin"
+            ],
+            [
+              "LinearSVC vs. SVC",
+              "LinearSVC: fast linear SVM; SVC(kernel='rbf'): non-linear kernel SVM"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The kernel trick",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Data that is not linearly separable in 2D (for example a ring around a cluster) may become separable after a transformation. Example: \\( (x_1, x_2) \\to (x_1^2, x_2^2) \\) tilts the ring into a separable plane; transformed back, the boundary becomes an ellipse.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "kernel function",
+          "latex": "K(x,x') = \\phi(x)\\cdot\\phi(x') \\qquad K_{\\text{RBF}}(x,x') = \\exp\\!\\left(-\\gamma\\lVert x-x'\\rVert^2\\right)",
+          "caption": "The kernel gives the dot product in the transformed space without ever computing φ(x)."
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "SVMs work with distances: scale your features (<code>StandardScaler</code>), otherwise large scales dominate the margin and the kernel."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Linear vs. RBF on circle data",
+          "runnable": true,
+          "source": "from sklearn.datasets import make_circles\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import LinearSVC, SVC\n\nX, y = make_circles(n_samples=300, noise=0.08, factor=0.4, random_state=42)\n\nlin = make_pipeline(StandardScaler(), LinearSVC()).fit(X, y)\nrbf = make_pipeline(StandardScaler(), SVC(kernel='rbf', gamma=1.0)).fit(X, y)\n\nprint('LinearSVC on circles:', round(lin.score(X, y), 3))\nprint('SVC RBF on circles  :', round(rbf.score(X, y), 3))"
+        }
+      ]
+    },
+    {
+      "title": "Optional: Kernel Quest",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>In <strong>Kernel Quest</strong> (10–20 minutes) you discover how an SVM separates points, what support vectors are and how the kernel trick works. Download <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Kernel_Quest_Pygame.zip\" target=\"_blank\" rel=\"noopener\">Kernel_Quest_Pygame.zip</a> and unzip it into the folder <code>kernel_quest</code> (Python 3.10+).</p>"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "caption": "Starting Kernel Quest (optional)",
+          "runnable": false,
+          "source": "# Windows PowerShell (in the kernel_quest folder)\npy -3 -m venv .venv\n.\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt\n.\\.venv\\Scripts\\python.exe main.py\n\n# macOS / Linux (in the kernel_quest folder)\npython3 -m venv .venv\n./.venv/bin/python -m pip install -r requirements.txt\n./.venv/bin/python main.py"
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=Q7vT0--5VII\" target=\"_blank\" rel=\"noopener\">The Kernel Trick in Support Vector Machine (SVM) (YouTube)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Kernel_Quest_Pygame.zip\" target=\"_blank\" rel=\"noopener\">Kernel Quest (optional game, ZIP)</a></li><li>Finish last week's notebook.</li><li><a href=\"https://campus.datacamp.com/courses/linear-classifiers-in-python/support-vector-machines\" target=\"_blank\" rel=\"noopener\">Linear Classifiers in Python: Support Vector Machines (DataCamp)</a></li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week05.zip\" target=\"_blank\" rel=\"noopener\">Nonlinear transformation notebook (ML_Week05.zip)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Nonlinear%20transformations%20and%20the%20kernel%20trick.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Nonlinear transformations and the kernel trick (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/SVM.ipynb\" target=\"_blank\" rel=\"noopener\">SVM notebook (Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/56591-ADSAI-MACHI-23_2023_VT/creditcard.csv\" target=\"_blank\" rel=\"noopener\">creditcard.csv (dataset, Application)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Maths:</strong> work through the nonlinear transformation notebook (ML_Week05.zip) and finish last week's notebook. Optional: play Kernel Quest.</li><li><strong>Application:</strong> work through the SVM notebook with creditcard.csv.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/support-vectors\">Support vectors & the margin</a> — why most points contribute nothing</li><li><a href=\"#/topic/kernel-svm\">Kernel SVMs</a> — non-linear boundaries and gamma</li><li><a href=\"#/topic/decision-boundaries\">Linear decision boundaries</a> — what a boundary is</li><li><a href=\"#/topic/classifiers-gebruiken\">Using LinearSVC & SVC</a> — the practical API</li><li><a href=\"#/topic/dot-products\">Dot products</a> — the prediction equation</li><li><a href=\"#/topic/vergelijking\">LR vs. SVM</a> — when to pick which classifier</li></ul>"
+        }
+      ]
+    }
+  ]
+}

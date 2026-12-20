@@ -1,0 +1,155 @@
+{
+  "id": "week-11",
+  "chapter": "ch10",
+  "title": "Week 11 — Forecasten: features, ARIMA & spectrogrammen",
+  "intro": "Je leert welke features je uit het verleden bouwt, hoe AR- en MA-modellen werken en hoe je forecasts eerlijk valideert.",
+  "keyPoints": [
+    "<strong>Forecasting</strong> voorspelt toekomstige waarden; bouw features uit het verleden: lags, rolling gemiddelden, kalender- en cyclische kenmerken.",
+    "<strong>AR(p)</strong> gebruikt vorige waarden van de reeks; <strong>MA(q)</strong> gebruikt vorige fouten; <strong>ARIMA(p,d,q)</strong> combineert AR, differentiëren (d) en MA.",
+    "ACF en PACF helpen het aantal lags en het type model kiezen; differentiëren maakt een reeks stationair.",
+    "Valideer met chronologische splitsingen (TimeSeriesSplit / rolling origin) en versla altijd de naïeve baseline \\( \\hat{y}(t) = y(t-1) \\).",
+    "Een spectrogram toont frequenties in de tijd; verborgen boodschappen zie je als patronen in specifieke frequentiebanden."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "Time series: classification & forecasting (feature engineering & autoregressive models)",
+              "Toepassing: lesopdracht afronden & oefententamen"
+            ],
+            [
+              "Je leert",
+              "Features, lags, AR/MA/ARIMA en eerlijk valideren",
+              "Opdracht 9 afronden, oplossingen vergelijken en oefenen"
+            ],
+            [
+              "Materiaal",
+              "ML_Week11.zip, slides Timeseries 3, Hidden Sample 1 & 2 (mp3)",
+              "Slides Week 11 remarks, oefententamen 2a"
+            ],
+            [
+              "Opdracht",
+              "Notebook classification & forecasting doorwerken",
+              "Opdracht 9 van de lesopdracht; oplossingen t/m opdracht 8 doornemen"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Feature engineering & ARIMA",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Een tijdreeks is voor gewone modellen lastig omdat de volgorde belangrijk is. Met <strong>lag-features</strong> maak je er een supervised tabel van: de waarden van gisteren (en eerder) worden kolommen, de waarde van vandaag is het doel.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "lag-features",
+          "latex": "y_t = f\\bigl(y_{t-1},\\, y_{t-2},\\, \\dots,\\, y_{t-p},\\, x_t\\bigr) + \\varepsilon_t",
+          "caption": "p lags = p extra features per tijdstip; kies p met ACF/PACF en validatie."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Model",
+            "Gebruikt",
+            "Vorm / betekenis"
+          ],
+          "rows": [
+            [
+              "AR(p)",
+              "Vorige waarden van de reeks",
+              "\\( y_t = c + \\phi_1 y_{t-1} + \\dots + \\phi_p y_{t-p} + \\varepsilon_t \\)"
+            ],
+            [
+              "MA(q)",
+              "Vorige fouten (schokken)",
+              "\\( y_t = \\mu + \\varepsilon_t + \\theta_1\\varepsilon_{t-1} + \\dots + \\theta_q\\varepsilon_{t-q} \\)"
+            ],
+            [
+              "ARIMA(p,d,q)",
+              "AR + d keer differentiëren + MA",
+              "Maakt een niet-stationaire reeks stationair en modelleert daarna AR/MA"
+            ],
+            [
+              "SARIMA",
+              "ARIMA + seizoenscomponent",
+              "Extra (P,D,Q,s)-seizoentermen voor vaste periode s"
+            ],
+            [
+              "Naïeve baseline",
+              "Alleen de laatste waarde",
+              "\\( \\hat{y}_t = y_{t-1} \\) — dit moet je altijd verslaan"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Valideren:</strong> bij tijdreeksen mag je niet random splitsen. Gebruik <code>TimeSeriesSplit</code> (expanding window) of een rolling-origin-schema: train op het verleden, test op de periode erna en schuif steeds verder.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "<strong>Data leakage bij tijdreeksen:</strong> rolling gemiddelden en scaling moeten op het trainingsvenster passen; anders gebruik je toekomstige waarden in je features."
+        }
+      ]
+    },
+    {
+      "title": "Spectrogrammen & verborgen boodschappen",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Bij audio is een spectrogram (STFT) vaak informatiever dan de golfvorm. Een constante toon is een horizontale lijn, een melodie een reeks stippen of lijnen, ruis een diffuse achtergrond. Verborgen boodschappen in muziek worden zichtbaar als patronen in frequenties die je met het blote oor mist.</p>"
+        },
+        {
+          "type": "text",
+          "html": "<p>Bekijk de twee opnames als spectrogram: <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Hidden%20Sample%201.mp3\" target=\"_blank\" rel=\"noopener\">Hidden Sample 1 (mp3)</a> en <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Hidden%20Sample%202.mp3\" target=\"_blank\" rel=\"noopener\">Hidden Sample 2 (mp3)</a>. Welke frequenties zijn wanneer actief? Kijk of je letters of patronen kunt herkennen.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Probeer het zelf: teken met een korte STFT (bijv. venster 1024, hop 256) een spectrogram en let op horizontale lijnen (tonen) en patronen die langzaam veranderen."
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding</strong></p><ul><li><a href=\"https://campus.datacamp.com/courses/machine-learning-for-time-series-data-in-python/predicting-time-series-data?ex=1\" target=\"_blank\" rel=\"noopener\">Machine Learning for Time Series Data in Python: Predicting Time Series Data (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-for-time-series-data-in-python/validating-and-inspecting-time-series-models?ex=1\" target=\"_blank\" rel=\"noopener\">Machine Learning for Time Series Data in Python: Validating and Inspecting Time Series Models (DataCamp)</a></li><li><a href=\"https://app.datacamp.com/learn/courses/arima-models-in-python\" target=\"_blank\" rel=\"noopener\">ARIMA Models in Python (DataCamp, hele cursus — 3 hoofdstukken)</a></li><li>Toepassing: bestudeer de oplossing van opdracht 1 t/m 8 in de map <em>Antwoorden lesopdrachten</em> en neem die over in je eigen notebook.</li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week11.zip\" target=\"_blank\" rel=\"noopener\">ML_Week11.zip — Time series: classification &amp; forecasting (feature engineering &amp; autoregressive models)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Timeseries%20analyse%203.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Timeseries 3 (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Hidden%20Sample%201.mp3\" target=\"_blank\" rel=\"noopener\">Hidden Sample 1 (mp3)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Hidden%20Sample%202.mp3\" target=\"_blank\" rel=\"noopener\">Hidden Sample 2 (mp3)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Week%2011%20remarks.pdf\" target=\"_blank\" rel=\"noopener\">Slides Week 11 remarks (PDF, Toepassing)</a></li><li><a href=\"https://dehaagsehogeschool.sharepoint.com/:w:/s/BachelorAppliedDataScience/IQB35_r2VR1DTKs2tcE-LjjRAa4fYC_y7om--oIt5J1EyrI?e=qTAAjz\" target=\"_blank\" rel=\"noopener\">Oefententamen 2a.docx (Toepassing)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Wiskunde:</strong> werk het notebook classification &amp; forecasting (ML_Week11.zip) door; neem de slides Timeseries 3 door.</li><li><strong>Toepassing:</strong> begin met opdracht 9 van de lesopdracht van vorige week. De oplossing t/m opdracht 8 staat in de map <em>Antwoorden lesopdrachten</em> — bestudeer en neem die over. Bereid vragen goed voor en oefen met Oefententamen 2a.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — kalender, cyclisch, rolling en scaling</li><li><a href=\"#/topic/lagging\">Lagging: het verleden als feature</a> — lag-matrix en leakage</li><li><a href=\"#/topic/autocorrelation\">Autocorrelatie: ACF & PACF</a> — juiste lags kiezen</li><li><a href=\"#/topic/autoregression\">Autoregressie: AR(p)</a> — AR(1), halfwaardetijd en forecasts</li><li><a href=\"#/topic/moving-average\">Moving average & ARIMA</a> — smoothing, MA(q) en ARIMA</li><li><a href=\"#/topic/timeseries-basics\">Tijdreeksen: basis</a> — trend, seizoen en stationariteit</li><li><a href=\"#/topic/spectrogram\">Spectrogram</a> — tijd én frequentie lezen</li><li><a href=\"#/topic/cross-validation\">Cross-validation</a> — TimeSeriesSplit en pipelines</li></ul>"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "id": "week-5",
+  "chapter": "ch10",
+  "title": "Week 5 — Kernel trick & support vector machines",
+  "intro": "Je leert hoe een SVM de breedste marge kiest, waarom support vectors de enige belangrijke punten zijn en hoe de kernel-truc niet-lineaire beslissingsgrenzen mogelijk maakt.",
+  "keyPoints": [
+    "Een lineaire SVM zoekt het hypervlak met de <strong>grootste marge</strong>; de punten op de rand (en binnen de marge) zijn de support vectors.",
+    "De grens hangt alleen af van die support vectors; punten ver daarbuiten weglaten verandert het model niet.",
+    "Niet-lineair scheidbaar? <strong>Transformeer features</strong> (bijv. x₁², x₂²) en de klassen worden wél lineair scheidbaar.",
+    "De <strong>kernel-truc</strong> rekent alleen de dotproducten in de nieuwe ruimte uit — de RBF-kernel doet dat impliciet.",
+    "RBF: kleine gamma = gladde grens, grote gamma = lokale eilanden (overfitting); schaal features altijd vóór een SVM."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "Nonlinear transformations & de kernel-trick",
+              "Support Vector Machines in de praktijk"
+            ],
+            [
+              "Je leert",
+              "Hoe een transformatie niet-lineaire data lineair maakt en waarom kernels rekenwerk besparen",
+              "SVC/LinearSVC trainen, kernels en hyperparameters kiezen"
+            ],
+            [
+              "Materiaal",
+              "Notebook nonlinear transformation (ML_Week05.zip), slides Nonlinear transformations and the kernel trick",
+              "SVM notebook, creditcard.csv"
+            ],
+            [
+              "Opdracht",
+              "Notebook nonlinear transformation + notebook vorige week afmaken; optioneel Kernel Quest spelen",
+              "SVM notebook met creditcard.csv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "SVM & de marge",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Een lineaire classifier geeft elke klasse een kant van een grens. De <strong>SVM</strong> kiest van alle mogelijke grenzen degene met de grootste afstand tot de dichtstbijzijnde punten van beide klassen: de maximale marge.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "marge van een SVM",
+          "latex": "\\text{marge} = \\frac{2}{\\lVert w\\rVert} \\qquad\\text{met}\\qquad y_i\\bigl(w\\cdot x_i + b\\bigr) \\ge 1",
+          "caption": "De marge maximaliseren = ||w|| minimaliseren; fouten binnen de marge kosten C."
+        },
+        {
+          "type": "text",
+          "html": "<p>De <strong>support vectors</strong> zijn de trainingspunten die op de marge liggen of erbinnen vallen. Alleen zij bepalen \\( w \\) en \\( b \\); alle andere punten kun je weggooien zonder de grens te veranderen.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Begrip",
+            "Betekenis"
+          ],
+          "rows": [
+            [
+              "Hard margin",
+              "Alle punten correct en buiten de marge — alleen mogelijk bij perfect scheidbare data"
+            ],
+            [
+              "Soft margin (C)",
+              "Staat fouten binnen de marge toe; kleine C = bredere marge/meer tolerantie, grote C = fouten duur"
+            ],
+            [
+              "Hinge loss",
+              "max(0, 1 − y·f(x)): 0 buiten de marge, lineaire straf binnen de marge"
+            ],
+            [
+              "LinearSVC vs. SVC",
+              "LinearSVC: snelle lineaire SVM; SVC(kernel='rbf'): niet-lineaire kernel-SVM"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "De kernel-truc",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Data die in 2D niet lineair scheidbaar is (bijvoorbeeld een cirkel rond een kluit) kan dat na een transformatie wél zijn. Voorbeeld: \\( (x_1, x_2) \\to (x_1^2, x_2^2) \\) tilt de cirkel naar een scheidbaar vlak; teruggetransformeerd wordt de grens een ellips.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "kernel-functie",
+          "latex": "K(x,x') = \\phi(x)\\cdot\\phi(x') \\qquad K_{\\text{RBF}}(x,x') = \\exp\\!\\left(-\\gamma\\lVert x-x'\\rVert^2\\right)",
+          "caption": "De kernel geeft het dotproduct in de getransformeerde ruimte zonder φ(x) ooit te berekenen."
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "SVM's rekenen met afstanden: schaal je features (<code>StandardScaler</code>), anders domineren grote schalen de marge en de kernel."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Lineair vs. RBF op cirkeldata",
+          "runnable": true,
+          "source": "from sklearn.datasets import make_circles\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import LinearSVC, SVC\n\nX, y = make_circles(n_samples=300, noise=0.08, factor=0.4, random_state=42)\n\nlin = make_pipeline(StandardScaler(), LinearSVC()).fit(X, y)\nrbf = make_pipeline(StandardScaler(), SVC(kernel='rbf', gamma=1.0)).fit(X, y)\n\nprint('LinearSVC op cirkels:', round(lin.score(X, y), 3))\nprint('SVC RBF op cirkels  :', round(rbf.score(X, y), 3))"
+        }
+      ]
+    },
+    {
+      "title": "Optioneel: Kernel Quest",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>In <strong>Kernel Quest</strong> (10–20 minuten) ontdek je hoe een SVM punten scheidt, wat support vectors zijn en hoe de kernel-trick werkt. Download <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Kernel_Quest_Pygame.zip\" target=\"_blank\" rel=\"noopener\">Kernel_Quest_Pygame.zip</a> en pak het uit tot de map <code>kernel_quest</code> (Python 3.10+).</p>"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "caption": "Kernel Quest starten (optioneel)",
+          "runnable": false,
+          "source": "# Windows PowerShell (in de map kernel_quest)\npy -3 -m venv .venv\n.\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt\n.\\.venv\\Scripts\\python.exe main.py\n\n# macOS / Linux (in de map kernel_quest)\npython3 -m venv .venv\n./.venv/bin/python -m pip install -r requirements.txt\n./.venv/bin/python main.py"
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=Q7vT0--5VII\" target=\"_blank\" rel=\"noopener\">The Kernel Trick in Support Vector Machine (SVM) (YouTube)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Kernel_Quest_Pygame.zip\" target=\"_blank\" rel=\"noopener\">Kernel Quest (optioneel spel, ZIP)</a></li><li>Maak het notebook van vorige week af.</li><li><a href=\"https://campus.datacamp.com/courses/linear-classifiers-in-python/support-vector-machines\" target=\"_blank\" rel=\"noopener\">Linear Classifiers in Python: Support Vector Machines (DataCamp)</a></li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week05.zip\" target=\"_blank\" rel=\"noopener\">Notebook nonlinear transformation (ML_Week05.zip)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Nonlinear%20transformations%20and%20the%20kernel%20trick.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Nonlinear transformations and the kernel trick (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/SVM.ipynb\" target=\"_blank\" rel=\"noopener\">SVM notebook (Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/56591-ADSAI-MACHI-23_2023_VT/creditcard.csv\" target=\"_blank\" rel=\"noopener\">creditcard.csv (dataset, Toepassing)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Wiskunde:</strong> werk het notebook nonlinear transformation (ML_Week05.zip) door en maak het notebook van vorige week af. Optioneel: speel Kernel Quest.</li><li><strong>Toepassing:</strong> werk het SVM notebook door met creditcard.csv.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/support-vectors\">Support vectors & de margin</a> — waarom de meeste punten niets bijdragen</li><li><a href=\"#/topic/kernel-svm\">Kernel SVM's</a> — niet-lineaire grenzen en gamma</li><li><a href=\"#/topic/decision-boundaries\">Lineaire decision boundaries</a> — wat een grens is</li><li><a href=\"#/topic/classifiers-gebruiken\">LinearSVC & SVC gebruiken</a> — de praktische API</li><li><a href=\"#/topic/dot-products\">Dot products</a> — de voorspellingsvergelijking</li><li><a href=\"#/topic/vergelijking\">LR vs. SVM</a> — wanneer kies je welke classifier</li></ul>"
+        }
+      ]
+    }
+  ]
+}

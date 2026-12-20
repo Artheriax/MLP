@@ -1,0 +1,113 @@
+{
+  "id": "week-18",
+  "chapter": "ch10",
+  "title": "Week 18 — Mini-assessment portfolio assignment 3",
+  "intro": "You close the course with the mini-assessment of assignment 3 and the preparation for the individual review.",
+  "keyPoints": [
+    "This week the <strong>mini-assessment of portfolio assignment 3</strong> takes place for both maths and application; the schedule will be published.",
+    "Use <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Vragenlijst_blok3.pdf\" target=\"_blank\" rel=\"noopener\">Question list block 3</a> to prepare for the mini-assessment and the individual review at the end of the semester.",
+    "Read <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Document.docx\" target=\"_blank\" rel=\"noopener\">Voorbereiding Assessment.docx</a> for an example question and tips on how to answer a question.",
+    "Know the core of block 3: linear algebra, distance metrics &amp; clustering, hierarchical clustering &amp; t-SNE, PCA and NMF."
+  ],
+  "level": 1,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "What"
+          ],
+          "rows": [
+            [
+              "Preparation",
+              "Go through Question list block 3; read the example question and tips; revise block 3"
+            ],
+            [
+              "In class",
+              "Mini-assessment portfolio assignment 3 (maths and application); schedule to follow"
+            ],
+            [
+              "Materials",
+              "Question list block 3 (PDF), Voorbereiding Assessment.docx"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Checklist block 3",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Topic",
+            "Can you explain / do it?",
+            "On this site"
+          ],
+          "rows": [
+            [
+              "Linear algebra",
+              "Vectors, dot product, multiplying matrices, determinant, inverse, linear transformations",
+              "<a href=\"#/topic/week-15\">Week 15</a>"
+            ],
+            [
+              "Distance metrics & K-means",
+              "Euclidean vs. Manhattan vs. Cosine; K-means steps; choosing k with elbow/silhouette; scaling",
+              "<a href=\"#/topic/week-14\">Week 14</a>"
+            ],
+            [
+              "Hierarchical clustering & t-SNE",
+              "Linkage, dendrogram, when t-SNE and why it is visualisation only",
+              "<a href=\"#/topic/week-15\">Week 15</a>"
+            ],
+            [
+              "PCA",
+              "Eigenvalues/eigenvectors, covariance matrix, steps, explained variance, choosing k",
+              "<a href=\"#/topic/week-16\">Week 16</a>"
+            ],
+            [
+              "NMF",
+              "Non-negative factorisation X ≈ WH, interpreting components, difference with PCA",
+              "<a href=\"#/topic/week-17\">Week 17</a>"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tips for answering questions",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li>Read the question carefully: what exactly is asked (explanation, calculation, application or choice)?</li><li>Start with the answer in one sentence, then work out the steps or justification.</li><li>Show intermediate steps in calculations and mention units/definitions.</li><li>Use technical terms correctly (e.g. eigenvalue, variance, linkage, perplexity) and explain them briefly in your own words.</li><li>For a choice (which model/technique): mention pros and cons and link them to the data characteristics.</li><li>Read <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Document.docx\" target=\"_blank\" rel=\"noopener\">Voorbereiding Assessment.docx</a> for the example question and the official tips.</li></ul>"
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Practise with the question list as if you are already taking the assessment: write out your answers in full and then check whether you mentioned every step and concept."
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation &amp; materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Vragenlijst_blok3.pdf\" target=\"_blank\" rel=\"noopener\">Question list block 3 (PDF) — practice questions for the mini-assessment and individual review</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Document.docx\" target=\"_blank\" rel=\"noopener\">Voorbereiding Assessment.docx — example question and tips</a></li><li>Revise the notebooks, slides and your portfolio assignment 3 from weeks 14 to 17.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/week-14\">Week 14</a> — distance metrics & K-means</li><li><a href=\"#/topic/week-15\">Week 15</a> — linear algebra, hierarchical clustering & t-SNE</li><li><a href=\"#/topic/week-16\">Week 16</a> — eigenvalues, eigenvectors & PCA</li><li><a href=\"#/topic/week-17\">Week 17</a> — PCA case study & NMF</li><li><a href=\"#/topic/faq\">FAQ</a> — quick answers</li></ul>"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "id": "week-10",
+  "chapter": "ch10",
+  "title": "Week 10 — Fourier, spectrogrammen & spectrale analyse",
+  "intro": "Je leert signalen bouwen uit sinusoïden, het frequentiespectrum interpreteren en tijdreeksen reconstrueren met de belangrijkste frequentiecomponenten.",
+  "keyPoints": [
+    "De <strong>Fourier-transformatie</strong> ontleedt een signaal in sinusoïden: elke frequentie krijgt een amplitude en fase.",
+    "De FFT rekent het spectrum efficiënt uit; de frequentieresolutie is \\( f_s/N \\), en de Nyquist-frequentie is \\( f_s/2 \\).",
+    "Een <strong>periodogram</strong> toont pieken waar periodieke componenten zitten; ruis vormt een brede vloer over alle frequenties.",
+    "Een <strong>spectrogram</strong> is een STFT: korte vensters met overlap → je ziet welke frequenties wanneer voorkomen.",
+    "Vensterdilemma: langer venster = betere frequentieresolutie, korter venster = betere tijdsresolutie."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "Spectrale analyse (Fourier Transform)",
+              "Time series toepassing: trends & OOP"
+            ],
+            [
+              "Je leert",
+              "Signalen opbouwen uit sinusoïden, spectrum lezen, tijdreeks reconstrueren",
+              "Regressietijdreeksen modelleren met OOP en de Tetuan-dataset"
+            ],
+            [
+              "Materiaal",
+              "ML_Week10_Voorbereiding.zip, ML_Week10.zip, slides Timeseries 2",
+              "Regression_Time_Series_2 notebook, Tetuan dataset, slides/remarks"
+            ],
+            [
+              "Opdracht",
+              "Eerste twee secties van het voorbereidingsnotebook; gedachtenprobleem exoplaneten",
+              "Regression Time Series 2 notebook (met OOP) afronden"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Fourier & het spectrum",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Elk periodiek signaal kun je opbouwen door sinusoïden met verschillende frequenties, amplitudes en fases op te tellen. De <strong>Fourier-transformatie</strong> draait die vraag om: gegeven het signaal, welke frequenties zitten erin?</p>"
+        },
+        {
+          "type": "formula",
+          "label": "discrete Fourier-transformatie",
+          "latex": "X[k] = \\sum_{n=0}^{N-1} x[n]\\, e^{-i 2\\pi k n / N}",
+          "caption": "X[k] is de complexe amplitude bij frequentie-bin k; |X[k]| is de sterkte en arg(X[k]) de fase."
+        },
+        {
+          "type": "formula",
+          "label": "resolutie & Nyquist",
+          "latex": "\\Delta f = \\frac{f_s}{N}, \\qquad f_{\\text{Nyquist}} = \\frac{f_s}{2}",
+          "caption": "Meer samples of hogere samplefrequentie = fijnere frequentieresolutie; frequenties boven Nyquist zijn niet te onderscheiden."
+        },
+        {
+          "type": "text",
+          "html": "<p>Een <strong>periodogram</strong> plot \\( |X[k]|^2 \\) tegen frequentie. Een zuivere sinus geeft één scherpe piek; meerdere sinusoïden geven meerdere pieken; ruis smeert energie uit over alle frequenties. Met de top-k frequentiecomponenten kun je de tijdreeks reconstrueren (inverse FFT).</p>"
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Signaal uit drie sinusoïden + spectrum (voorbereiding deel 1)",
+          "runnable": true,
+          "source": "import numpy as np\n\nfs = 100                      # samplefrequentie in Hz\nt = np.arange(0, 2, 1 / fs)   # 2 seconden\nsignal = (\n    0.8 * np.sin(2 * np.pi * 5 * t) +\n    1.0 * np.sin(2 * np.pi * 10 * t) +\n    1.4 * np.sin(2 * np.pi * 15 * t)\n)\n\nfreqs = np.fft.rfftfreq(len(signal), 1 / fs)\namp = 2 * np.abs(np.fft.rfft(signal)) / len(signal)\n\ntop = np.argsort(amp)[-3:][::-1]\nfor i in top:\n    print(f'{freqs[i]:5.1f} Hz  amplitude {amp[i]:.2f}')"
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "Voorbereiding deel 2: reconstrueer de vliegtuigpassagiers-tijdreeks met de belangrijkste Fourier-componenten. Eén component vangt de dominante periodiciteit; met meer componenten neemt de reconstructiefout af. Hoeveel je nodig hebt, zie je door de reconstructie met het origineel te vergelijken (bijv. met RMSE)."
+        }
+      ]
+    },
+    {
+      "title": "Spectrogram & exoplaneten",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Een <strong>spectrogram</strong> (STFT) berekent het spectrum voor korte overlappende stukjes signaal. Zo zie je verandering in de tijd: een chirp wordt een schuine lijn, een constante toon een horizontale band, een tik een verticale streep.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "short-time Fourier transform",
+          "latex": "S(t,f) = \\left|\\sum_n x[n]\\,w[n-t]\\,e^{-i 2\\pi f n / f_s}\\right|^2",
+          "caption": "w is het venster (bijv. Hann) dat het signaal lokaal afkapt."
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "<strong>Exoplaneten:</strong> een planeet die periodiek voor een ster langs schuift, veroorzaakt een periodieke dip in de lichtcurve. In het spectrum verschijnt die periode als piek bij frequentie 1/periode (en harmonischen). Meerdere planeten = meerdere onafhankelijke pieken."
+        },
+        {
+          "type": "text",
+          "html": "<p>Bekijk het plaatje van de exoplaneet-overgang: <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/TRAPPIST_transit.gif\" target=\"_blank\" rel=\"noopener\">TRAPPIST_transit.gif</a>. De animatie laat zien hoe planeten rond een ster draaien en hoe de sterlicht-tijdreeks eruitziet.</p>"
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=spUNpyF58BY\" target=\"_blank\" rel=\"noopener\">But what is the Fourier Transform? A visual introduction (YouTube)</a></li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-for-time-series-data-in-python/time-series-and-machine-learning-primer?ex=1\" target=\"_blank\" rel=\"noopener\">Machine Learning for Time Series Data in Python: Time Series and Machine Learning Primer (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-for-time-series-data-in-python/time-series-as-inputs-to-a-model?ex=1\" target=\"_blank\" rel=\"noopener\">Machine Learning for Time Series Data in Python: Time Series as Inputs to a Model (DataCamp)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week10_Voorbereiding.zip\" target=\"_blank\" rel=\"noopener\">ML_Week10_Voorbereiding.zip — notebook + dataset (eerste twee secties afmaken)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/TRAPPIST_transit.gif\" target=\"_blank\" rel=\"noopener\">TRAPPIST_transit.gif — animatie exoplaneten (gedachtenprobleem)</a></li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week10.zip\" target=\"_blank\" rel=\"noopener\">ML_Week10.zip — Time series: spectral analysis (Fourier Transform)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Timeseries%20analyse%2021.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Timeseries 2 (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Regression_Time_Series_2.ipynb\" target=\"_blank\" rel=\"noopener\">Regression_Time_Series_2.ipynb (Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Tetuan%20City%20power%20consumption.csv\" target=\"_blank\" rel=\"noopener\">Tetuan City power consumption.csv (dataset)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Week10%20remarks.pdf\" target=\"_blank\" rel=\"noopener\">Week 10 remarks (PDF, Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Week10%20slides2.pptx\" target=\"_blank\" rel=\"noopener\">Week 10 slides 2 (PPTX, Toepassing)</a></li><li><a href=\"https://www.kaggle.com/learn/time-series\" target=\"_blank\" rel=\"noopener\">Kaggle Time Series course — lessen 1 &amp; 2 + exercises</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Voorbereiding deel 2:</strong> maak de eerste twee secties van ML_Week10_Voorbereiding.zip af: (1) bouw een signaal uit sinusoïden met amplitudes 0,8 / 1,0 / 1,4 en frequenties 5 / 10 / 15 Hz, voeg ruis toe en bekijk het spectrum; (2) reconstrueer de vliegtuigpassagiersreeks met 1, 2 en meer Fourier-componenten en bepaal hoeveel er nodig zijn.</li><li><strong>Gedachtenprobleem:</strong> leg in woorden uit hoe je met een lichtcurve en Fourier-analyse bepaalt hoeveel planeten er rond een ster draaien.</li><li><strong>Toepassing:</strong> werk Regression_Time_Series_2.ipynb door met de Tetuan-dataset (veel OOP; afronden kan ook volgende week). Herhaal eventueel de OOP-lessen van vorig jaar.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/spectral-analysis\">Spectrale analyse: Fourier & periodogram</a> — DFT, bins, Nyquist en vensters</li><li><a href=\"#/topic/spectrogram\">Spectrogram: tijd én frequentie</a> — interactieve STFT en het venster-dilemma</li><li><a href=\"#/topic/timeseries-basics\">Tijdreeksen: basis</a> — trend, seizoen en stationariteit</li><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — Fourier-termen als features</li><li><a href=\"#/topic/moving-average\">Moving average</a> — smoother versus MA(q)</li></ul>"
+        }
+      ]
+    }
+  ]
+}

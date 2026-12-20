@@ -1,0 +1,138 @@
+{
+  "id": "week-4",
+  "chapter": "ch10",
+  "title": "Week 4 — Gradient descent & boosting",
+  "intro": "Je duikt in het algoritme achter bijna elk model (gradient descent) en in boosting: sequentiële ensembles die zwakke learners optellen tot een sterk model.",
+  "keyPoints": [
+    "De gradiënt ∇L wijst naar de steilste stijging; gradient descent stapt tegen de gradiënt in: <strong>w ← w − η∇L(w)</strong>.",
+    "<strong>Learning rate η</strong> bepaalt de stapgrootte: te groot → overshoot/divergentie, te klein → traag. Mini-batch en SGD zijn varianten.",
+    "<strong>Boosting</strong> traint zwakke learners na elkaar; elke nieuwe leerling focust op de fouten die het ensemble nog maakt.",
+    "AdaBoost herweegt foute voorbeelden; gradient boosting fit bomen op <strong>pseudo-residuals</strong> (restfouten).",
+    "Knopjes die je afstemt met cross-validation: <code>learning_rate</code>, <code>n_estimators</code>, <code>max_depth</code>; early stopping stopt op het juiste moment."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "Gradient descent",
+              "Boosting & model tuning"
+            ],
+            [
+              "Je leert",
+              "De gradiënt, de update-regel en het effect van de learning rate",
+              "AdaBoost, gradient boosting en het afstellen van hyperparameters"
+            ],
+            [
+              "Materiaal",
+              "Notebook gradient descent (ML_Week04.zip), slides Gradient descent, Bullseye-spel (optioneel)",
+              "Slides Boosting, Tree based 2 (opdrachten 5 t/m laatste), creditcard.csv"
+            ],
+            [
+              "Opdracht",
+              "Notebook gradient descent doorwerken; notebook vorige week afmaken",
+              "Tree based 2: opdrachten 5 t/m de laatste opdracht"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Gradient descent",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Een loss functie \\( L(w) \\) zegt hoe slecht de gewichten \\( w \\) zijn. De <strong>gradiënt</strong> \\( \\nabla L(w) \\) is de vector van partiële afgeleiden en wijst naar de steilste stijging; om de loss te verlagen loop je de andere kant op.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "gradient-descent-update",
+          "latex": "w^{(t+1)} = w^{(t)} - \\eta\\,\\nabla L\\bigl(w^{(t)}\\bigr)",
+          "caption": "η is de learning rate; ∇L is de helling in elke gewichtsrichting."
+        },
+        {
+          "type": "text",
+          "html": "<p>Bij <strong>batch</strong> gradient descent gebruik je alle trainingsvoorbeelden per stap (stabiel, maar duur). <strong>SGD</strong> gebruikt één voorbeeld per stap (ruiziger, sneller) en <strong>mini-batch</strong> iets daartussenin. Een te grote η slaat over het minimum heen of divergeert; een te kleine η kost veel stappen.</p>"
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Gradient descent in 6 regels",
+          "runnable": true,
+          "source": "# Minimaliseer f(w) = (w - 3)^2 met gradient descent\nw = 0.0\nlearning_rate = 0.1\n\nfor step in range(25):\n    gradient = 2 * (w - 3)          # afgeleide van (w - 3)^2\n    w -= learning_rate * gradient\n    if step in (0, 4, 9, 24):\n        print(f'stap {step+1:>2}: w = {w:.3f}, f(w) = {(w-3)**2:.4f}')"
+        }
+      ]
+    },
+    {
+      "title": "Boosting",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Bagging traint bomen parallel en verlaagt variantie; <strong>boosting</strong> traint ze na elkaar en verlaagt bias. Elke nieuwe boom kijkt naar wat het huidige ensemble nog fout doet.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "ensemble-update",
+          "latex": "F_m(x) = F_{m-1}(x) + \\nu\\,h_m(x)",
+          "caption": "h_m is de nieuwe zwakke learner; ν (learning rate/shrinkage) maakt elke bijdrage klein zodat veel rondes samenwerken."
+        },
+        {
+          "type": "text",
+          "html": "<p>Bij <strong>AdaBoost</strong> krijgen fout geclassificeerde voorbeelden een hoger gewicht en krijgt elke leerling een stemgewicht α dat groter is naarmate hij beter presteert. <strong>Gradient boosting</strong> generaliseert dit: elke boom wordt gefit op de pseudo-residuals (de restfout in de richting van de loss).</p>"
+        },
+        {
+          "type": "formula",
+          "label": "pseudo-residual",
+          "latex": "r_i = -\\frac{\\partial L\\bigl(y_i, F(x_i)\\bigr)}{\\partial F(x_i)}",
+          "caption": "Voor squared loss is de pseudo-residual gewoon y_i − F(x_i)."
+        },
+        {
+          "type": "text",
+          "html": "<p>Te veel rondes of een te grote learning rate overfit; <strong>early stopping</strong> kiest het aantal bomen waar de validatiescore het best is.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "Model tuning sluit hierop aan: hyperparameters zoals <code>learning_rate</code>, <code>n_estimators</code> en <code>max_depth</code> stel je af met cross-validation (<code>GridSearchCV</code>), nooit op de testset."
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=sDv4f4s2SB8\" target=\"_blank\" rel=\"noopener\">Gradient Descent, Step-by-Step (YouTube)</a></li><li>Maak het notebook van vorige week af.</li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-with-tree-based-models-in-python/boosting\" target=\"_blank\" rel=\"noopener\">Machine Learning with Tree-Based Models in Python: Boosting (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-with-tree-based-models-in-python/model-tuning\" target=\"_blank\" rel=\"noopener\">Machine Learning with Tree-Based Models in Python: Model Tuning (DataCamp)</a></li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week04.zip\" target=\"_blank\" rel=\"noopener\">Notebook gradient descent (ML_Week04.zip)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Gradient%20descent%202025-26.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Gradient descent (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/bullseye.zip\" target=\"_blank\" rel=\"noopener\">Bullseye-spelletje (Python-code, OpenCV nodig) — optioneel</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Boosting.pptx\" target=\"_blank\" rel=\"noopener\">Slides – Boosting (PPTX, Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/56591-ADSAI-MACHI-23_2023_VT/Tree_based_2.ipynb\" target=\"_blank\" rel=\"noopener\">Tree based 2: opdrachten 5 t/m de laatste opdracht (Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/56591-ADSAI-MACHI-23_2023_VT/creditcard.csv\" target=\"_blank\" rel=\"noopener\">creditcard.csv (dataset, Toepassing)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Wiskunde:</strong> werk het notebook gradient descent (ML_Week04.zip) door en maak het notebook van vorige week af. Optioneel: speel het Bullseye-spelletje (OpenCV).</li><li><strong>Toepassing:</strong> maak opdrachten 5 t/m de laatste opdracht van Tree based 2 met creditcard.csv.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/gradient-descent\">Gradient descent</a> — de update-regel en een simulatie van 300 stappen</li><li><a href=\"#/topic/optimization\">Optimalisatie</a> — kritieke punten en minima</li><li><a href=\"#/topic/boosting\">Boosting</a> — AdaBoost, gradient boosting en early stopping</li><li><a href=\"#/topic/bagging-random-forests\">Bagging & random forests</a> — het parallelle alternatief</li><li><a href=\"#/topic/bias-variance\">Bias-variance tradeoff</a> — waarom boosting bias verlaagt</li><li><a href=\"#/topic/cross-validation\">Cross-validation & GridSearchCV</a> — hyperparameters tunen</li></ul>"
+        }
+      ]
+    }
+  ]
+}

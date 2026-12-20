@@ -1,0 +1,163 @@
+{
+  "id": "week-6",
+  "chapter": "ch10",
+  "title": "Week 6 — Modelkeuzes, ensembles & XGBoost",
+  "intro": "Je leert modellen vergelijken op voor- en nadelen, ensembles combineren en XGBoost inzetten als krachtige gradient-boosting-implementatie.",
+  "keyPoints": [
+    "Kies je model op basis van datavorm, interpreteerbaarheid en prestaties — niet op automatisme.",
+    "<strong>Bagging</strong> verlaagt variantie (parallel, veel bomen), <strong>boosting</strong> verlaagt bias (sequentieel, fouten repareren); ensembles winnen vaak van één model.",
+    "<strong>XGBoost</strong> is een snelle, geregulariseerde gradient-boosting-implementatie: sterk op tabeldata, met regularisatie en early stopping.",
+    "Belangrijkste XGBoost-knoppen: <code>n_estimators</code>, <code>learning_rate</code>, <code>max_depth</code>, <code>subsample</code>, <code>colsample_bytree</code> en <code>reg_lambda</code>.",
+    "Vergelijk eerlijk met dezelfde splits en metric (cross-validation) en houd preprocessing binnen een pipeline."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "Voor- en nadelen van modellen & modelkeuzes",
+              "Ensembles & XGBoost"
+            ],
+            [
+              "Je leert",
+              "Wanneer kies je lineaire regressie, logistic regression, tree, SVM of ensemble?",
+              "XGBoost trainen, tunen en inzetten naast Random Forest en Gradient Boosting"
+            ],
+            [
+              "Materiaal",
+              "Modelkeuzes notebook, slides Ensembling & Modelselectie",
+              "XGBoost slides, Ensembles & XGBoost notebook, creditcard.csv"
+            ],
+            [
+              "Opdracht",
+              "Modelkeuzes notebook doornemen",
+              "Ensembles & XGBoost notebook met creditcard.csv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Modelkeuze in één tabel",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Er is geen model dat altijd wint. Gebruik deze tabel als startpunt en valideer daarna met cross-validation.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Model",
+            "Hoe het werkt",
+            "Sterk",
+            "Zwak / let op"
+          ],
+          "rows": [
+            [
+              "Lineaire regressie",
+              "Rechte lijn/hypervlak voor een getal",
+              "Snel, uitlegbaar, goede baseline",
+              "Alleen lineair, gevoelig voor outliers"
+            ],
+            [
+              "Logistic regression",
+              "Lineaire score → sigmoid → klasse",
+              "Snel, geeft kansen, interpreteerbaar",
+              "Lineaire grens; schaal features bij regularisatie"
+            ],
+            [
+              "Decision tree",
+              "Reeks if/else-splitsingen",
+              "Makkelijk uit te leggen, vangt non-lineariteit",
+              "Overfit snel zonder max_depth/min_samples_leaf"
+            ],
+            [
+              "SVM (RBF)",
+              "Maximale marge in getransformeerde ruimte",
+              "Sterk bij kleine/medium datasets en niet-lineaire grenzen",
+              "Schaalgevoelig, trager op grote data, lastig te interpreteren"
+            ],
+            [
+              "Random forest",
+              "Veel bomen op bootstrap + feature-subsets",
+              "Robuust, weinig tuning, OOB-score",
+              "Minder interpreteerbaar, groot model"
+            ],
+            [
+              "Gradient boosting / XGBoost",
+              "Bomen na elkaar op restfouten",
+              "Vaak top op tabeldata, vangt complexe patronen",
+              "Overfit zonder tuning/early stopping"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "Voor tekst en zeer hoog-dimensionale sparse data is een lineair model (logistic regression / LinearSVC) vaak verrassend sterk; voor tabeldata met niet-lineaire interacties winnen ensembles."
+        }
+      ]
+    },
+    {
+      "title": "Ensembles & XGBoost",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Een <strong>ensemble</strong> combineert meerdere modellen. <strong>Bagging</strong> (Random Forest) traint parallel en verlaagt variantie; <strong>boosting</strong> (AdaBoost, Gradient Boosting, XGBoost) traint sequentieel en verlaagt bias; <strong>stacking</strong> leert een meta-model dat de voorspellingen combineert.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "XGBoost-doelfunctie",
+          "latex": "\\mathcal{L} = \\sum_i \\ell(y_i,\\hat{y}_i) + \\sum_k \\Omega(f_k), \\qquad \\Omega(f) = \\gamma T + \\tfrac{1}{2}\\lambda\\lVert w\\rVert^2",
+          "caption": "XGBoost straft zowel het aantal bladeren T als de grootte van de bladwaarden w (L2)."
+        },
+        {
+          "type": "text",
+          "html": "<p>XGBoost is een geoptimaliseerde gradient-boosting-implementatie: het gebruikt tweede-orde-informatie (gradiënt én Hessiaan), regularisatie, parallelle splits en gaat slim om met ontbrekende waarden. Begin met een <code>learning_rate</code> van 0,05–0,1 en <code>n_estimators</code> met early stopping; tune daarna <code>max_depth</code> (3–8), <code>subsample</code> en <code>colsample_bytree</code>.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Gebruik altijd een validatieset of cross-validation met early stopping: het ideale aantal bomen verschilt per dataset. Te veel bomen met een hoge learning rate overfit."
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding</strong></p><ul><li>Zorg dat je de theorie kent van: lineaire regressie, logistische regressie, decision trees, SVM en ensembles (Random Forest en Gradient Boost).</li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-with-tree-based-models-in-python/the-bias-variance-tradeoff?ex=9\" target=\"_blank\" rel=\"noopener\">Ensemble Learning (DataCamp, Bias-Variance Tradeoff ex=9)</a></li><li><a href=\"https://campus.datacamp.com/courses/extreme-gradient-boosting-with-xgboost/classification-with-xgboost\" target=\"_blank\" rel=\"noopener\">Extreme Gradient Boosting with XGBoost: Classification with XGBoost (DataCamp)</a></li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Modelkeuzes.ipynb\" target=\"_blank\" rel=\"noopener\">Modelkeuzes notebook</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Ensembling%20in%20machine%20learning.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Ensembling in machine learning (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Machine_Learning_Model_Selection_Scenarios1.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Machine Learning Model Selection Scenarios (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/XGBoost.pptx\" target=\"_blank\" rel=\"noopener\">Slides – XGBoost (PPTX, Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Ensembles_and_XGboost_24_25_week_6.ipynb\" target=\"_blank\" rel=\"noopener\">Ensembles &amp; XGBoost notebook (Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/creditcard.csv\" target=\"_blank\" rel=\"noopener\">creditcard.csv (dataset, Toepassing)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Wiskunde:</strong> neem het Modelkeuzes notebook en de slides over ensembling en modelselectie door.</li><li><strong>Toepassing:</strong> werk het notebook Ensembles &amp; XGBoost door met creditcard.csv.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/vergelijking\">LR vs. SVM & de SGDClassifier</a> — keuzetabel en hyperparameters</li><li><a href=\"#/topic/bagging-random-forests\">Bagging & random forests</a> — parallelle ensembles</li><li><a href=\"#/topic/boosting\">Boosting</a> — AdaBoost, gradient boosting en XGBoost</li><li><a href=\"#/topic/bias-variance\">Bias-variance tradeoff</a> — waarom ensembles werken</li><li><a href=\"#/topic/cross-validation\">Cross-validation</a> — eerlijk modellen vergelijken</li><li><a href=\"#/topic/classifiers-gebruiken\">Classifiers gebruiken</a> — de scikit-learn API</li></ul>"
+        }
+      ]
+    }
+  ]
+}

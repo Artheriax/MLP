@@ -1,0 +1,217 @@
+{
+  "id": "week-15",
+  "chapter": "ch10",
+  "title": "Week 15 — Linear algebra, hierarchical clustering & t-SNE",
+  "intro": "You build the linear algebra foundation you need for PCA and learn two unsupervised techniques: hierarchical clustering and t-SNE.",
+  "keyPoints": [
+    "A <strong>vector</strong> is a point/direction with length; the <strong>dot product</strong> measures overlap and determines the angle between vectors.",
+    "A <strong>matrix</strong> is a table of numbers and a linear transformation; the <strong>determinant</strong> gives the scale factor (0 = not invertible), the <strong>inverse</strong> undoes the transformation.",
+    "Multiplying matrices = rows × columns; the columns of a matrix are the images of the basis vectors.",
+    "<strong>Hierarchical clustering</strong> builds a dendrogram with a linkage choice; you choose the number of clusters by cutting the tree at a height.",
+    "<strong>t-SNE</strong> creates a non-linear 2D map that preserves local neighbours — visualisation only, not distances between clusters."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "Vectors, matrices, linear transformations (Khan Academy)",
+              "Hierarchical clustering & t-SNE"
+            ],
+            [
+              "You learn",
+              "Vector/matrix arithmetic, determinant, inverse and transformations",
+              "Build clusters hierarchically, read dendrograms and visualise with t-SNE"
+            ],
+            [
+              "Materials",
+              "Videos (Khan Academy) + ML_Week14.zip, slides Linear Algebra, interactive matrix page",
+              "Unsupervised_2 notebook, Mall_Customers.csv, slides Week 15 application, DataCamp Unsupervised Learning Chapter 2"
+            ],
+            [
+              "Assignment",
+              "Work through the Matrix algebra & transformations notebook",
+              "Unsupervised 2 notebook with Mall_Customers.csv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Vectors & matrices",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>A <strong>vector</strong> is a list of numbers representing a point or direction. You can add vectors, multiply them by a scalar and compute their length and the angle between them.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "dot product, length & angle",
+          "latex": "v\\cdot w = \\sum_i v_i w_i = \\lVert v\\rVert\\,\\lVert w\\rVert\\cos\\theta, \\qquad \\lVert v\\rVert = \\sqrt{\\sum_i v_i^2}",
+          "caption": "Perpendicular? Then v·w = 0. The cosine of the angle follows from the quotient."
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>matrix</strong> is a table of numbers, but also a linear transformation: it maps vectors to new vectors. The columns of A are the images of the standard basis vectors.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "matrix multiplication, determinant & inverse (2×2)",
+          "latex": "(AB)_{ij}=\\sum_k A_{ik}B_{kj},\\qquad \\det\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}=ad-bc,\\qquad \\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}^{-1}=\\frac{1}{ad-bc}\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}",
+          "caption": "det = 0 → no inverse (the transformation collapses dimensions); A·A⁻¹ = I."
+        },
+        {
+          "type": "formula",
+          "label": "rotation matrix",
+          "latex": "R(\\theta)=\\begin{pmatrix}\\cos\\theta & -\\sin\\theta\\\\ \\sin\\theta & \\cos\\theta\\end{pmatrix}",
+          "caption": "Linear transformations: scaling, rotating, reflecting and projecting are all matrices."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Concept",
+            "Intuition"
+          ],
+          "rows": [
+            [
+              "Addition/subtraction",
+              "Point by point; visually place one arrow after the other"
+            ],
+            [
+              "Scalar multiplication",
+              "Multiplies every component; changes length, possibly direction (sign)"
+            ],
+            [
+              "Matrix multiplication",
+              "Composition of transformations: first B, then A = A·B"
+            ],
+            [
+              "Determinant",
+              "Scale factor for area/volume; 0 = loss of dimension, negative = reflection"
+            ],
+            [
+              "Inverse",
+              "Transforms back: solves A·x = b as x = A⁻¹b"
+            ],
+            [
+              "Transpose",
+              "Swap rows and columns; Aᵀ mirrors across the main diagonal"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Vectors & matrices with NumPy",
+          "runnable": true,
+          "source": "import numpy as np\n\nv = np.array([3.0, 4.0])\nw = np.array([1.0, 2.0])\nprint('length v       :', np.linalg.norm(v))\nprint('dot product    :', v @ w)\nprint('cos(theta)     :', round((v @ w) / (np.linalg.norm(v) * np.linalg.norm(w)), 3))\n\nA = np.array([[2.0, 1.0], [0.0, 3.0]])\nprint('determinant    :', np.linalg.det(A))\nprint('inverse        :\\n', np.round(np.linalg.inv(A), 3))\nprint('A @ inverse ≈ I:\\n', np.round(A @ np.linalg.inv(A), 3))\n\ntheta = np.pi / 2   # rotate 90 degrees\nR = np.array([[np.cos(theta), -np.sin(theta)], [np.sin(theta), np.cos(theta)]])\nprint('R @ v (rotated 90°):', np.round(R @ v, 3))"
+        }
+      ]
+    },
+    {
+      "title": "Hierarchical clustering & t-SNE",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Hierarchical (agglomerative) clustering</strong> starts with each point as its own cluster and repeatedly merges the two closest clusters. The result is a <strong>dendrogram</strong>: a tree in which you can read how many clusters exist at any height.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Linkage",
+            "Distance between two clusters"
+          ],
+          "rows": [
+            [
+              "Single",
+              "Shortest distance between two points (can ‘chain’)"
+            ],
+            [
+              "Complete",
+              "Largest distance between two points (compact clusters)"
+            ],
+            [
+              "Average",
+              "Average distance over all pairs"
+            ],
+            [
+              "Ward",
+              "Minimises the increase in within-cluster variance (often the best default)"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>t-SNE</strong> (t-distributed Stochastic Neighbor Embedding) is not clustering but a non-linear visualisation technique: it maps high-dimensional data to 2D (or 3D) while keeping points that are close together also close in the map. <em>Perplexity</em> (roughly 5–50) controls the effective neighbourhood size.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Interpret t-SNE with care: distances between distant clusters and cluster sizes are not literal, and the plot can differ per run/random seed. Use it to see structure, not to draw conclusions from distances."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Technique",
+            "Purpose",
+            "Output"
+          ],
+          "rows": [
+            [
+              "K-means",
+              "Partition into k clusters (spherical)",
+              "Cluster labels per point + centres"
+            ],
+            [
+              "Hierarchical",
+              "Tree of merges, no k needed in advance",
+              "Dendrogram; clusters by cutting"
+            ],
+            [
+              "t-SNE",
+              "Visualise high-dimensional data in 2D",
+              "Scatter plot; no labels/prediction for new points"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation — videos (Khan Academy)</strong></p><p><strong>Vectors</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=br7tS1t2SFE\" target=\"_blank\" rel=\"noopener\">Vector intro for linear algebra</a></li><li><a href=\"https://www.youtube.com/watch?v=VgqsM-XdBD0\" target=\"_blank\" rel=\"noopener\">Adding and subtracting vectors</a></li><li><a href=\"https://www.youtube.com/watch?v=ZN7YaSbY3-w\" target=\"_blank\" rel=\"noopener\">Multiplying a vector by a scalar</a></li><li><a href=\"https://www.youtube.com/watch?v=qMZnsj4ZO9g\" target=\"_blank\" rel=\"noopener\">Finding vector magnitude from components</a></li><li><a href=\"https://www.youtube.com/watch?v=WNuIhXo39_k\" target=\"_blank\" rel=\"noopener\">Vector dot product and vector length</a></li><li><a href=\"https://www.youtube.com/watch?v=5AWob_z74Ks\" target=\"_blank\" rel=\"noopener\">Defining the angle between vectors</a></li></ul><p><strong>Matrices</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=xyAuNHPsq-g\" target=\"_blank\" rel=\"noopener\">Introduction to matrices</a></li><li><a href=\"https://www.youtube.com/watch?v=WR9qCSXJlyY\" target=\"_blank\" rel=\"noopener\">Matrix addition and subtraction</a></li><li><a href=\"https://www.youtube.com/watch?v=Awcj447pYuk\" target=\"_blank\" rel=\"noopener\">Multiplying a matrix by a column vector</a></li><li><a href=\"https://www.youtube.com/watch?v=kT4Mp9EdVqs\" target=\"_blank\" rel=\"noopener\">Matrix multiplication introduction</a></li><li><a href=\"https://www.youtube.com/watch?v=OU9sWHk_dlw\" target=\"_blank\" rel=\"noopener\">Finding the determinant of a 2x2 matrix</a></li><li><a href=\"https://www.youtube.com/watch?v=oHzpMgKuI9Q\" target=\"_blank\" rel=\"noopener\">Matrices — Adjoint of a Matrix (Don’t Memorise)</a></li><li><a href=\"https://www.youtube.com/watch?v=01c12NaUQDw\" target=\"_blank\" rel=\"noopener\">Inverse of a 2x2 matrix</a></li><li><a href=\"https://www.youtube.com/watch?v=W4Nh0QGrugY\" target=\"_blank\" rel=\"noopener\">Inverse of a 3x3 matrix using Cofactors, Adjugate &amp;amp; Determinant</a></li></ul><p><strong>Linear transformations</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=kYB8IZa5AuE\" target=\"_blank\" rel=\"noopener\">Linear transformations and matrices (Essence of linear algebra, ch. 3)</a></li><li><a href=\"https://www.youtube.com/watch?v=qkfODKmZ-x4\" target=\"_blank\" rel=\"noopener\">Linear transformation examples: Scaling and reflections</a></li><li><a href=\"https://www.youtube.com/watch?v=lPWfIq5DzqI\" target=\"_blank\" rel=\"noopener\">Linear transformation examples: Rotations in R²</a></li></ul><p><strong>Other</strong></p><ul><li><a href=\"https://campus.datacamp.com/courses/unsupervised-learning-in-python/visualization-with-hierarchical-clustering-and-t-sne?ex=1\" target=\"_blank\" rel=\"noopener\">Unsupervised Learning in Python: Visualization with Hierarchical Clustering and t-SNE — Chapter 2 (DataCamp)</a></li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week14.zip\" target=\"_blank\" rel=\"noopener\">ML_Week14.zip — Matrix algebra &amp;amp; transformations</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Linear%20Algebra.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Linear Algebra (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Week%2015%20Mike.pptx\" target=\"_blank\" rel=\"noopener\">Slides used for Class 2B (Week 15 Mike.pptx)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Voorbeelden-Matrixalgebra.html\" target=\"_blank\" rel=\"noopener\">Interactive page with examples: Matrix transformations</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Unsupervised_2.ipynb\" target=\"_blank\" rel=\"noopener\">Unsupervised_2.ipynb (Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Mall_Customers.csv\" target=\"_blank\" rel=\"noopener\">Mall_Customers.csv (dataset, Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Week15%20Application.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Week 15 application lesson (hierarchical clustering &amp;amp; t-SNE)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Maths:</strong> work through ML_Week14.zip (Matrix algebra &amp; transformations), watch the videos and explore the interactive matrix transformation examples.</li><li><strong>Application:</strong> work through the Unsupervised 2 notebook with Mall_Customers.csv (hierarchical clustering &amp; t-SNE).</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/dot-products\">Dot products</a> — the dot product in ML</li><li><a href=\"#/topic/decision-boundaries\">Linear decision boundaries</a> — hyperplanes and vectors</li><li><a href=\"#/topic/data-features\">Data, features & labels</a> — features as vectors</li><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — scaling and transformations</li><li><a href=\"#/topic/ml-types\">Types of machine learning</a> — unsupervised and clustering</li><li><a href=\"#/topic/week-16\">Week 16</a> — eigenvalues, eigenvectors and PCA</li></ul>"
+        }
+      ]
+    }
+  ]
+}

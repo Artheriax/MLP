@@ -1,0 +1,174 @@
+{
+  "id": "week-8",
+  "chapter": "ch10",
+  "title": "Week 8 — Cross-validation, hyperparameters & regressie",
+  "intro": "Je leert hoe je prestaties eerlijk schat met cross-validation, het verschil tussen parameters en hyperparameters en hoe je fouten zoals data leakage voorkomt.",
+  "keyPoints": [
+    "Eén train/test-split is een gok; <strong>k-fold cross-validation</strong> middelt k splits en geeft een stabielere schatting.",
+    "<strong>Parameters</strong> leert het model (gewichten, splits); <strong>hyperparameters</strong> stel jij in (C, max_depth, n_estimators, k) en tunet je met CV.",
+    "Gebruik GridSearchCV/RandomizedSearchCV binnen een <strong>Pipeline</strong>: schalen, imputeren en feature selection horen in de pipeline om data leakage te voorkomen.",
+    "Veelvoorkomende fouten: tunen op de testset, schalen vóór de split, accuracy bij scheve klassen en tijdreeksen willekeurig splitsen.",
+    "Regressiemodellen voorspellen getallen; meet met RMSE, MAE en R² en dien een voorspelling in voor de Kaggle-competitie."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "Deze week in het kort",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Wiskunde",
+            "Toepassing"
+          ],
+          "rows": [
+            [
+              "Onderwerp",
+              "Cross-validation, parameters & hyperparameters, veelvoorkomende fouten",
+              "Regressiemodellen & Kaggle-competitie, XGBoost tuning & pipelines"
+            ],
+            [
+              "Je leert",
+              "CV, StratifiedKFold, GridSearchCV, pipelines en leakage vermijden",
+              "Regressiemodellen toepassen, R²/RMSE gebruiken en een submission maken"
+            ],
+            [
+              "Materiaal",
+              "Cross validation notebook, slides Veelvoorkomende fouten & Parameters/hyperparameters",
+              "Regression 1 notebook + train.csv, test.csv, sample_submission.csv"
+            ],
+            [
+              "Opdracht",
+              "Cross validation notebook doorwerken",
+              "Regression 1 notebook en deelname aan de Kaggle-competitie"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Cross-validation & hyperparameters",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Bij <strong>k-fold cross-validation</strong> deel je de trainingsdata in k folds. Het model traint k keer op k−1 folds en test op de overgebleven fold; je middelt de k scores. Zo krijg je een veel stabielere schatting dan met één split.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "cross-validatiescore",
+          "latex": "\\text{CV} = \\frac{1}{k}\\sum_{j=1}^{k}\\text{score}\\bigl(\\text{model op alle folds behalve }j,\\ \\text{fold }j\\bigr)",
+          "caption": "StratifiedKFold bewaart per fold de klassenverhouding — belangrijk bij onevenwichtige data."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Begrip",
+            "Wie kiest het?",
+            "Voorbeelden"
+          ],
+          "rows": [
+            [
+              "Parameter",
+              "Het model leert het uit data",
+              "Gewichten w, intercept b, boom-splits"
+            ],
+            [
+              "Hyperparameter",
+              "Jij stelt het in (en tunet met CV)",
+              "C, gamma, max_depth, n_estimators, learning_rate, k"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<p>Tunen betekent: voor elke combinatie van hyperparameters de CV-score berekenen en de beste kiezen (<code>GridSearchCV</code> of <code>RandomizedSearchCV</code>). Een <strong>Pipeline</strong> koppelt preprocessing en model, zodat schalen/imputeren bij elke fold opnieuw op alleen de trainingsfold gebeurt.</p>"
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Cross-validation & GridSearchCV in een Pipeline",
+          "runnable": true,
+          "source": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import GridSearchCV, cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nX, y = load_breast_cancer(return_X_y=True)\n\npipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000))\nprint('CV (C=1):', round(cross_val_score(pipe, X, y, cv=5).mean(), 3))\n\ngrid = {'logisticregression__C': [0.01, 0.1, 1, 10, 100]}\nsearch = GridSearchCV(pipe, grid, cv=5).fit(X, y)\nprint('beste C  :', search.best_params_['logisticregression__C'])\nprint('beste CV :', round(search.best_score_, 3))"
+        }
+      ]
+    },
+    {
+      "title": "Veelvoorkomende fouten & regressie",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Fout",
+            "Waarom het misgaat",
+            "Beter"
+          ],
+          "rows": [
+            [
+              "Schalen vóór split/CV",
+              "Informatie uit test/validatie lekt in training (data leakage)",
+              "Schalen binnen Pipeline of pas na split"
+            ],
+            [
+              "Tunen op de testset",
+              "Testset is niet meer onafhankelijk; score is te optimistisch",
+              "Tun met CV op train; gebruik testset één keer aan het eind"
+            ],
+            [
+              "Accuracy bij scheve klassen",
+              "Een model dat altijd ‘geen fraude’ zegt, lijkt 99% accuraat",
+              "Gebruik precision, recall, F1 en confusion matrix"
+            ],
+            [
+              "Tijdreeks willekeurig splitsen",
+              "Je gebruikt toekomst om verleden te voorspellen",
+              "Chronologische split of TimeSeriesSplit"
+            ],
+            [
+              "Outliers niet bekijken",
+              "MSE/R² kunnen door enkele uitschieters worden gedomineerd",
+              "Visualiseer en vergelijk met MAE/RMSE"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<p>De toepassingsles draait om regressiemodellen en een Kaggle-competitie. Herhaal de metrics: <strong>RMSE</strong> = √MSE (zelfde eenheid als y, straft grote fouten), <strong>MAE</strong> = gemiddelde absolute fout (robuuster), <strong>R²</strong> = verklaarde variantie (1 = perfect). Gebruik train.csv om te trainen/valideren en maak met test.csv een submission in het formaat van sample_submission.csv.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "regressiemetrics",
+          "latex": "\\text{RMSE}=\\sqrt{\\tfrac{1}{n}\\sum (y_i-\\hat{y}_i)^2},\\quad \\text{MAE}=\\tfrac{1}{n}\\sum \\lvert y_i-\\hat{y}_i\\rvert,\\quad R^2=1-\\frac{\\sum (y_i-\\hat{y}_i)^2}{\\sum (y_i-\\bar{y})^2}",
+          "caption": "Vergelijk altijd op dezelfde validatiesplit; rapporteer meerdere metrics."
+        }
+      ]
+    },
+    {
+      "title": "Voorbereiding & materiaal",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Voorbereiding</strong></p><ul><li><a href=\"https://campus.datacamp.com/courses/extreme-gradient-boosting-with-xgboost/fine-tuning-your-xgboost-model?ex=1\" target=\"_blank\" rel=\"noopener\">Extreme Gradient Boosting with XGBoost: Fine-tuning your XGBoost model (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/extreme-gradient-boosting-with-xgboost/using-xgboost-in-pipelines?ex=1\" target=\"_blank\" rel=\"noopener\">Extreme Gradient Boosting with XGBoost: Using XGBoost in pipelines (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/supervised-learning-with-scikit-learn/regression-6320c92e-31c3-48fb-9382-6a9169125722?ex=1\" target=\"_blank\" rel=\"noopener\">Supervised Learning with scikit-learn: Regression (DataCamp, herhalen)</a></li><li>Herhaal de belangrijkste regressiemetrics (R² en RMSE).</li></ul><p><strong>Materiaal van de les</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Cross_validation.ipynb\" target=\"_blank\" rel=\"noopener\">Cross validation notebook</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Veelvoorkomende%20fouten.pptx\" target=\"_blank\" rel=\"noopener\">Slides – Veelvoorkomende fouten (PPTX)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Parameters%20&amp;%20hyperparameters.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Parameters &amp;amp; Hyperparameters (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/102168-ADSAI-MACHI-23_2024_FALL_1/Regression%201.ipynb\" target=\"_blank\" rel=\"noopener\">Regression 1 notebook (Toepassing)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/102168-ADSAI-MACHI-23_2024_FALL_1/train.csv\" target=\"_blank\" rel=\"noopener\">train.csv (Kaggle)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/102168-ADSAI-MACHI-23_2024_FALL_1/test.csv\" target=\"_blank\" rel=\"noopener\">test.csv (Kaggle)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/102168-ADSAI-MACHI-23_2024_FALL_1/sample_submission.csv\" target=\"_blank\" rel=\"noopener\">sample_submission.csv (Kaggle)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Opdrachten & toetsing",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Wiskunde:</strong> werk het Cross validation notebook door en neem de slides over veelvoorkomende fouten en parameters/hyperparameters door.</li><li><strong>Toepassing:</strong> werk het Regression 1 notebook door en doe mee aan de Kaggle-competitie (train.csv, test.csv, sample_submission.csv).</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Op deze site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/cross-validation\">Cross-validation</a> — k-fold, StratifiedKFold, GridSearchCV en pipelines</li><li><a href=\"#/topic/regression-metrics\">Metrics bij regressie</a> — MSE, RMSE, MAE en R²</li><li><a href=\"#/topic/bias-variance\">Bias-variance tradeoff</a> — waarom CV betrouwbaarder is</li><li><a href=\"#/topic/boosting\">Boosting</a> — XGBoost en hyperparameters</li><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — preprocessing zonder leakage</li><li><a href=\"#/topic/ml-workflow-basics\">De ML-workflow</a> — train/validatie/test</li></ul>"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "id": "week-10",
+  "chapter": "ch10",
+  "title": "Week 10 — Fourier, spectrograms & spectral analysis",
+  "intro": "You learn to build signals from sinusoids, interpret the frequency spectrum and reconstruct time series with the most important frequency components.",
+  "keyPoints": [
+    "The <strong>Fourier transform</strong> splits a signal into sinusoids: every frequency gets an amplitude and phase.",
+    "The FFT computes the spectrum efficiently; frequency resolution is \\( f_s/N \\), and the Nyquist frequency is \\( f_s/2 \\).",
+    "A <strong>periodogram</strong> shows peaks where periodic components sit; noise forms a broad floor across all frequencies.",
+    "A <strong>spectrogram</strong> is an STFT: short overlapping windows → you see which frequencies occur when.",
+    "Window dilemma: longer window = better frequency resolution, shorter window = better time resolution."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "Spectral analysis (Fourier Transform)",
+              "Time series application: trends & OOP"
+            ],
+            [
+              "You learn",
+              "Build signals from sinusoids, read the spectrum, reconstruct a time series",
+              "Model regression time series with OOP and the Tetuan dataset"
+            ],
+            [
+              "Materials",
+              "ML_Week10_Voorbereiding.zip, ML_Week10.zip, slides Timeseries 2",
+              "Regression_Time_Series_2 notebook, Tetuan dataset, slides/remarks"
+            ],
+            [
+              "Assignment",
+              "First two sections of the preparation notebook; exoplanet thought problem",
+              "Finish the Regression Time Series 2 notebook (with OOP)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Fourier & the spectrum",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Any periodic signal can be built by adding sinusoids with different frequencies, amplitudes and phases. The <strong>Fourier transform</strong> turns that question around: given the signal, which frequencies does it contain?</p>"
+        },
+        {
+          "type": "formula",
+          "label": "discrete Fourier transform",
+          "latex": "X[k] = \\sum_{n=0}^{N-1} x[n]\\, e^{-i 2\\pi k n / N}",
+          "caption": "X[k] is the complex amplitude at frequency bin k; |X[k]| is the strength and arg(X[k]) the phase."
+        },
+        {
+          "type": "formula",
+          "label": "resolution & Nyquist",
+          "latex": "\\Delta f = \\frac{f_s}{N}, \\qquad f_{\\text{Nyquist}} = \\frac{f_s}{2}",
+          "caption": "More samples or a higher sampling rate = finer frequency resolution; frequencies above Nyquist cannot be distinguished."
+        },
+        {
+          "type": "text",
+          "html": "<p>A <strong>periodogram</strong> plots \\( |X[k]|^2 \\) against frequency. A pure sine gives one sharp peak; multiple sinusoids give multiple peaks; noise spreads energy across all frequencies. With the top-k frequency components you can reconstruct the time series (inverse FFT).</p>"
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Signal from three sinusoids + spectrum (preparation part 1)",
+          "runnable": true,
+          "source": "import numpy as np\n\nfs = 100                      # sampling frequency in Hz\nt = np.arange(0, 2, 1 / fs)   # 2 seconds\nsignal = (\n    0.8 * np.sin(2 * np.pi * 5 * t) +\n    1.0 * np.sin(2 * np.pi * 10 * t) +\n    1.4 * np.sin(2 * np.pi * 15 * t)\n)\n\nfreqs = np.fft.rfftfreq(len(signal), 1 / fs)\namp = 2 * np.abs(np.fft.rfft(signal)) / len(signal)\n\ntop = np.argsort(amp)[-3:][::-1]\nfor i in top:\n    print(f'{freqs[i]:5.1f} Hz  amplitude {amp[i]:.2f}')"
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "Preparation part 2: reconstruct the airline passengers time series with the most important Fourier components. One component captures the dominant periodicity; with more components the reconstruction error decreases. You can see how many you need by comparing the reconstruction with the original (e.g. with RMSE)."
+        }
+      ]
+    },
+    {
+      "title": "Spectrogram & exoplanets",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>A <strong>spectrogram</strong> (STFT) computes the spectrum for short overlapping pieces of signal. That way you see change over time: a chirp becomes a slanted line, a steady tone a horizontal band, a click a vertical stripe.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "short-time Fourier transform",
+          "latex": "S(t,f) = \\left|\\sum_n x[n]\\,w[n-t]\\,e^{-i 2\\pi f n / f_s}\\right|^2",
+          "caption": "w is the window (e.g. Hann) that locally truncates the signal."
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "<strong>Exoplanets:</strong> a planet periodically passing in front of a star causes a periodic dip in the light curve. In the spectrum that period appears as a peak at frequency 1/period (and harmonics). Multiple planets = multiple independent peaks."
+        },
+        {
+          "type": "text",
+          "html": "<p>Look at the exoplanet transit animation: <a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/TRAPPIST_transit.gif\" target=\"_blank\" rel=\"noopener\">TRAPPIST_transit.gif</a>. The animation shows planets orbiting a star and what the starlight time series looks like.</p>"
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation</strong></p><ul><li><a href=\"https://www.youtube.com/watch?v=spUNpyF58BY\" target=\"_blank\" rel=\"noopener\">But what is the Fourier Transform? A visual introduction (YouTube)</a></li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-for-time-series-data-in-python/time-series-and-machine-learning-primer?ex=1\" target=\"_blank\" rel=\"noopener\">Machine Learning for Time Series Data in Python: Time Series and Machine Learning Primer (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-for-time-series-data-in-python/time-series-as-inputs-to-a-model?ex=1\" target=\"_blank\" rel=\"noopener\">Machine Learning for Time Series Data in Python: Time Series as Inputs to a Model (DataCamp)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week10_Voorbereiding.zip\" target=\"_blank\" rel=\"noopener\">ML_Week10_Voorbereiding.zip — notebook + dataset (finish the first two sections)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/TRAPPIST_transit.gif\" target=\"_blank\" rel=\"noopener\">TRAPPIST_transit.gif — exoplanet animation (thought problem)</a></li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week10.zip\" target=\"_blank\" rel=\"noopener\">ML_Week10.zip — Time series: spectral analysis (Fourier Transform)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Timeseries%20analyse%2021.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Timeseries 2 (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Regression_Time_Series_2.ipynb\" target=\"_blank\" rel=\"noopener\">Regression_Time_Series_2.ipynb (Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Tetuan%20City%20power%20consumption.csv\" target=\"_blank\" rel=\"noopener\">Tetuan City power consumption.csv (dataset)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Week10%20remarks.pdf\" target=\"_blank\" rel=\"noopener\">Week 10 remarks (PDF, Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Week10%20slides2.pptx\" target=\"_blank\" rel=\"noopener\">Week 10 slides 2 (PPTX, Application)</a></li><li><a href=\"https://www.kaggle.com/learn/time-series\" target=\"_blank\" rel=\"noopener\">Kaggle Time Series course — lessons 1 &amp; 2 + exercises</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Preparation part 2:</strong> finish the first two sections of ML_Week10_Voorbereiding.zip: (1) build a signal from sinusoids with amplitudes 0.8 / 1.0 / 1.4 and frequencies 5 / 10 / 15 Hz, add noise and inspect the spectrum; (2) reconstruct the airline passengers series with 1, 2 and more Fourier components and decide how many are needed.</li><li><strong>Thought problem:</strong> explain in words how you use a light curve and Fourier analysis to determine how many planets orbit a star.</li><li><strong>Application:</strong> work through Regression_Time_Series_2.ipynb with the Tetuan dataset (lots of OOP; finishing next week is fine). Revise last year's OOP lessons if needed.</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/spectral-analysis\">Spectral analysis: Fourier & periodogram</a> — DFT, bins, Nyquist and windows</li><li><a href=\"#/topic/spectrogram\">Spectrogram: time and frequency</a> — interactive STFT and the window dilemma</li><li><a href=\"#/topic/timeseries-basics\">Time series: basics</a> — trend, season and stationarity</li><li><a href=\"#/topic/feature-engineering\">Feature engineering</a> — Fourier terms as features</li><li><a href=\"#/topic/moving-average\">Moving average</a> — smoother versus MA(q)</li></ul>"
+        }
+      ]
+    }
+  ]
+}

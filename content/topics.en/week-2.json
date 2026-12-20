@@ -1,0 +1,144 @@
+{
+  "id": "week-2",
+  "chapter": "ch10",
+  "title": "Week 2 — Regularisation, decision trees & bias-variance",
+  "intro": "You learn how to keep a model in check with regularisation and metrics, how a decision tree learns to decide — and why overly complex models overfit.",
+  "keyPoints": [
+    "Regularisation penalises large coefficients: <strong>small C = strong</strong>, large C = almost none. L1 can set features to 0, L2 shrinks them.",
+    "<strong>Overfitting</strong>: low training error, high test error. <strong>Underfitting</strong>: both high. More data, a simpler model or regularisation help.",
+    "A decision tree splits on the feature + threshold with the largest <strong>information gain</strong> (Gini/entropy) and predicts the majority class in its leaves.",
+    "<strong>Bias-variance</strong>: expected error = bias² + variance + irreducible noise. A more complex model = less bias, more variance.",
+    "For fraud detection (highly skewed classes), accuracy is misleading: use precision, recall, F1 and the confusion matrix."
+  ],
+  "level": 2,
+  "sections": [
+    {
+      "title": "This week in short",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "Maths",
+            "Application"
+          ],
+          "rows": [
+            [
+              "Topic",
+              "Logistic regression, regularisation, loss & metrics, under- and overfitting",
+              "Decision trees, bias-variance tradeoff, fraud detection"
+            ],
+            [
+              "You learn",
+              "How C, L1/L2 and metrics steer your model's behaviour",
+              "Train, interpret and choose the right depth for a tree"
+            ],
+            [
+              "Materials",
+              "Regularization notebook + solutions, slides Loss/metrics/underfitting & Logistic regression",
+              "Slides Decision Trees, Tree based 1 notebook, creditcard.csv"
+            ],
+            [
+              "Assignment",
+              "Exercise 3 of the Loss & Metrics notebook; Regularization notebook",
+              "Tree based 1 notebook with creditcard.csv"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Regularisation: bigger penalty, simpler model",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Regularisation adds a penalty for large coefficients. As a result the model fits the training data less tightly and generalises better to new data.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "regularised loss",
+          "latex": "\\min_{w,b}\\;\\sum_{i=1}^{n} L\\bigl(y_i, f(x_i)\\bigr) + \\lambda\\,R(w), \\qquad C = \\frac{1}{\\lambda}",
+          "caption": "The loss plus a penalty on the weights; C is the inverse strength of λ."
+        },
+        {
+          "type": "formula",
+          "label": "L2 and L1",
+          "latex": "R_{L2}(w)=\\lVert w\\rVert_2^2=\\sum_j w_j^2 \\qquad\\qquad R_{L1}(w)=\\lVert w\\rVert_1=\\sum_j \\lvert w_j\\rvert",
+          "caption": "L2 (ridge) shrinks all coefficients; L1 (lasso) sets some exactly to 0 (feature selection)."
+        },
+        {
+          "type": "text",
+          "html": "<p>In scikit-learn <code>C</code> is the <em>inverse</em> regularisation strength: <strong>small C = a lot</strong> of regularisation, <strong>large C = little</strong>. Always scale your features before regularising.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "<strong>Data leakage:</strong> only scale or select features after the train/test split (or inside a <code>Pipeline</code>). Otherwise information from the test set leaks into your training."
+        }
+      ]
+    },
+    {
+      "title": "Decision trees & bias-variance",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>A <strong>decision tree</strong> asks yes/no questions: ‘is feature x ≤ threshold?’ You follow branches until a leaf, where the prediction is ready. For classification a split chooses the feature and threshold that reduce impurity (Gini or entropy) the most; for regression it uses weighted MSE.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "information gain",
+          "latex": "\\Delta I = I(\\text{parent}) - \\frac{n_L}{n}I(L) - \\frac{n_R}{n}I(R)",
+          "caption": "A good split makes the children purer than the parent."
+        },
+        {
+          "type": "text",
+          "html": "<p>If you let the tree grow deep enough, it memorises the training data (<strong>overfitting</strong>). Brakes: <code>max_depth</code>, <code>min_samples_split</code>, <code>min_samples_leaf</code> and <code>max_leaf_nodes</code>.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "bias-variance decomposition",
+          "latex": "\\mathbb{E}\\bigl[(y-\\hat{f}(x))^2\\bigr] = \\text{bias}^2 + \\text{variance} + \\sigma^2",
+          "caption": "Irreducible noise σ² never goes away; you trade bias against variance via model complexity."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Decision tree depth: train vs. test",
+          "runnable": true,
+          "source": "from sklearn.datasets import load_breast_cancer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nX, y = load_breast_cancer(return_X_y=True)\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.25, random_state=42, stratify=y)\n\nfor depth in [1, 3, None]:\n    tree = DecisionTreeClassifier(max_depth=depth, random_state=42)\n    tree.fit(X_train, y_train)\n    print(f'max_depth={str(depth):<4} train={tree.score(X_train, y_train):.3f}'\n          f'  test={tree.score(X_test, y_test):.3f}')"
+        },
+        {
+          "type": "text",
+          "html": "<p>In <strong>fraud detection</strong> creditcard.csv has very few positive cases. A model that always predicts ‘no fraud’ gets high accuracy but catches nothing. That is why you look at precision, recall, F1 and the confusion matrix.</p>"
+        }
+      ]
+    },
+    {
+      "title": "Preparation & materials",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Preparation</strong></p><ul><li><a href=\"https://campus.datacamp.com/courses/linear-classifiers-in-python/logistic-regression-3\" target=\"_blank\" rel=\"noopener\">Linear Classifiers in Python: Logistic regression (DataCamp)</a></li><li>Finish sections 1 &amp; 2 of last week's Loss & Metrics notebook.</li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-with-tree-based-models-in-python/classification-and-regression-trees\" target=\"_blank\" rel=\"noopener\">Machine Learning with Tree-Based Models in Python: Classification and Regression Trees (DataCamp)</a></li><li><a href=\"https://campus.datacamp.com/courses/machine-learning-with-tree-based-models-in-python/the-bias-variance-tradeoff\" target=\"_blank\" rel=\"noopener\">Machine Learning with Tree-Based Models in Python: The Bias-Variance Tradeoff (DataCamp)</a></li></ul><p><strong>Lesson materials</strong></p><ul><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/ML_Week02.zip\" target=\"_blank\" rel=\"noopener\">Regularization notebook (ML_Week02.zip)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Regularisatie_solutions.ipynb\" target=\"_blank\" rel=\"noopener\">Regularisatie_solutions.ipynb (solutions)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Lecture%20-%20Loss,%20metrics,%20over%20&amp;%20underfitting%20Updated.pdf\" target=\"_blank\" rel=\"noopener\">Slides – Loss, metrics, underfitting, overfitting (PDF)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Logistische%20Regressie%20Updated.pptx\" target=\"_blank\" rel=\"noopener\">Slides – Logistic regression (PPTX)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Decision%20tree.pptx\" target=\"_blank\" rel=\"noopener\">Slides – Decision Trees (Application, PPTX)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/184209-ADSAI-MACHI-23_2026/Tree%20based%201%2024-25.ipynb\" target=\"_blank\" rel=\"noopener\">Tree based 1 notebook (Application)</a></li><li><a href=\"https://brightspace.hhs.nl/content/enforced/56591-ADSAI-MACHI-23_2023_VT/creditcard.csv\" target=\"_blank\" rel=\"noopener\">creditcard.csv (dataset, Application)</a></li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "Assignments & assessment",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><strong>Maths:</strong> finish sections 1 &amp; 2 of week 1's Loss & Metrics notebook; do exercise 3 of that notebook; work through the Regularization notebook (ML_Week02.zip).</li><li><strong>Application:</strong> work through the Tree based 1 notebook with creditcard.csv (fraud detection).</li></ul>"
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<ul><li><a href=\"#/topic/logistic-regression\">Logistic regression</a> — from linear score to probability</li><li><a href=\"#/topic/regularisatie\">Regularisation: C, L1 and L2</a> — the full explanation with plot</li><li><a href=\"#/topic/loss-functions\">Loss functions</a> — MSE, 0-1 loss and minimising</li><li><a href=\"#/topic/decision-trees\">Decision trees</a> — splits, Gini/entropy and max_depth</li><li><a href=\"#/topic/gini-entropy\">Gini index & entropy</a> — measuring impurity</li><li><a href=\"#/topic/bias-variance\">Bias-variance tradeoff</a> — the U-curve and decomposition</li><li><a href=\"#/topic/classification-metrics\">Classification metrics</a> — confusion matrix, precision, recall, F1</li><li><a href=\"#/topic/ml-workflow-basics\">The ML workflow</a> — overfitting and underfitting visualised</li></ul>"
+        }
+      ]
+    }
+  ]
+}

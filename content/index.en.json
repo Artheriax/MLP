@@ -1,9 +1,9 @@
 {
   "site": {
     "title": "MLP — Machine Learning, clearly summarised",
-    "description": "Machine Learning material, clearly summarised: from the first basic concepts and feature engineering to scikit-learn, loss functions, logistic regression, SVMs, decision trees, calculus, evaluation metrics and time series — with formulas, diagrams, interactive plots with live metrics, code examples you can run in the browser, memory hooks for every step and an FAQ with quick answers.",
-    "statFormulas": "±82",
-    "statCode": "77"
+    "description": "Machine Learning material, clearly summarised: from the first basic concepts and feature engineering to scikit-learn, loss functions, logistic regression, SVMs, decision trees, calculus, evaluation metrics and time series — with formulas, diagrams, interactive plots with live metrics, code examples you can run in the browser, memory hooks for every step and an FAQ with quick answers. Plus a weekly overview of all 18 lessons with explanations, preparation, materials and assignments.",
+    "statFormulas": "112",
+    "statCode": "90"
   },
   "chapters": [
     {
@@ -65,6 +65,12 @@
       "name": "FAQ",
       "accent": "green",
       "description": "quick answers to the most common questions"
+    },
+    {
+      "id": "ch10",
+      "name": "Weekly overview",
+      "accent": "cyan",
+      "description": "all 18 weeks of the course: what you learn, the key ideas, preparation, materials and assignments"
     }
   ],
   "topics": [
@@ -427,6 +433,168 @@
       "level": 1,
       "file": "topics.en/faq.json",
       "keywords": "faq, frequently asked questions, questions, answers, classification, regression, supervised, unsupervised, x, y, train test split, leakage, overfitting, underfitting, gradient descent, loss, regularisation, c, svm, logistic regression, kernel, rbf, scaling, standardscaler, predict_proba, sigmoid, accuracy, precision, recall, f1, mse, rmse, mae, r2, metrics, cross validation, cross_val_score, gridsearchcv, pipeline, k-fold, stratified, from scratch, numpy, bce, learning rate"
+    },
+    {
+      "id": "week-1",
+      "chapter": "ch10",
+      "title": "Week 1 — Intro to ML, linear regression & logistic regression",
+      "summary": "Start of the course: what ML is, how linear regression learns to predict (formula, training, variants, pros and cons) and how logistic regression turns that into a classifier.",
+      "level": 1,
+      "file": "topics.en/week-1.json",
+      "keywords": "week 1, intro ml, linear regression, loss, metrics, logistic regression, simple, multiple, polynomial regression, ridge, lasso, MSE, RMSE, MAE, R2, creditcard, fraud"
+    },
+    {
+      "id": "week-2",
+      "chapter": "ch10",
+      "title": "Week 2 — Regularisation, decision trees & bias-variance",
+      "summary": "Deepen logistic regression with regularisation (C, L1/L2), overfitting and metrics, and move on to decision trees and the bias-variance tradeoff.",
+      "level": 2,
+      "file": "topics.en/week-2.json",
+      "keywords": "week 2, regularisation, regularization, C, L1, L2, ridge, lasso, overfitting, underfitting, decision tree, gini, entropy, bias, variance, fraud detection, creditcard"
+    },
+    {
+      "id": "week-3",
+      "chapter": "ch10",
+      "title": "Week 3 — Derivatives, optimisation & random forests",
+      "summary": "The derivative as the engine of learning: slope, tangent line, rules and optimisation — plus bagging and random forests as a cure for overfitting.",
+      "level": 2,
+      "file": "topics.en/week-3.json",
+      "keywords": "week 3, derivative, differentiate, tangent, limit, rules, chain rule, optimisation, critical points, bagging, bootstrap, random forest, oob, variance"
+    },
+    {
+      "id": "week-4",
+      "chapter": "ch10",
+      "title": "Week 4 — Gradient descent & boosting",
+      "summary": "How models really learn: gradient descent with the gradient and learning rate — and boosting, where trees repair each other's residual errors step by step.",
+      "level": 2,
+      "file": "topics.en/week-4.json",
+      "keywords": "week 4, gradient descent, gradient, learning rate, eta, sgd, mini-batch, boosting, adaboost, gradient boosting, pseudo-residual, shrinkage, early stopping, model tuning, cross-validation"
+    },
+    {
+      "id": "week-5",
+      "chapter": "ch10",
+      "title": "Week 5 — The kernel trick & support vector machines",
+      "summary": "SVMs maximise the margin between classes; with a kernel trick you effectively lift data into a higher dimension without actually performing the transformation — enabling non-linear boundaries.",
+      "level": 2,
+      "file": "topics.en/week-5.json",
+      "keywords": "week 5, svm, support vector machine, support vectors, margin, kernel, kernel trick, rbf, gamma, nonlinear transformation, linearsvc, svc, kernel quest"
+    },
+    {
+      "id": "week-6",
+      "chapter": "ch10",
+      "title": "Week 6 — Model choices, ensembles & XGBoost",
+      "summary": "Which model fits which problem? Compare linear models, trees, SVMs and ensembles, and learn why boosting with XGBoost is so strong on tabular data.",
+      "level": 2,
+      "file": "topics.en/week-6.json",
+      "keywords": "week 6, model choices, model selection, ensembling, ensemble, xgboost, gradient boosting, random forest, bagging, boosting, regression, classification, hyperparameters"
+    },
+    {
+      "id": "week-7",
+      "chapter": "ch10",
+      "title": "Week 7 — Assessment portfolio assignment 1",
+      "summary": "No new theory: this week you prove you master the parts of portfolio assignment 1. Use question list block 1 to practise.",
+      "level": 1,
+      "file": "topics.en/week-7.json",
+      "keywords": "week 7, assessment, portfolio, assignment 1, block 1, question list, revision, testing"
+    },
+    {
+      "id": "week-8",
+      "chapter": "ch10",
+      "title": "Week 8 — Cross-validation, hyperparameters & regression",
+      "summary": "Compare models reliably with cross-validation, tune hyperparameters without leakage, avoid common mistakes and apply regression models in a Kaggle competition.",
+      "level": 2,
+      "file": "topics.en/week-8.json",
+      "keywords": "week 8, cross-validation, cross_val_score, k-fold, stratified, gridsearchcv, pipeline, data leakage, parameters, hyperparameters, regression, kaggle, rmse, r2, xgboost, fine-tuning"
+    },
+    {
+      "id": "week-9",
+      "chapter": "ch10",
+      "title": "Week 9 — Analysing time series & moving averages",
+      "summary": "Start of time series: making trend, season and noise visible, working chronologically and smoothing trends with moving averages — theory and application.",
+      "level": 1,
+      "file": "topics.en/week-9.json",
+      "keywords": "week 9, time series, trend, season, seasonal, noise, stationarity, moving average, smoothing, tetuan, visualisation, decomposition"
+    },
+    {
+      "id": "week-10",
+      "chapter": "ch10",
+      "title": "Week 10 — Fourier, spectrograms & spectral analysis",
+      "summary": "From time to frequency domain: how the Fourier transform splits a signal into sinusoids, how to read the spectrum and how a spectrogram shows time and frequency at once.",
+      "level": 2,
+      "file": "topics.en/week-10.json",
+      "keywords": "week 10, fourier, fourier transform, fft, dft, spectrum, frequency, periodogram, spectrogram, stft, nyquist, sinusoids, exoplanets, tetuan, oop"
+    },
+    {
+      "id": "week-11",
+      "chapter": "ch10",
+      "title": "Week 11 — Forecasting: features, ARIMA & spectrograms",
+      "summary": "Forecast time series with feature engineering and autoregressive models (AR, MA, ARIMA), validate the right way — and find hidden messages in spectrograms.",
+      "level": 2,
+      "file": "topics.en/week-11.json",
+      "keywords": "week 11, forecasting, feature engineering, lags, autoregression, arima, arma, ar, ma, acf, pacf, timeseriessplit, spectrogram, hidden message, mock exam"
+    },
+    {
+      "id": "week-12",
+      "chapter": "ch10",
+      "title": "Week 12 — Time series components, audio & forecasting",
+      "summary": "All time series material in one place: the seven key questions on components, features, forecasting and audio answered — plus the final lesson assignment (Regression Time Series 3).",
+      "level": 2,
+      "file": "topics.en/week-12.json",
+      "keywords": "week 12, time series, components, decomposition, forecasting, audio, feature engineering, mfcc, spectrogram, seasonality, holidays, hybrid models, regression time series 3"
+    },
+    {
+      "id": "week-13",
+      "chapter": "ch10",
+      "title": "Week 13 — Mini-assessments block 2",
+      "summary": "No new theory: this week holds the mini-assessments for block 2. Prepare with Question list block 2 and revise the core of time series, validation and model choice.",
+      "level": 1,
+      "file": "topics.en/week-13.json",
+      "keywords": "week 13, mini-assessments, block 2, question list, revision, cross-validation, time series, forecasting, fourier, model choice"
+    },
+    {
+      "id": "week-14",
+      "chapter": "ch10",
+      "title": "Week 14 — Distance metrics & K-means clustering",
+      "summary": "What does ‘close’ mean in data? Distance metrics (Euclidean, Manhattan, Cosine, Minkowski …) and K-means clustering: the algorithm, choosing k and the pitfalls.",
+      "level": 2,
+      "file": "topics.en/week-14.json",
+      "keywords": "week 14, distance metrics, euclidean, manhattan, cosine, minkowski, hamming, jaccard, clustering, k-means, kmeans, elbow, silhouette, unsupervised, marketing_campaign"
+    },
+    {
+      "id": "week-15",
+      "chapter": "ch10",
+      "title": "Week 15 — Linear algebra, hierarchical clustering & t-SNE",
+      "summary": "The maths behind PCA: vectors, matrices, determinant, inverse and linear transformations — plus hierarchical clustering and t-SNE as visualisation techniques.",
+      "level": 2,
+      "file": "topics.en/week-15.json",
+      "keywords": "week 15, linear algebra, vectors, matrices, matrix multiplication, determinant, inverse, linear transformations, rotation, reflection, hierarchical clustering, dendrogram, linkage, t-sne, perplexity, mall_customers"
+    },
+    {
+      "id": "week-16",
+      "chapter": "ch10",
+      "title": "Week 16 — Eigenvalues, eigenvectors & PCA",
+      "summary": "The maths behind PCA: eigenvalues and eigenvectors of the covariance matrix find the directions with the most variance — reducing dimensions without losing much information.",
+      "level": 3,
+      "file": "topics.en/week-16.json",
+      "keywords": "week 16, pca, principal component analysis, eigenvalues, eigenvectors, covariance matrix, variance, explained variance, dimensionality reduction, scree plot, unsupervised 3"
+    },
+    {
+      "id": "week-17",
+      "chapter": "ch10",
+      "title": "Week 17 — PCA case study & NMF (interpretable features)",
+      "summary": "PCA in practice with a case study and a second dimensionality reduction technique: NMF (Non-negative Matrix Factorization), which learns parts you can often interpret easily — such as topics in news articles.",
+      "level": 3,
+      "file": "topics.en/week-17.json",
+      "keywords": "week 17, pca, case study, nmf, non-negative matrix factorization, interpretable features, topic modelling, tf-idf, cnn_articles, unsupervised 4, statquest"
+    },
+    {
+      "id": "week-18",
+      "chapter": "ch10",
+      "title": "Week 18 — Mini-assessment portfolio assignment 3",
+      "summary": "Final week: the mini-assessment of portfolio assignment 3 (both maths and application), with question list block 3 and an example question plus tips as preparation.",
+      "level": 1,
+      "file": "topics.en/week-18.json",
+      "keywords": "week 18, mini-assessment, portfolio, assignment 3, block 3, question list, individual review, example question, tips"
     }
   ]
 }
