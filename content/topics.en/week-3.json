@@ -6,7 +6,7 @@
   "keyPoints": [
     "The derivative f′(x) gives the slope: where f′(x) = 0 you find critical points; the second-derivative test checks whether it is a minimum or maximum.",
     "Rules (power, product, quotient, chain) let you differentiate loss functions; gradient descent uses that slope to descend.",
-    "<strong>Bagging</strong> trains many trees on bootstrap samples and averages/votes their predictions → lower variance.",
+    "Bootstrapping draws n rows with replacement each time; <strong>bagging</strong> (= bootstrap aggregating) trains a model on each bootstrap sample and averages/votes the predictions → lower variance.",
     "<strong>Random forest</strong> = bagging + a random subset of features per split, so trees are less alike.",
     "Out-of-bag (OOB) samples give a free extra validation score."
   ],
@@ -109,8 +109,62 @@
       ]
     },
     {
-      "title": "Bagging & random forests",
+      "title": "Bootstrapping, bagging & random forests",
       "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Bootstrapping</strong> is a sampling trick: from your training set of <em>n</em> rows you repeatedly draw <em>n</em> rows <strong>with replacement</strong>. Every row stays in the set and may be drawn again: some rows appear several times, others not at all.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "probability a row is left out",
+          "latex": "P(\\text{row not chosen}) = \\left(1-\\frac{1}{n}\\right)^n \\approx e^{-1} \\approx 0{,}368",
+          "caption": "About 63.2% of the original rows appear (at least once) in a bootstrap sample; ~36.8% are left out."
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "Mini example: original [A, B, C, D, E] → one bootstrap sample could be [A, A, C, E, E]. B and D are missing, A and E appear twice — the sample still has exactly 5 rows."
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Bagging</strong> (<em>bootstrap aggregating</em>) combines bootstrapping with many models. Instead of trusting one model on the full dataset, you train a separate model on each bootstrap sample and combine the predictions.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Step",
+            "What you do"
+          ],
+          "rows": [
+            [
+              "1. Bootstrap",
+              "Create B bootstrap samples: each time draw n rows with replacement from the training set."
+            ],
+            [
+              "2. Train models",
+              "Train a separate model on each sample — for bagging usually a deep decision tree (low bias, high variance)."
+            ],
+            [
+              "3. Aggregate",
+              "Regression: average the B predictions. Classification: let the B models vote (majority class)."
+            ],
+            [
+              "4. Use OOB",
+              "Rows that were not in bootstrap sample b are <em>out-of-bag</em> for model b; use them as a free validation set (OOB score)."
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "label": "bagging prediction",
+          "latex": "\\hat{f}_{\\text{bag}}(x) = \\frac{1}{B}\\sum_{b=1}^{B}\\hat{f}^{*b}(x)",
+          "caption": "Regression: average of the B models. Classification: majority vote over the B predicted classes."
+        },
+        {
+          "type": "text",
+          "html": "<p>Why does bagging help? A single deep tree has low bias but high variance: a small change in the data produces a very different tree. Averaging many models cancels out part of the random errors; bias stays roughly the same, while <strong>variance drops</strong>.</p>"
+        },
         {
           "type": "text",
           "html": "<p>A single deep tree has low bias but high variance: a small change in the data gives a completely different tree. <strong>Bagging</strong> reduces the variance by training many trees on different bootstrap samples and averaging their predictions (regression) or letting them vote (classification).</p>"

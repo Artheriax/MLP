@@ -2,7 +2,7 @@
   "site": {
     "title": "MLP — Machine Learning Practice",
     "description": "Machine Learning stof helder samengevat: van de eerste basisbegrippen en feature engineering tot scikit-learn, loss functions, logistic regression, SVM's, decision trees, calculus, evaluatie-metrics en time series — met formules, diagrammen, interactieve plots met live metrics, code-voorbeelden die je in de browser kunt uitvoeren, geheugensteuntjes voor elke stap en een FAQ met snel antwoord. Plus een weekoverzicht van alle 18 lessen met uitleg, voorbereiding, materiaal en opdrachten.",
-    "statFormulas": "112",
+    "statFormulas": "114",
     "statCode": "90"
   },
   "chapters": [

@@ -2,7 +2,7 @@
   "site": {
     "title": "MLP — Machine Learning, clearly summarised",
     "description": "Machine Learning material, clearly summarised: from the first basic concepts and feature engineering to scikit-learn, loss functions, logistic regression, SVMs, decision trees, calculus, evaluation metrics and time series — with formulas, diagrams, interactive plots with live metrics, code examples you can run in the browser, memory hooks for every step and an FAQ with quick answers. Plus a weekly overview of all 18 lessons with explanations, preparation, materials and assignments.",
-    "statFormulas": "112",
+    "statFormulas": "114",
     "statCode": "90"
   },
   "chapters": [

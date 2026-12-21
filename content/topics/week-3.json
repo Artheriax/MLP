@@ -6,7 +6,7 @@
   "keyPoints": [
     "De afgeleide f′(x) geeft de helling: waar f′(x) = 0 vind je kritieke punten; de tweede-afgeleide-test controleert minimum of maximum.",
     "Rekenregels (macht, product, quotiënt, kettingregel) laten je afgeleiden van loss functies berekenen; gradient descent gebruikt die helling om te dalen.",
-    "<strong>Bagging</strong> traint veel bomen op bootstrap-samples en middelt/stemt hun voorspellingen → lagere variantie.",
+    "Bootstrapping trekt steeds n rijen mét teruglegging; <strong>bagging</strong> (= bootstrap aggregating) traint op elk bootstrap-sample een model en middelt/stemt de voorspellingen → lagere variantie.",
     "<strong>Random forest</strong> = bagging + een willekeurige subset features per split, zodat bomen minder op elkaar lijken.",
     "Out-of-bag (OOB) samples geven een gratis extra validatiescore."
   ],
@@ -109,8 +109,62 @@
       ]
     },
     {
-      "title": "Bagging & random forests",
+      "title": "Bootstrapping, bagging & random forests",
       "blocks": [
+        {
+          "type": "text",
+          "html": "<p><strong>Bootstrapping</strong> is een steekproeftruc: je trekt uit je trainingsset van <em>n</em> rijen steeds <em>n</em> rijen <strong>mét teruglegging</strong>. Elke rij blijft in de set zitten en mag opnieuw getrokken worden: sommige rijen komen meerdere keren voor, andere helemaal niet.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "kans dat een rij ontbreekt",
+          "latex": "P(\\text{rij niet gekozen}) = \\left(1-\\frac{1}{n}\\right)^n \\approx e^{-1} \\approx 0{,}368",
+          "caption": "Ongeveer 63,2% van de originele rijen komt (minstens één keer) in een bootstrap-sample voor; ~36,8% ontbreekt."
+        },
+        {
+          "type": "callout",
+          "kind": "info",
+          "html": "Mini-voorbeeld: origineel [A, B, C, D, E] → één bootstrap-sample kan [A, A, C, E, E] zijn. B en D ontbreken, A en E staan er dubbel in — het sample heeft weer precies 5 rijen."
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Bagging</strong> (<em>bootstrap aggregating</em>) combineert bootstrapping met veel modellen. In plaats van één model op de volledige data te vertrouwen, train je op elk bootstrap-sample een eigen model en combineer je de voorspellingen.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Stap",
+            "Wat je doet"
+          ],
+          "rows": [
+            [
+              "1. Bootstrappen",
+              "Maak B bootstrap-samples: telkens n rijen trekken mét teruglegging uit de trainingsset."
+            ],
+            [
+              "2. Modellen trainen",
+              "Train op elk sample een apart model — bij bagging meestal een diepe decision tree (lage bias, hoge variantie)."
+            ],
+            [
+              "3. Aggregeren",
+              "Regressie: neem het gemiddelde van de B voorspellingen. Classificatie: laat de B modellen stemmen (meerderheidsklasse)."
+            ],
+            [
+              "4. OOB gebruiken",
+              "Rijen die niet in bootstrap-sample b zaten zijn <em>out-of-bag</em> voor model b; gebruik ze als gratis validatieset (OOB-score)."
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "label": "bagging-voorspelling",
+          "latex": "\\hat{f}_{\\text{bag}}(x) = \\frac{1}{B}\\sum_{b=1}^{B}\\hat{f}^{*b}(x)",
+          "caption": "Regressie: gemiddelde van de B modellen. Classificatie: meerderheidsstem over de B voorspelde klassen."
+        },
+        {
+          "type": "text",
+          "html": "<p>Waarom helpt bagging? Eén diepe boom heeft lage bias maar hoge variantie: een kleine verandering in de data geeft een heel andere boom. Door veel modellen te middelen vallen toevallige fouten deels tegen elkaar weg; de bias blijft ongeveer gelijk, de <strong>variantie daalt</strong>.</p>"
+        },
         {
           "type": "text",
           "html": "<p>Eén diepe boom heeft lage bias maar hoge variantie: een kleine verandering in de data geeft een heel andere boom. <strong>Bagging</strong> verlaagt de variantie door veel bomen op verschillende bootstrap-samples te trainen en hun voorspellingen te middelen (regressie) of te laten stemmen (classificatie).</p>"
