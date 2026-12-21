@@ -5,7 +5,7 @@
   "intro": "Je leert wat een tijdreeks bijzonder maakt, hoe je hem visualiseert en decomposeert en hoe een moving average de trend laat zien.",
   "keyPoints": [
     "Tijdreeksen hebben volgorde: nooit random shuffelen; splits altijd <strong>chronologisch</strong>.",
-    "Componenten: <strong>trend</strong> (lange termijn), <strong>seizoen</strong> (vaste periode), <strong>cycli</strong> (onregelmatig lang) en <strong>ruis</strong>.",
+    "Componenten: <strong>trend</strong>, <strong>seizoen</strong> (vaste periode) en <strong>residu</strong> (ruis); decompositie splitst \\( y = T + S + R \\) (of \\( T \\times S \\times R \\)).",
     "Een <strong>moving average</strong> gladstrijkt ruis en toont de trend; trailing gebruikt alleen het verleden (veilig voor forecasting), centered gebruikt ook toekomst (alleen analyse).",
     "<strong>Stationair</strong> = constant gemiddelde en variantie; differentiëren verwijdert trend en maakt een reeks vaak stationair.",
     "Visualiseer eerst: line plot, rolling mean/std en decompositie."
@@ -100,6 +100,123 @@
           "caption": "Voortschrijdend gemiddelde met NumPy",
           "runnable": true,
           "source": "import numpy as np\n\n# Uurlijks stroomverbruik: trend + dagpatroon + ruis\nt = np.arange(48)\ny = (100 + 0.8 * t\n     + 20 * np.sin(2 * np.pi * t / 24)\n     + np.random.default_rng(0).normal(0, 3, 48))\n\nwindow = 6\n# trailing gemiddelde: de laatste 6 waarnemingen (inclusief huidige)\nsma = np.convolve(y, np.ones(window) / window, mode='valid')\nprint('eerste SMA(6) hoort bij t =', window - 1, ':', round(sma[0], 2))\nprint('laatste SMA(6):', round(sma[-1], 2))\nprint('origineel eerste/laatste:', round(y[0], 2), '->', round(y[-1], 2))"
+        }
+      ]
+    },
+    {
+      "title": "Trend, seizoen & residu: hoe je ze eruit haalt",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Een klassieke tijdreeksdecompositie splitst de waargenomen reeks \\( y_t \\) in drie stukken: <strong>trend</strong> \\( T_t \\), <strong>seizoenscomponent</strong> \\( S_t \\) en <strong>residu</strong> \\( R_t \\). Soms wordt ook een aparte cyclus C genoemd; die zit in de praktijk vaak deels in de trend of het residu.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "decompositie",
+          "latex": "y_t = T_t + S_t + R_t \\qquad\\text{(additief)} \\qquad\\qquad y_t = T_t \\cdot S_t \\cdot R_t \\qquad\\text{(multiplicatief)}",
+          "caption": "Additief als de schommelingen ongeveer even groot blijven; multiplicatief als de amplitude met het niveau meegroeit (of neem log(y) en werk additief)."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Component",
+            "Wat het voorstelt",
+            "Hoe je het schat"
+          ],
+          "rows": [
+            [
+              "Trend T",
+              "Langzame ontwikkeling over de tijd (stijging of daling).",
+              "Centered moving average over één volledige periode (bij 12 maanden: 2×12-MA), of gladstrijken met Loess."
+            ],
+            [
+              "Seizoenscomponent S",
+              "Herhalend patroon met vaste periode m (bijv. 12 maanden of 7 dagen).",
+              "Gemiddelde van de gedetrendeerde waarden per seizoenpositie (alle januari's, alle maandagen, …), daarna centreren."
+            ],
+            [
+              "Residu R",
+              "Wat overblijft: ruis, uitschieters of een patroon dat je model mist.",
+              "R = y − T − S (additief) of R = y / (T·S) (multiplicatief)."
+            ],
+            [
+              "Cyclus C (optioneel)",
+              "Langere golfbeweging zonder vaste periode.",
+              "Vaak niet apart te scheiden; zit in trend of residu, of gebruik een langere smoother."
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "label": "stap 1 — trend (centered moving average)",
+          "latex": "T_t = \\frac{1}{m}\\left(\\tfrac{1}{2}y_{t-m/2} + \\sum_{k=-m/2+1}^{m/2-1} y_{t+k} + \\tfrac{1}{2}y_{t+m/2}\\right)",
+          "caption": "Voor even periode m (bijv. 12 maanden): de twee buitenste waarden wegen half. Bij oneven m: gewoon het gemiddelde van de m omliggende waarden. De eerste en laatste m/2 punten hebben geen trendwaarde."
+        },
+        {
+          "type": "formula",
+          "label": "stap 2 — seizoenscomponent",
+          "latex": "S_s = \\frac{1}{k}\\sum_{j=1}^{k}\\bigl(y_{j,s} - T_{j,s}\\bigr), \\qquad S_s \\leftarrow S_s - \\bar{S}",
+          "caption": "Gemiddelde per seizoenpositie s (alle januari's, alle maandagen, …) van de gedetrendeerde reeks; daarna centreren zodat de som over één periode 0 is."
+        },
+        {
+          "type": "formula",
+          "label": "stap 3 — residu",
+          "latex": "R_t = y_t - T_t - S_t",
+          "caption": "Wat overblijft. Multiplicatief? Deel dan door T en S in plaats van aftrekken (of werk met log(y))."
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Zo kom je er stap voor stap (additief):</strong></p><ol><li>Kies de periode m (bijv. 12 voor maanddata, 7 voor dagdata) en bereken de trend T met een centered moving average.</li><li>Trek de trend af: \\( y_t - T_t \\). De eerste en laatste m/2 punten vallen weg omdat de centered moving average daar ontbreekt.</li><li>Groepeer \\( y_t - T_t \\) per seizoenpositie (alle januari's, alle maandagen, …), neem per groep het gemiddelde en centreer zodat de som over één periode 0 is → S. Herhaal het patroon over de hele reeks.</li><li>Bereken het residu \\( R_t = y_t - T_t - S_t \\). Controle: \\( T + S + R = y \\); in een goede decompositie heeft R geen trend of seizoen meer en schommelt het rond 0.</li></ol>"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Kies <strong>multiplicatief</strong> als de seizoensuitslag groter wordt naarmate het niveau stijgt (bijv. omzet die met 10% per jaar groeit en in december steeds grotere pieken heeft). Neem dan <code>log(y)</code> en werk additief, of deel door T en S in plaats van aftrekken."
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Na de Fourier-analyse: welk deel is welk?</strong> De FFT (week 10) bekijkt dezelfde reeks in het frequentiedomein. Een langzame <strong>trend</strong> zit vooral in de lage frequenties (lange periodes); een <strong>seizoenscomponent</strong> met periode m geeft scherpe pieken bij frequentie 1/m en de harmonischen 2/m, 3/m, …; het <strong>residu</strong> spreidt zich uit als een brede ruisvloer zonder duidelijke pieken.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Deel",
+            "In het spectrum (Fourier)",
+            "In de tijd"
+          ],
+          "rows": [
+            [
+              "Trend T",
+              "Vooral lage frequenties / lange periodes",
+              "Langzame stijging of daling"
+            ],
+            [
+              "Seizoenscomponent S",
+              "Scherpe pieken bij 1/m, 2/m, 3/m, …",
+              "Vast patroon dat elke m stappen terugkomt"
+            ],
+            [
+              "Residu R",
+              "Brede ruisvloer, geen scherpe pieken",
+              "Onregelmatige rest zonder patroon"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Praktische route:</strong> verwijder eerst de trend (centered moving average of differentiëren), maak dan een periodogram van de gedetrendeerde reeks om de seizoensfrequentie te vinden, en modelleer of verwijder die met Fourier-termen (sin/cos) of een seizoensprofiel. Wat daarna overblijft is het residu. Omgekeerd kun je gekozen Fourier-componenten met de inverse FFT terugzetten naar de tijd en van de reeks aftrekken. Zie <a href=\"#/topic/spectral-analysis\">Spectrale analyse</a> en <a href=\"#/topic/spectrogram\">Spectrogram</a>.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "In Python vind je dit kant-en-klaar in <code>statsmodels</code>: <code>seasonal_decompose(y, model='additive', period=12)</code> (klassiek) of <code>STL(y, period=12).fit()</code> (flexibel en robuust; het seizoen mag langzaam veranderen). Beide geven <code>.trend</code>, <code>.seasonal</code> en <code>.resid</code>. Plot ze naast elkaar: de trend moet glad zijn, het seizoen moet zich herhalen en het residu moet rond 0 schommelen zonder patroon."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Additieve decompositie in NumPy: trend, seizoen en residu",
+          "runnable": true,
+          "source": "import numpy as np\n\n# Synthetische maandreeks: trend + seizoen (periode 12) + ruis\nrng = np.random.default_rng(0)\nn, period = 72, 12\nt = np.arange(n)\nseason = 10 * np.sin(2 * np.pi * t / period) + 4 * np.cos(2 * np.pi * t / period)\ny = 100 + 0.8 * t + season + rng.normal(0, 2, n)\n\n# 1. Trend: centered 12-maands moving average (2x12-MA)\nw = np.ones(period + 1); w[0] = w[-1] = 0.5; w /= period\ntrend = np.convolve(y, w, mode='valid')      # hoort bij t = 6 ... 65\n\n# 2. Seizoen: gemiddelde van (y - trend) per maandpositie, daarna centreren\nidx = t[period // 2: n - period // 2]\ndetrended = y[idx] - trend\nmonth = idx % period\nS = np.array([detrended[month == m].mean() for m in range(period)])\nS -= S.mean()                                 # som over 12 maanden = 0\n\n# 3. Residu: wat overblijft\nresidual = detrended - S[month]\n\nprint('trend begin/eind :', round(trend[0], 2), '->', round(trend[-1], 2))\nprint('seizoensfactoren :', np.round(S, 2))\nprint('residu-std       :', round(residual.std(), 2))\nprint('residu-gemiddelde:', round(residual.mean(), 4))"
         }
       ]
     },

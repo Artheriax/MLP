@@ -2,8 +2,8 @@
   "site": {
     "title": "MLP — Machine Learning, clearly summarised",
     "description": "Machine Learning material, clearly summarised: from the first basic concepts and feature engineering to scikit-learn, loss functions, logistic regression, SVMs, decision trees, calculus, evaluation metrics and time series — with formulas, diagrams, interactive plots with live metrics, code examples you can run in the browser, memory hooks for every step and an FAQ with quick answers. Plus a weekly overview of all 18 lessons with explanations, preparation, materials and assignments.",
-    "statFormulas": "114",
-    "statCode": "90"
+    "statFormulas": "118",
+    "statCode": "91"
   },
   "chapters": [
     {
@@ -510,10 +510,10 @@
       "id": "week-9",
       "chapter": "ch10",
       "title": "Week 9 — Analysing time series & moving averages",
-      "summary": "Start of time series: making trend, season and noise visible, working chronologically and smoothing trends with moving averages — theory and application.",
+      "summary": "Start of time series: making trend, season and residual visible and decomposing them (plus the link with Fourier), working chronologically and smoothing trends with moving averages — theory and application.",
       "level": 1,
       "file": "topics.en/week-9.json",
-      "keywords": "week 9, time series, trend, season, seasonal, noise, stationarity, moving average, smoothing, tetuan, visualisation, decomposition"
+      "keywords": "week 9, time series, trend, season, seasonal, noise, stationarity, moving average, smoothing, tetuan, visualisation, decomposition, residual, seasonal component, fourier, decomposition"
     },
     {
       "id": "week-10",

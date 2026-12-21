@@ -2,8 +2,8 @@
   "site": {
     "title": "MLP — Machine Learning Practice",
     "description": "Machine Learning stof helder samengevat: van de eerste basisbegrippen en feature engineering tot scikit-learn, loss functions, logistic regression, SVM's, decision trees, calculus, evaluatie-metrics en time series — met formules, diagrammen, interactieve plots met live metrics, code-voorbeelden die je in de browser kunt uitvoeren, geheugensteuntjes voor elke stap en een FAQ met snel antwoord. Plus een weekoverzicht van alle 18 lessen met uitleg, voorbereiding, materiaal en opdrachten.",
-    "statFormulas": "114",
-    "statCode": "90"
+    "statFormulas": "118",
+    "statCode": "91"
   },
   "chapters": [
     {
@@ -510,10 +510,10 @@
       "id": "week-9",
       "chapter": "ch10",
       "title": "Week 9 — Tijdreeksen analyseren & moving averages",
-      "summary": "Start van tijdreeksen: trend, seizoen en ruis zichtbaar maken, chronologisch werken en trends gladstrijken met moving averages — theorie en toepassing.",
+      "summary": "Start van tijdreeksen: trend, seizoen en residu zichtbaar maken en decomponeren (plus de link met Fourier), chronologisch werken en trends gladstrijken met moving averages — theorie en toepassing.",
       "level": 1,
       "file": "topics/week-9.json",
-      "keywords": "week 9, time series, tijdreeks, trend, seizoen, seasonal, ruis, stationariteit, moving average, voortschrijdend gemiddelde, smoothing, tetuan, visualiseren, decompositie"
+      "keywords": "week 9, time series, tijdreeks, trend, seizoen, seasonal, ruis, stationariteit, moving average, voortschrijdend gemiddelde, smoothing, tetuan, visualiseren, decompositie, residu, residual, seasonal component, fourier, decompositie"
     },
     {
       "id": "week-10",

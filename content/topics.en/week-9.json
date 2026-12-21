@@ -5,7 +5,7 @@
   "intro": "You learn what makes a time series special, how to visualise and decompose it and how a moving average reveals the trend.",
   "keyPoints": [
     "Time series have order: never shuffle randomly; always split <strong>chronologically</strong>.",
-    "Components: <strong>trend</strong> (long term), <strong>season</strong> (fixed period), <strong>cycles</strong> (irregular length) and <strong>noise</strong>.",
+    "Components: <strong>trend</strong>, <strong>season</strong> (fixed period) and <strong>residual</strong> (noise); decomposition splits \\( y = T + S + R \\) (or \\( T \\times S \\times R \\)).",
     "A <strong>moving average</strong> smooths noise and shows the trend; trailing uses the past only (safe for forecasting), centered also uses the future (analysis only).",
     "<strong>Stationary</strong> = constant mean and variance; differencing removes trend and often makes a series stationary.",
     "Visualise first: line plot, rolling mean/std and decomposition."
@@ -100,6 +100,123 @@
           "caption": "Moving average with NumPy",
           "runnable": true,
           "source": "import numpy as np\n\n# Hourly power consumption: trend + daily pattern + noise\nt = np.arange(48)\ny = (100 + 0.8 * t\n     + 20 * np.sin(2 * np.pi * t / 24)\n     + np.random.default_rng(0).normal(0, 3, 48))\n\nwindow = 6\n# trailing average: the last 6 observations (including current)\nsma = np.convolve(y, np.ones(window) / window, mode='valid')\nprint('first SMA(6) belongs to t =', window - 1, ':', round(sma[0], 2))\nprint('last SMA(6):', round(sma[-1], 2))\nprint('original first/last:', round(y[0], 2), '->', round(y[-1], 2))"
+        }
+      ]
+    },
+    {
+      "title": "Trend, season & residual: how to extract them",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>A classical time series decomposition splits the observed series \\( y_t \\) into three parts: <strong>trend</strong> \\( T_t \\), <strong>seasonal component</strong> \\( S_t \\) and <strong>residual</strong> \\( R_t \\). Sometimes a separate cycle C is mentioned; in practice it is often partly inside the trend or the residual.</p>"
+        },
+        {
+          "type": "formula",
+          "label": "decomposition",
+          "latex": "y_t = T_t + S_t + R_t \\qquad\\text{(additive)} \\qquad\\qquad y_t = T_t \\cdot S_t \\cdot R_t \\qquad\\text{(multiplicative)}",
+          "caption": "Additive if the fluctuations stay roughly the same size; multiplicative if the amplitude grows with the level (or take log(y) and work additively)."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Component",
+            "What it represents",
+            "How to estimate it"
+          ],
+          "rows": [
+            [
+              "Trend T",
+              "Slow development over time (rise or fall).",
+              "Centered moving average over one full period (12 months: 2×12 MA), or smoothing with Loess."
+            ],
+            [
+              "Seasonal component S",
+              "Repeating pattern with a fixed period m (e.g. 12 months or 7 days).",
+              "Average of the detrended values per season position (all Januaries, all Mondays, …), then centre."
+            ],
+            [
+              "Residual R",
+              "What remains: noise, outliers or a pattern your model misses.",
+              "R = y − T − S (additive) or R = y / (T·S) (multiplicative)."
+            ],
+            [
+              "Cycle C (optional)",
+              "Longer wave without a fixed period.",
+              "Often not separable; it sits in the trend or residual, or use a longer smoother."
+            ]
+          ]
+        },
+        {
+          "type": "formula",
+          "label": "step 1 — trend (centered moving average)",
+          "latex": "T_t = \\frac{1}{m}\\left(\\tfrac{1}{2}y_{t-m/2} + \\sum_{k=-m/2+1}^{m/2-1} y_{t+k} + \\tfrac{1}{2}y_{t+m/2}\\right)",
+          "caption": "For an even period m (e.g. 12 months) the two outer values get half weight. For odd m: simply the average of the m surrounding values. The first and last m/2 points have no trend value."
+        },
+        {
+          "type": "formula",
+          "label": "step 2 — seasonal component",
+          "latex": "S_s = \\frac{1}{k}\\sum_{j=1}^{k}\\bigl(y_{j,s} - T_{j,s}\\bigr), \\qquad S_s \\leftarrow S_s - \\bar{S}",
+          "caption": "Average per season position s (all Januaries, all Mondays, …) of the detrended series; then centre so the sum over one period is 0."
+        },
+        {
+          "type": "formula",
+          "label": "step 3 — residual",
+          "latex": "R_t = y_t - T_t - S_t",
+          "caption": "What remains. Multiplicative? Divide by T and S instead of subtracting (or work with log(y))."
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>How to get there step by step (additive):</strong></p><ol><li>Choose the period m (e.g. 12 for monthly data, 7 for daily data) and compute the trend T with a centered moving average.</li><li>Subtract the trend: \\( y_t - T_t \\). The first and last m/2 points drop out because the centered moving average is missing there.</li><li>Group \\( y_t - T_t \\) by season position (all Januaries, all Mondays, …), take the average per group and centre so the sum over one period is 0 → S. Repeat the pattern over the whole series.</li><li>Compute the residual \\( R_t = y_t - T_t - S_t \\). Check: \\( T + S + R = y \\); in a good decomposition R has no trend or season left and fluctuates around 0.</li></ol>"
+        },
+        {
+          "type": "callout",
+          "kind": "warning",
+          "html": "Choose <strong>multiplicative</strong> if the seasonal swing grows with the level (e.g. revenue growing 10% per year with ever larger December peaks). Then take <code>log(y)</code> and work additively, or divide by T and S instead of subtracting."
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>After the Fourier analysis: which part is which?</strong> The FFT (week 10) looks at the same series in the frequency domain. A slow <strong>trend</strong> sits mostly in the low frequencies (long periods); a <strong>seasonal component</strong> with period m gives sharp peaks at frequency 1/m and the harmonics 2/m, 3/m, …; the <strong>residual</strong> spreads out as a broad noise floor without clear peaks.</p>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Part",
+            "In the spectrum (Fourier)",
+            "In the time domain"
+          ],
+          "rows": [
+            [
+              "Trend T",
+              "Mostly low frequencies / long periods",
+              "Slow rise or fall"
+            ],
+            [
+              "Seasonal component S",
+              "Sharp peaks at 1/m, 2/m, 3/m, …",
+              "Fixed pattern repeating every m steps"
+            ],
+            [
+              "Residual R",
+              "Broad noise floor, no sharp peaks",
+              "Irregular remainder without a pattern"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Practical route:</strong> first remove the trend (centered moving average or differencing), then make a periodogram of the detrended series to find the seasonal frequency, and model or remove it with Fourier terms (sin/cos) or a seasonal profile. What remains is the residual. Conversely, you can send chosen Fourier components back to the time domain with the inverse FFT and subtract them from the series. See <a href=\"#/topic/spectral-analysis\">Spectral analysis</a> and <a href=\"#/topic/spectrogram\">Spectrogram</a>.</p>"
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "html": "In Python this is ready-made in <code>statsmodels</code>: <code>seasonal_decompose(y, model='additive', period=12)</code> (classical) or <code>STL(y, period=12).fit()</code> (flexible and robust; the season may change slowly). Both return <code>.trend</code>, <code>.seasonal</code> and <code>.resid</code>. Plot them side by side: the trend should be smooth, the season should repeat and the residual should fluctuate around 0 without a pattern."
+        },
+        {
+          "type": "code",
+          "language": "python",
+          "caption": "Additive decomposition in NumPy: trend, season and residual",
+          "runnable": true,
+          "source": "import numpy as np\n\n# Synthetic monthly series: trend + season (period 12) + noise\nrng = np.random.default_rng(0)\nn, period = 72, 12\nt = np.arange(n)\nseason = 10 * np.sin(2 * np.pi * t / period) + 4 * np.cos(2 * np.pi * t / period)\ny = 100 + 0.8 * t + season + rng.normal(0, 2, n)\n\n# 1. Trend: centered 12-month moving average (2x12 MA)\nw = np.ones(period + 1); w[0] = w[-1] = 0.5; w /= period\ntrend = np.convolve(y, w, mode='valid')      # belongs to t = 6 ... 65\n\n# 2. Season: average of (y - trend) per month position, then centre\nidx = t[period // 2: n - period // 2]\ndetrended = y[idx] - trend\nmonth = idx % period\nS = np.array([detrended[month == m].mean() for m in range(period)])\nS -= S.mean()                                 # sum over 12 months = 0\n\n# 3. Residual: what remains\nresidual = detrended - S[month]\n\nprint('trend start/end  :', round(trend[0], 2), '->', round(trend[-1], 2))\nprint('seasonal factors :', np.round(S, 2))\nprint('residual std     :', round(residual.std(), 2))\nprint('residual mean    :', round(residual.mean(), 4))"
         }
       ]
     },
